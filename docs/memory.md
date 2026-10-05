@@ -91,3 +91,7 @@ A starter repository was created as a ZIP: Vite + React + TypeScript, Tailwind C
 ## Implementation authorized — 2026-10-05
 
 The user approved the audit follow-up and asked to proceed through every phase with local testing. Building uses a local Supabase stack (Docker) for migrations and RLS tests; no cloud project is created or linked by Claude. The source briefing is now in `docs/workforce-system-briefing.md`. Gaps added from it: Admins cannot suspend or demote themselves; the User access screen has search and role/status filters; Home intentionally has no inline worker search because Find workers replaces the demo’s Overview filter.
+
+## Migration naming — 2026-10-05
+
+User standardized migration filenames to `NNNN_name.sql` (zero-padded four-digit sequence, snake_case), replacing timestamp prefixes. The three existing migrations were renamed to `0001_`–`0003_`; this was allowed because none had been applied to a shared environment. Next migration is `0004_`.

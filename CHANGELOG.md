@@ -14,6 +14,9 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Day 2: Find workers — strict required skills, start-date check, confirmed matches separated from workers needing an availability check, plain-language reasons, no distances or scores.
 - Day 2: Parse a message — local English/Filipino/Taglish parser with side-by-side review, flagged fields and relative dates shown against the message date; the original message is kept with the worker.
 - Day 2: Update availability screen and an Admin-adjustable freshness window (default 7 days).
+- Day 3: Applications with status tabs, manual and parsed intake, review, approval (exactly one linked worker, retry-safe) and rejection with a reason.
+- Day 3: Projects and sites with staffing needs, coverage summaries and archive/restore; assignments from proposal to completion with cancel and dismiss reasons; one active assignment per worker enforced by the database.
+- Day 3: Shortlists from Find workers and manual contact outcomes; worker work history and contact log.
 - Tooling: ESLint, Vitest unit and database permission tests, Playwright browser tests, local Supabase config and fictional seed data.
 
 ### Changed
@@ -26,5 +29,7 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Vercel security headers and `noindex` for the testing deployment.
 
 ### Migrations
-- `20261005090000_foundation.sql` — profiles, authorization helpers, skills and aliases, workers, worker skills, work areas, events, `save_worker`, `archive_worker`, `restore_worker`, `find_worker_duplicates`, `worker_directory` view. Applied locally only.
-- `20261005100000_matching_availability_parser.sql` — `app_settings`, freshness helpers, `needs_confirmation` on `worker_directory`, `confirm_worker_availability`, `match_workers`, `worker_intake_sources`, `save_worker` with parser source. Applied locally only.
+- `0001_foundation.sql` — profiles, authorization helpers, skills and aliases, workers, worker skills, work areas, events, `save_worker`, `archive_worker`, `restore_worker`, `find_worker_duplicates`, `worker_directory` view. Applied locally only.
+- Migration files renamed to `NNNN_name.sql`.
+- `0003_operations.sql` — applications, projects, project requirements, assignments, shortlists, contact attempts, workflow functions, `project_staffing` and `assignment_list` views. Applied locally only.
+- `0002_matching_availability_parser.sql` — `app_settings`, freshness helpers, `needs_confirmation` on `worker_directory`, `confirm_worker_availability`, `match_workers`, `worker_intake_sources`, `save_worker` with parser source. Applied locally only.

@@ -13,7 +13,7 @@ Worker directory, matching and workforce operations for Kayelen’s Construction
 | `src/hooks/` | `useRefresh` (15-second throttle on automatic reloads, keeps data on failure) and `useUnsavedChanges` (beforeunload + router blocker) |
 | `src/lib/` | Supabase client (public config only), UI role map, Manila-time helpers |
 | `src/features/` | Role-preview home and `/style-guide` showing every pattern with fictional sample rows |
-| `supabase/` | `config.toml` (local stack), timestamped `migrations/`, fictional `seed.sql` |
+| `supabase/` | `config.toml` (local stack), numbered `migrations/` (`NNNN_name.sql`), fictional `seed.sql` |
 | `tests/` | `unit/` (Vitest), `db/` (permission tests with real sessions), `e2e/` (Playwright) |
 
 ## Run it locally

@@ -440,3 +440,12 @@ a { color: var(--primary); }
   .k-print-hide { display: none !important; }
   .k-detail-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Projects ---------- */
+.k-project-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-card); padding: 25px; display: grid; gap: 12px; align-content: start; }
+.k-project-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.k-staffing { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.k-staffing-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .k-project-grid { grid-template-columns: 1fr; }
+}

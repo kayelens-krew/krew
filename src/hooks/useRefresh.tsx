@@ -9,7 +9,7 @@ interface RefreshState {
   loading: boolean;
   lastUpdated: Date | null;
   failed: boolean;
-  /** Register the current screen's loader. Returns an unregister function. */
+  /** Register a loader for the visible screen (a screen may have several). Returns an unregister function. */
   register: (loader: Loader) => () => void;
   refresh: (opts?: { automatic?: boolean }) => Promise<void>;
 }
@@ -17,36 +17,34 @@ interface RefreshState {
 const RefreshContext = createContext<RefreshState | null>(null);
 
 export function RefreshProvider({ children }: { children: ReactNode }) {
-  const loaderRef = useRef<Loader | null>(null);
+  const loaders = useRef(new Set<Loader>());
   const lastAutoRef = useRef(0);
   const inFlight = useRef(false);
-  // A load requested while another runs (e.g. a new screen opened) is queued, not dropped.
-  const pending = useRef(false);
+  // Loads requested while others run (e.g. a new screen opened) are queued, not dropped.
+  const queue = useRef(new Set<Loader>());
   const [loading, setLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [failed, setFailed] = useState(false);
 
-  const run = useCallback(async () => {
-    if (inFlight.current) {
-      pending.current = true;
-      return;
-    }
+  const run = useCallback(async (which: Loader[]) => {
+    which.forEach((l) => queue.current.add(l));
+    if (inFlight.current) return;
     inFlight.current = true;
     setLoading(true);
     try {
-      do {
-        pending.current = false;
-        const loader = loaderRef.current;
-        if (!loader) break;
-        try {
-          await loader();
-          setFailed(false);
-          setLastUpdated(new Date());
-        } catch {
+      while (queue.current.size > 0) {
+        const batch = [...queue.current].filter((l) => loaders.current.has(l));
+        queue.current.clear();
+        if (batch.length === 0) break;
+        const results = await Promise.allSettled(batch.map((l) => l()));
+        if (results.some((r) => r.status === "rejected")) {
           // Keep existing data on screen; the topbar shows the failure.
           setFailed(true);
+        } else {
+          setFailed(false);
+          setLastUpdated(new Date());
         }
-      } while (pending.current);
+      }
     } finally {
       inFlight.current = false;
       setLoading(false);
@@ -54,20 +52,20 @@ export function RefreshProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async ({ automatic = false } = {}) => {
-    if (!loaderRef.current) return;
+    if (loaders.current.size === 0) return;
     const now = Date.now();
     if (automatic && now - lastAutoRef.current < AUTO_REFRESH_MIN_MS) return;
     lastAutoRef.current = now;
-    await run();
+    await run([...loaders.current]);
   }, [run]);
 
   const register = useCallback((loader: Loader) => {
-    loaderRef.current = loader;
+    loaders.current.add(loader);
     // Opening a screen always loads its data; only tab-return reloads are throttled.
     lastAutoRef.current = Date.now();
-    void run();
+    void run([loader]);
     return () => {
-      if (loaderRef.current === loader) loaderRef.current = null;
+      loaders.current.delete(loader);
     };
   }, [run]);
 

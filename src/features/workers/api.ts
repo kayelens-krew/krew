@@ -30,6 +30,7 @@ export interface WorkerRow {
   skills: SkillRef[];
   skill_ids: string[];
   needs_confirmation: boolean;
+  active_assignment: { id: string; status: "proposed" | "confirmed" | "deployed"; project_id: string; project_name: string; start_date: string } | null;
 }
 
 export interface WorkArea {

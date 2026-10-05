@@ -9,8 +9,16 @@ import { WorkersPage } from "@/features/workers/WorkersPage";
 import { WorkerEditorPage } from "@/features/workers/WorkerEditor";
 import { WorkerProfilePage } from "@/features/workers/WorkerProfile";
 import { AvailabilityPage } from "@/features/workers/AvailabilityPage";
-import { FindWorkersPage } from "@/features/matching/FindWorkersPage";
 import { ParsePage } from "@/features/parser/ParsePage";
+import { FindWorkersRoute } from "@/features/operations/FindWorkersRoute";
+import { ApplicationsPage } from "@/features/operations/ApplicationsPage";
+import { ApplicationDetailPage } from "@/features/operations/ApplicationDetail";
+import { ApplicationEditorPage, ApplicationParsePage } from "@/features/operations/ApplicationEditor";
+import { ProjectsPage } from "@/features/operations/ProjectsPage";
+import { ProjectDetailPage } from "@/features/operations/ProjectDetail";
+import { ProjectEditorPage } from "@/features/operations/ProjectEditor";
+import { AssignmentsPage } from "@/features/operations/AssignmentsPage";
+import { ShortlistPage } from "@/features/operations/ShortlistView";
 import { RefreshProvider } from "@/hooks/useRefresh";
 import { AuthProvider } from "@/lib/auth";
 
@@ -24,7 +32,18 @@ const router = createBrowserRouter([
       { path: "/workers", element: <WorkersPage /> },
       { path: "/workers/new", element: <WorkerEditorPage /> },
       { path: "/workers/parse", element: <ParsePage /> },
-      { path: "/find", element: <FindWorkersPage /> },
+      { path: "/find", element: <FindWorkersRoute /> },
+      { path: "/applications", element: <ApplicationsPage /> },
+      { path: "/applications/new", element: <ApplicationEditorPage /> },
+      { path: "/applications/parse", element: <ApplicationParsePage /> },
+      { path: "/applications/:id", element: <ApplicationDetailPage /> },
+      { path: "/applications/:id/edit", element: <ApplicationEditorPage /> },
+      { path: "/projects", element: <ProjectsPage /> },
+      { path: "/projects/new", element: <ProjectEditorPage /> },
+      { path: "/projects/:id", element: <ProjectDetailPage /> },
+      { path: "/projects/:id/edit", element: <ProjectEditorPage /> },
+      { path: "/assignments", element: <AssignmentsPage /> },
+      { path: "/shortlists/:id", element: <ShortlistPage /> },
       { path: "/availability", element: <AvailabilityPage /> },
       { path: "/workers/:id", element: <WorkerProfilePage /> },
       { path: "/workers/:id/edit", element: <WorkerEditorPage /> },

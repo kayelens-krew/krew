@@ -1,0 +1,65 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ClipboardList, PhoneCall } from "lucide-react";
+import { Panel } from "@/components/kova/Panel";
+import { Notice } from "@/components/kova/Notice";
+import { StatusPill } from "@/components/kova/StatusPill";
+import { useScreenData } from "@/hooks/useScreenData";
+import { useRole } from "@/lib/auth";
+import { can } from "@/lib/roles";
+import { formatDay, relativeTime } from "@/lib/time";
+import { ACTIVE, assignmentStatusLabel, contactOutcomeLabel, recordContact, workerAssignments } from "@/features/operations/api";
+import { ContactDialog } from "@/features/operations/ShortlistView";
+
+/** Current assignment, work history and contact log on the worker profile. */
+export function WorkerAssignmentsPanel({ worker }: { worker: { id: string; full_name: string; phone: string | null; email: string | null } }) {
+  const role = useRole();
+  const [contactOpen, setContactOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const { data, error, reload } = useScreenData(() => workerAssignments(worker.id), [worker.id]);
+  if (!data) return error ? <Notice tone="error">{error}</Notice> : null;
+  const current = data.assignments.find((a) => ACTIVE.includes(a.status));
+
+  return (
+    <>
+      <Panel icon={ClipboardList} title="Work history" count={data.assignments.length}>
+        <div className="k-stack">
+          {current
+            ? <Notice tone="info">Currently {assignmentStatusLabel[current.status].toLowerCase()} for <Link to={`/projects/${current.project_id}`}>{current.project_name}</Link> as {current.skill_label} from {formatDay(current.start_date)}. They can’t be assigned elsewhere until this ends.</Notice>
+            : <p className="k-helper" style={{ margin: 0 }}>Not currently assigned.</p>}
+          {data.assignments.length > 0 && (
+            <ul className="k-activity">
+              {data.assignments.map((a) => (
+                <li key={a.id}>
+                  <Link to={`/projects/${a.project_id}`}>{a.project_name}</Link> · {a.skill_label} · from {formatDay(a.start_date)}{" "}
+                  <StatusPill status={a.dismissed ? "Dismissed" : assignmentStatusLabel[a.status]} />
+                  {a.cancel_reason && <span className="k-cell-sub">{a.cancel_reason}</span>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Panel>
+      <Panel icon={PhoneCall} title="Contact log" count={data.contacts.length}
+        tools={can.manageAssignments(role) && <button type="button" className="k-btn k-btn-outline k-print-hide" onClick={() => setContactOpen(true)}>Record contact</button>}>
+        <div className="k-stack">
+          {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
+          {data.contacts.length === 0
+            ? <p className="k-helper" style={{ margin: 0 }}>No contact recorded yet.</p>
+            : (
+              <ul className="k-activity">
+                {data.contacts.map((c) => (
+                  <li key={c.id}>{contactOutcomeLabel[c.outcome]}{c.notes ? ` — ${c.notes}` : ""}<time dateTime={c.contacted_at}>{relativeTime(new Date(c.contacted_at))}</time></li>
+                ))}
+              </ul>
+            )}
+        </div>
+      </Panel>
+      <ContactDialog worker={contactOpen ? worker : null} onClose={() => setContactOpen(false)} onSave={async (outcome, notes) => {
+        await recordContact({ worker_id: worker.id, outcome, notes });
+        setNotice("Contact recorded.");
+        await reload();
+      }} />
+    </>
+  );
+}

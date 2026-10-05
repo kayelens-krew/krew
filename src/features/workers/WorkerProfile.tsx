@@ -12,9 +12,10 @@ import { useFreshDays } from "@/hooks/useSettings";
 import { useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { can } from "@/lib/roles";
-import { formatDateTime, formatDay, relativeTime } from "@/lib/time";
+import { formatDate, formatDateTime, formatDay, relativeTime } from "@/lib/time";
 import { archiveWorker, getWorker, placeText, restoreWorker } from "./api";
 import { SkillBadges } from "./SkillBadges";
+import { WorkerAssignmentsPanel } from "./WorkerAssignmentsPanel";
 
 export function WorkerProfilePage() {
   const { id = "" } = useParams();
@@ -86,7 +87,7 @@ export function WorkerProfilePage() {
               <div><dt>Experience</dt><dd>{w.experience_years != null ? `${w.experience_years} years` : "Not recorded"}</dd></div>
               <div><dt>Location</dt><dd>{placeText(w)}</dd></div>
               <div><dt>Willing to travel</dt><dd>{w.willing_to_travel ? "Yes" : "No"}</dd></div>
-              <div><dt>Added</dt><dd>{formatDay(w.created_at.slice(0, 10))}</dd></div>
+              <div><dt>Added</dt><dd>{formatDate(new Date(w.created_at))}</dd></div>
             </dl>
             {!w.phone && !w.email && (
               <div style={{ marginTop: 18 }}><Notice tone="warning">No phone or email yet, so this worker can’t be contacted.</Notice></div>
@@ -101,6 +102,8 @@ export function WorkerProfilePage() {
             )}
           </Panel>
 
+
+          <WorkerAssignmentsPanel worker={w} />
 
           {data.sources.length > 0 && (
             <Panel title="Original message">

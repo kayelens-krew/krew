@@ -163,7 +163,14 @@ export function WorkersPage() {
                       <td data-label="Location">{placeText(w)}</td>
                       <td data-label="Experience">{w.experience_years != null ? `${w.experience_years} ${Number(w.experience_years) === 1 ? "yr" : "yrs"}` : "—"}</td>
                       <td data-label="Availability">
-                        <span><StatusPill status={a.label} tone={a.tone} /><span className="k-cell-sub">{a.detail}</span></span>
+                        {w.active_assignment ? (
+                          <span>
+                            <StatusPill status={w.active_assignment.status === "deployed" ? "Deployed" : w.active_assignment.status === "confirmed" ? "Confirmed" : "Proposed"} />
+                            <span className="k-cell-sub">{w.active_assignment.project_name}</span>
+                          </span>
+                        ) : (
+                          <span><StatusPill status={a.label} tone={a.tone} /><span className="k-cell-sub">{a.detail}</span></span>
+                        )}
                       </td>
                     </tr>
                   );

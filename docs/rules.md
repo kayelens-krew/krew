@@ -94,7 +94,7 @@ Preserve unrelated work. Do not add payroll, attendance, automatic messaging, OC
 - Keep main working and tested. Use short-lived feature/fix branches, review changes and validate meaningful risks before merging.
 - Keep stable document filenames. Update affected requirements, architecture, design and memory in the same commit as related implementation changes.
 - Write concise commits describing intent, for example `fix: prevent duplicate worker reservations`.
-- Store ordered, timestamp-prefixed SQL migrations for schema, indexes, RLS and functions. Never edit, rename or delete a migration already applied to a shared environment; add a corrective migration.
+- Store ordered SQL migrations named `NNNN_name.sql` (zero-padded four-digit sequence, snake_case name, e.g. `0004_notifications.sql`) for schema, indexes, RLS and functions. Never edit, rename or delete a migration already applied to a shared environment; add a corrective migration.
 - Check migration order and UI/schema compatibility before deploying. Frontend preview builds do not automatically isolate database changes. Use fictional test data and avoid paid environment creation.
 - Maintain CHANGELOG.md with Unreleased and dated release entries. Include user-visible changes, breaking changes, required migrations and material recovery limits.
 - Tag completed milestones v0.1.0–v0.4.0 according to prd.md. Tag v1.0.0 only after full-scope acceptance. Never move/reuse release tags or tag uncompleted milestones as released.

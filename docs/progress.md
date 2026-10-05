@@ -6,8 +6,8 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 
 | Item | State |
 | --- | --- |
-| Phase | Days 1–2 complete locally (gates passed on the local stack) |
-| Migrations | `20261005090000_foundation.sql`, `20261005100000_matching_availability_parser.sql` — applied to the **local** Supabase stack only |
+| Phase | Days 1–3 complete locally (gates passed on the local stack) |
+| Migrations | `0001_foundation.sql`, `0002_matching_availability_parser.sql`, `0003_operations.sql` — applied to the **local** Supabase stack only. Naming: `NNNN_name.sql`. |
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
 | Testing environment | Local only: Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`). No cloud project linked. |
 | Deployment | None |
@@ -45,7 +45,23 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
   - UI: Find workers (Job → Results; strict skills; matches vs Needs confirmation; reasons line; contact readiness; Not-shown counts; No matches + Adjust filters), Parse a message (original text beside the editable draft, field flags, date interpretation, discard), Update availability (confirm / not available with optional date; Admin freshness setting), directory "Needs confirmation" filter, real Home counts, original message on the worker profile.
   - Evidence (local, 2026-10-05): build ✓, lint ✓, unit 32/32, DB 26/26, e2e 11/11.
 
-## Handoff to Day 3
+- 2026-10-05 — Migrations renamed to `NNNN_name.sql` at the user's request (none had been applied to a shared environment).
+- 2026-10-05 — **Day 3 (v0.3.0 scope) verified locally.**
+  - Schema: applications (status New/Under review/Approved/Rejected, original message + parser version, decision fields), projects + project_requirements, assignments (partial unique index: one Proposed/Confirmed/Deployed per worker; no direct writes, no deletes), shortlists, shortlist_items, contact_attempts (append-only; "availability confirmed" refreshes the worker and marks them Available unless Inactive). Views: `project_staffing`, `assignment_list`, `worker_directory.active_assignment`.
+  - Functions (all Admin, definer, fixed search_path, locked rows): `approve_application` (idempotent; one worker per application; worker availability starts unconfirmed; copies skills and original message), `reject_application` (reason required), `create_assignment` (locks worker; rechecks archived/unavailable/inactive/available_from/skill/active reservation; unique-violation fallback), `transition_assignment` (legal transitions only; cancel/dismiss need a reason; confirm/deploy recheck eligibility; worker's explicit availability untouched), `archive_project`/`restore_project` (blocked while active), `archive_worker` now blocked while reserved. A transaction-local flag lets only these functions change decisions/assignments.
+  - Service role can execute private helpers (needed by constraints when setup scripts insert data).
+  - Refresh controller now supports several loaders per screen (profile + work history).
+  - UI: Applications (status tabs with counts, search, manual add, parse application, detail with Start review / Approve / Reject), Projects (staffing cards, add/edit, staffing needs editor, Find <skill> per gap, assigned workers with lifecycle actions, past assignments, archive/restore), Assignments (status/project filters, valid actions only, cancel/dismiss dialogs with reason), Find workers Admin actions (Shortlist, Propose when searching for a project, Shortlist step), Shortlist page with Record contact and Propose, worker profile work history + contact log, directory shows current reservation, Home counts for applications/projects/gaps/assignments.
+  - Evidence (local, 2026-10-05): build ✓, lint ✓, unit 32/32, DB 41/41, e2e 17/17.
+  - DB tests include: 5 simultaneous approvals by 2 Admins → 1 worker; 4 simultaneous proposals for 1 worker by 2 Admins → 1 active assignment; failed approval rolls back; direct assignment writes refused even for Admin; Contributor/Viewer denied on every operational write; illegal transitions refused; completion preserves explicit Unavailable; archive blocked while active and history kept; staffing summary; shortlist doesn't reserve; contact log append-only with session actor.
+
+## Handoff to Day 4
+
+- Events for applications, projects, assignments (`details.worker_id`/`project_id`), contacts and settings are written in the same transactions — use them for notifications and reports.
+- Reports can read `project_staffing`, `assignment_list`, `applications`, `worker_directory`.
+- Not built yet: Reports, notifications, User access, View as, own profile, CSV export.
+
+## Handoff to Day 3 (archived)
 
 - Replace `private.reserved_worker_ids()` with active Proposed/Confirmed/Deployed assignments; `match_workers` already excludes them and reports a "reserved" count.
 - Application parser reuse: `parseMessage(text, messageDate, aliases)` returns `ParseResult`; `draftFromParse`, `notesFromParse` and `ParsedSource` in `src/features/parser/ParsePage.tsx` render the review UI. Applications should store `original_text`, `message_date` and `parser_version` themselves.
