@@ -1,0 +1,16 @@
+node_modules
+dist
+.vercel
+*.local
+.env
+.env.*
+!.env.example
+# Private data must never be committed
+exports/
+backups/
+*.csv
+*.xlsx
+*.sql.gz
+supabase/.temp
+.DS_Store
+*.tsbuildinfo
