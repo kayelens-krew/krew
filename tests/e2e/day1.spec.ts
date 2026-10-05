@@ -1,0 +1,120 @@
+import { expect, test } from "@playwright/test";
+import { expectNoSideScroll, makeUser, signIn, uniqName } from "./fixtures";
+
+test("signed-out users are sent to sign-in and returned to where they were going", async ({ page }) => {
+  const user = await makeUser("viewer");
+  await page.goto("/workers?status=available");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fworkers%3Fstatus%3Davailable/);
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toContainText("don’t match");
+  await page.getByLabel("Password").fill(user.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(/\/workers\?status=available$/);
+});
+
+test("a malicious next parameter never leaves the app", async ({ page }) => {
+  const user = await makeUser("viewer");
+  await page.goto("/sign-in?next=%2F%5Cevil.example");
+  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Password").fill(user.password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("http://localhost:5173/");
+});
+
+test("Contributor adds a worker, it persists after reload, and the directory loads right after Home", async ({ page }) => {
+  const user = await makeUser("contributor");
+  await signIn(page, user);
+  await expect(page.getByText("Contributor", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /Update availability/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /User access/ })).toHaveCount(0);
+
+  // Regression: opening another screen within 15 s of Home must still load its data.
+  await page.getByRole("link", { name: /^Workers/ }).click();
+  await expect(page.getByRole("table")).toBeVisible();
+
+  await page.getByRole("link", { name: "Add worker" }).click();
+  const name = uniqName("Romeo Santos");
+  await page.getByLabel("Full name (required)").fill(name);
+  await expect(page.getByText("Still needed: at least one skill")).toBeVisible();
+  await page.getByRole("button", { name: "Welder" }).click();
+  await page.getByRole("button", { name: "Steelman" }).click();
+  await page.getByLabel("Phone").fill("0918 765 4321");
+  await page.getByLabel("City or town").first().fill("Capas");
+  await expect(page.getByLabel("Province").first()).toHaveValue("Tarlac");
+  await page.getByLabel("I confirmed this with the worker today").check();
+  await expect(page.getByText("Ready to submit")).toBeVisible();
+  await page.getByRole("button", { name: "Save worker" }).click();
+
+  await expect(page.getByRole("status").filter({ hasText: "Worker added." })).toBeVisible();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await expect(page.getByText("Confirmed today")).toBeVisible();
+  await expect(page.getByText("Added worker " + name)).toBeVisible();
+  // Contributor never sees Admin-only archive.
+  await expect(page.getByRole("button", { name: "Archive worker" })).toHaveCount(0);
+});
+
+test("unsaved changes are protected on in-app navigation", async ({ page }) => {
+  const user = await makeUser("contributor");
+  await signIn(page, user, "/workers/new");
+  await page.getByLabel("Full name (required)").fill("Half typed");
+  await page.getByRole("link", { name: "Kayelen’s home" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Leave without saving?");
+  await dialog.getByRole("button", { name: "Keep editing" }).click();
+  await expect(page.getByLabel("Full name (required)")).toHaveValue("Half typed");
+  await page.getByRole("link", { name: "Kayelen’s home" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Leave without saving" }).click();
+  await expect(page).toHaveURL("http://localhost:5173/");
+});
+
+test("Viewer can read but has no write actions", async ({ page }) => {
+  const user = await makeUser("viewer");
+  await signIn(page, user, "/workers");
+  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Add worker" })).toHaveCount(0);
+  await page.goto("/workers/new");
+  await expect(page.getByText("You don’t have permission to open this page")).toBeVisible();
+});
+
+test("Admin archives a worker with a reason and can restore it", async ({ page }) => {
+  const admin = await makeUser("admin");
+  await signIn(page, admin, "/workers/new");
+  const name = uniqName("Archive Test");
+  await page.getByLabel("Full name (required)").fill(name);
+  await page.getByRole("button", { name: "Mason" }).click();
+  await page.getByRole("button", { name: "Save worker" }).click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+
+  await page.getByRole("button", { name: "Archive worker" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog.getByRole("button", { name: "Archive worker" })).toBeDisabled();
+  await dialog.getByLabel("Reason (required)").fill("Retired from construction");
+  await expect(dialog.getByRole("button", { name: "Back" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Archive worker" }).click();
+  await expect(page.getByText(/Archived .* — Retired from construction/)).toBeVisible();
+  await page.getByRole("button", { name: "Restore worker" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Restore worker" }).click();
+  await expect(page.getByRole("button", { name: "Archive worker" })).toBeVisible();
+});
+
+test("phone layout: tables become cards and nothing scrolls sideways", async ({ page }) => {
+  const user = await makeUser("viewer");
+  await page.setViewportSize({ width: 375, height: 800 });
+  await signIn(page, user, "/workers");
+  await expect(page.getByRole("table")).toBeVisible();
+  await expect(page.locator(".k-table thead")).toHaveCSS("position", "absolute");
+  await expectNoSideScroll(page);
+  await page.screenshot({ path: "test-screens/day1-workers-phone.png", fullPage: true });
+  await page.screenshot({ path: "test-screens/day1-topbar-phone.png", clip: { x: 0, y: 0, width: 375, height: 420 } });
+  await page.goto("/");
+  await expectNoSideScroll(page);
+  await page.screenshot({ path: "test-screens/day1-home-phone.png", fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/workers");
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.screenshot({ path: "test-screens/day1-workers-desktop.png", fullPage: true });
+});

@@ -1,16 +1,27 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AppShell } from "@/app/AppShell";
 import { NotBuilt } from "@/app/NotBuilt";
+import { RequireAuth } from "@/app/RequireAuth";
+import { SignInPage } from "@/features/auth/SignInPage";
 import { HomePage } from "@/features/home/HomePage";
 import { StyleGuidePage } from "@/features/styleguide/StyleGuidePage";
+import { WorkersPage } from "@/features/workers/WorkersPage";
+import { WorkerEditorPage } from "@/features/workers/WorkerEditor";
+import { WorkerProfilePage } from "@/features/workers/WorkerProfile";
 import { RefreshProvider } from "@/hooks/useRefresh";
+import { AuthProvider } from "@/lib/auth";
 
 // Data router so useBlocker (unsaved-change protection) works.
 const router = createBrowserRouter([
+  { path: "/sign-in", element: <SignInPage /> },
   {
-    element: <AppShell />,
+    element: <RequireAuth><AppShell /></RequireAuth>,
     children: [
       { path: "/", element: <HomePage /> },
+      { path: "/workers", element: <WorkersPage /> },
+      { path: "/workers/new", element: <WorkerEditorPage /> },
+      { path: "/workers/:id", element: <WorkerProfilePage /> },
+      { path: "/workers/:id/edit", element: <WorkerEditorPage /> },
       { path: "/style-guide", element: <StyleGuidePage /> },
       { path: "*", element: <NotBuilt /> },
     ],
@@ -19,8 +30,10 @@ const router = createBrowserRouter([
 
 export default function App() {
   return (
-    <RefreshProvider>
-      <RouterProvider router={router} />
-    </RefreshProvider>
+    <AuthProvider>
+      <RefreshProvider>
+        <RouterProvider router={router} />
+      </RefreshProvider>
+    </AuthProvider>
   );
 }

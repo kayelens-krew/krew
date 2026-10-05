@@ -8,6 +8,25 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
+/** True when the key is a secret/service-role key that must never reach a browser. */
+export function isPrivilegedKey(k: string) {
+  if (k.startsWith("sb_secret_")) return true;
+  const parts = k.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return payload?.role === "service_role";
+  } catch {
+    return false;
+  }
+}
+
+if (key && isPrivilegedKey(key)) {
+  throw new Error(
+    "VITE_SUPABASE_PUBLISHABLE_KEY holds a secret/service-role key. Remove it and use the publishable key.",
+  );
+}
+
 export const isSupabaseConfigured = Boolean(url && key && !url.includes("your-project-ref"));
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured

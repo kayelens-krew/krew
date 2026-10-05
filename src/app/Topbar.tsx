@@ -1,14 +1,29 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Bell, CircleHelp, RefreshCw } from "lucide-react";
 import { BrandMark } from "./BrandMark";
+import { HelpDialog } from "./HelpDialog";
 import { useRefresh } from "@/hooks/useRefresh";
+import { useAuth } from "@/lib/auth";
 import { badgeCount, formatClock } from "@/lib/time";
-import { supabase } from "@/lib/supabase";
 
 export function Topbar() {
   const { loading, lastUpdated, failed, refresh } = useRefresh();
+  const { signOut, profile } = useAuth();
+  const navigate = useNavigate();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const updatedText = lastUpdated ? `Updated ${formatClock(lastUpdated)}` : "Not updated yet";
+
+  const onSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+      navigate("/sign-in", { replace: true });
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   return (
     <header className="k-topbar">
@@ -33,13 +48,14 @@ export function Topbar() {
           <RefreshCw size={20} className={loading ? "k-spin" : undefined} aria-hidden="true" />
         </button>
         <Notifications />
-        <Link to="/help" className="k-icon-btn" aria-label="Help" title="Help">
+        <button type="button" className="k-icon-btn" aria-label="Help" title="Help" onClick={() => setHelpOpen(true)}>
           <CircleHelp size={20} aria-hidden="true" />
-        </Link>
-        <button type="button" className="k-btn k-btn-ghost" onClick={() => void supabase?.auth.signOut()}>
-          Sign out
+        </button>
+        <button type="button" className="k-btn k-btn-ghost" onClick={() => void onSignOut()} disabled={signingOut}>
+          {signingOut ? "Signing out…" : "Sign out"}
         </button>
       </div>
+      <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} role={profile?.role ?? "viewer"} />
     </header>
   );
 }

@@ -27,3 +27,35 @@ export function relativeTime(d: Date, now = new Date()) {
 export function badgeCount(n: number) {
   return n > 9 ? "9+" : String(n);
 }
+
+/** Calendar date "YYYY-MM-DD" in Manila for an instant. */
+export function manilaDate(d: Date = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+
+/** Whole Manila calendar days from `from` to `to` (dates as YYYY-MM-DD). */
+export function dayDiff(from: string, to: string) {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+/** "today", "yesterday", "12 days ago" — by Manila calendar day. */
+export function daysAgoText(iso: string, now = new Date()) {
+  const n = dayDiff(manilaDate(new Date(iso)), manilaDate(now));
+  if (n <= 0) return "today";
+  if (n === 1) return "yesterday";
+  return `${n} days ago`;
+}
+
+/** "Oct 15, 2026" for a calendar date column (no timezone shift). */
+export function formatDay(ymd: string) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
+    .format(new Date(Date.UTC(y, m - 1, d)));
+}
+
+/** "Oct 5, 2026, 3:42 PM" in Manila time. */
+export function formatDateTime(iso: string) {
+  return new Intl.DateTimeFormat("en-PH", {
+    month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: TZ,
+  }).format(new Date(iso));
+}

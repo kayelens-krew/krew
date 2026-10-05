@@ -1,0 +1,68 @@
+import type { ReactNode } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { ShieldAlert } from "lucide-react";
+import { EmptyState } from "@/components/kova/EmptyState";
+import { Panel } from "@/components/kova/Panel";
+import { Notice } from "@/components/kova/Notice";
+import { PageHeader } from "@/components/kova/PageHeader";
+import { useAuth } from "@/lib/auth";
+import { isSupabaseConfigured } from "@/lib/supabase";
+import type { Role } from "@/lib/roles";
+
+/**
+ * Sends signed-out users to sign-in and holds inactive accounts on an "access pending"
+ * screen. This is UX only: the database refuses inactive users regardless.
+ */
+export function RequireAuth({ children }: { children: ReactNode }) {
+  const { initializing, session, profile, profileError, reloadProfile, signOut } = useAuth();
+  const location = useLocation();
+
+  if (!isSupabaseConfigured) {
+    return <Navigate to="/sign-in" replace />;
+  }
+  if (initializing) {
+    return <p className="k-helper" role="status" style={{ padding: "40px 5%" }}>Loading…</p>;
+  }
+  if (!session) {
+    const next = location.pathname + location.search;
+    return <Navigate to={`/sign-in?next=${encodeURIComponent(next)}`} replace />;
+  }
+  if (!profile) {
+    return (
+      <div className="k-main">
+        <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reloadProfile()}>Try again</button>}>
+          {profileError ?? "Couldn’t load your account."}
+        </Notice>
+      </div>
+    );
+  }
+  if (!profile.active) {
+    return (
+      <div className="k-main">
+        <PageHeader eyebrow="Account" title="Access pending" description={`Signed in as ${profile.email}.`} />
+        <Panel title="Your access" padded={false}>
+          <EmptyState icon={ShieldAlert} title="You don’t have access yet"
+            action={<button type="button" className="k-btn k-btn-outline" onClick={() => void signOut()}>Sign out</button>}>
+            An Admin needs to approve your account, or it has been suspended. Ask an Admin to check User access.
+          </EmptyState>
+        </Panel>
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
+
+/** Hides a route from roles that can't use it. The database still enforces the rule. */
+export function RequireRole({ allow, children }: { allow: (r: Role) => boolean; children: ReactNode }) {
+  const { profile } = useAuth();
+  if (!profile || !allow(profile.role)) {
+    return (
+      <Panel title="Not available" padded={false}>
+        <EmptyState icon={ShieldAlert} title="You don’t have permission to open this page">
+          Your role can’t use this screen. Ask an Admin if you need access.
+        </EmptyState>
+      </Panel>
+    );
+  }
+  return <>{children}</>;
+}

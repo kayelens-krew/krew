@@ -105,7 +105,7 @@ Card visibility follows the permission matrix in `prd.md`. Every role sees Find 
 
 | Screen | Eyebrow / title — description | Main content |
 | --- | --- | --- |
-| Home | Role name / Find your next worker. — Find workers by skill, location and availability. | Find workers card first, role cards, staffing gaps, recent activity |
+| Home | Role name / Find your next worker. — Find workers by skill, location and availability. | Find workers card first, role cards, staffing gaps, recent activity. Home has no inline worker search (the source demo’s Overview filter); Find workers replaces it. |
 | Matching | Find workers / Find workers. — Tell us what the job needs. | Step flow: 1 Job — 2 Results — 3 Shortlist (Admin). Skills, province/city, start date, headcount; matched results and a separate Needs confirmation group |
 | Directory | Workers / Workers. — Keep your worker information up to date. | Name/skill/location/status filters, paginated table, permitted Add worker action |
 | Worker profile | Workers / Worker details. — Review skills, availability and work history. | Contact, skills, location and work areas, availability freshness, current assignment, history |
@@ -113,7 +113,7 @@ Card visibility follows the permission matrix in `prd.md`. Every role sees Find 
 | Projects | Operations / Projects & sites. — See where workers are needed. | Staffing cards, requirements, site details |
 | Assignments | Operations / Assignments. — Track workers from proposal to completion. | Filters, lifecycle pills, valid Admin actions only |
 | Reports | Insights / Workforce reports. — Review your workforce and staffing. | Factual summaries, recruitment/staffing/history, Admin exports |
-| Access | Administration / User access. — Control who can view and update records. | Admin-only account list, role and status controls |
+| Access | Administration / User access. — Control who can view and update records. | Admin-only account list with name/email search and role/status filters (retained from the source demo), role and status controls |
 | Sign-in | — / Sign in. | Centred card, max 440px, 38px padding, hero shadow, wordmark |
 
 **Matching results** show name, relevant skill badges, city/province, experience, availability with its confirmation date, and explicit reasons (“Welding · Same city · Confirmed yesterday”). Unknown or stale availability shows a Pending “Needs confirmation” pill in its own group. Never show a distance, travel time or score. Admin may shortlist, record contact and propose assignment; other roles inspect only. Include No matches and Adjust filters states.

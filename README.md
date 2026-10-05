@@ -1,6 +1,6 @@
-# Kayelen’s Construction Workforce System — starter
+# Kayelen’s Construction Workforce System
 
-A starting point for the five-day build. It contains the KOVA design system, app shell and project documents. It does **not** yet contain authentication, database schema, RLS or real screens — Day 1 builds those.
+Worker directory, matching and workforce operations for Kayelen’s Construction. Built in phases — see `docs/progress.md` for what is done and verified.
 
 ## What’s here
 
@@ -13,18 +13,23 @@ A starting point for the five-day build. It contains the KOVA design system, app
 | `src/hooks/` | `useRefresh` (15-second throttle on automatic reloads, keeps data on failure) and `useUnsavedChanges` (beforeunload + router blocker) |
 | `src/lib/` | Supabase client (public config only), UI role map, Manila-time helpers |
 | `src/features/` | Role-preview home and `/style-guide` showing every pattern with fictional sample rows |
-| `supabase/migrations/` | Empty — Day 1 adds the first timestamped migration |
+| `supabase/` | `config.toml` (local stack), timestamped `migrations/`, fictional `seed.sql` |
+| `tests/` | `unit/` (Vitest), `db/` (permission tests with real sessions), `e2e/` (Playwright) |
 
-## Run it
+## Run it locally
+
+Needs Node 20+, Docker Desktop and the Supabase CLI.
 
 ```bash
 npm install
-cp .env.example .env.local   # add your Supabase URL and publishable key
-npm run dev                  # http://localhost:5173 — try /style-guide
-npm run build                # type check + production build
+supabase start               # local Supabase in Docker (ports 553xx)
+supabase db reset            # migrations + fictional sample data
+# .env.local: VITE_SUPABASE_URL=http://127.0.0.1:55321 and the local PUBLISHABLE_KEY from `supabase status`
+npm run seed:users           # needs $env:LOCAL_TEST_PASSWORD set first; creates 3 local test logins
+npm run dev                  # http://localhost:5173
 ```
 
-The app runs without Supabase configured; Home shows a notice until it is.
+Checks: `npm run build`, `npm run lint`, `npm test`, `npm run test:db`, `npm run test:e2e`.
 
 ## Add shadcn/ui components
 
@@ -38,7 +43,7 @@ Style them through composition and `globals.css`, per `docs/rules.md`.
 
 ## Next step
 
-Open `docs/phases/01-day-one-foundation.md` and paste its prompt into Claude with this repository open.
+See `docs/progress.md` → Handoff for the next phase.
 
 ## Never commit
 

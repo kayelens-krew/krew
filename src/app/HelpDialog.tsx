@@ -1,0 +1,42 @@
+import { InfoDialog } from "@/components/kova/Dialogs";
+import { roleLabel, type Role } from "@/lib/roles";
+
+const steps: Record<Role, { name: string; text: string }[]> = {
+  admin: [
+    { name: "Find workers", text: "Enter the skill, site location and start date. Matches explain why they fit; unconfirmed availability is listed separately." },
+    { name: "Confirm availability", text: "Call or message the worker yourself, then record the outcome and confirm their availability." },
+    { name: "Review applications", text: "Paste a message into the parser or add an application, check every field, then approve or reject." },
+    { name: "Staff projects", text: "Set each site’s skill needs, shortlist candidates and propose assignments. Move them through Confirmed, Deployed and Completed." },
+    { name: "Manage access", text: "Activate new accounts, set roles and suspend access in User access. You can’t suspend or demote yourself." },
+  ],
+  contributor: [
+    { name: "Find workers", text: "Search by skill, location and start date to see who fits and who needs a call." },
+    { name: "Add and update workers", text: "Add workers by hand or paste a message into the parser, review the fields, then save." },
+    { name: "Keep availability fresh", text: "Use Update availability to confirm workers you’ve spoken to recently." },
+  ],
+  viewer: [
+    { name: "Find workers", text: "Search by skill, location and start date. You can view results but not change records." },
+    { name: "Browse records", text: "Open workers, projects, assignments and reports to see the current state." },
+    { name: "Need a change?", text: "Ask an Admin or Contributor to update a record." },
+  ],
+};
+
+export function HelpDialog({ open, onOpenChange, role }: { open: boolean; onOpenChange: (o: boolean) => void; role: Role }) {
+  return (
+    <InfoDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="How this works"
+      description={`What you can do as ${roleLabel[role]}.`}
+    >
+      <ol className="k-help-steps">
+        {steps[role].map((s) => (
+          <li key={s.name}><strong>{s.name}</strong><span>{s.text}</span></li>
+        ))}
+      </ol>
+      <div className="k-form-actions" style={{ marginTop: 0 }}>
+        <button type="button" className="k-btn k-btn-outline" onClick={() => onOpenChange(false)}>Close</button>
+      </div>
+    </InfoDialog>
+  );
+}

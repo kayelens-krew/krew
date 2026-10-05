@@ -19,7 +19,7 @@ Kayelen’s Construction has no reliable worker list. When a job becomes availab
 | Roles | Admin highest; Contributor adds/edits workers only; Viewer read-only |
 | Scope | Whatever is included in the attached workforce-system-briefing.md, plus informal parser and worker matching emphasis |
 | Current deliverables | architecture.md, design.md, prd.md, memory.md, rules.md |
-| Implementation status | Planning only; no application code, cloud project or deployment created by this task |
+| Implementation status | Authorized 2026-10-05; building phase by phase with local Supabase testing. See `progress.md`. |
 
 ## Decision history
 
@@ -87,3 +87,7 @@ User requested a file for each phase and stated they will build using Claude and
 User supplied a revised KOVA specification and asked for design.md to be updated and a downloadable starter created. design.md now reflects the revision (topbar composition, radius-by-role, two-shadow rule, Approved/active pill, step/checklist/dialog wording patterns, 8-second success notices, deep links, revised breakpoints). Label case kept as sentence case per rules.md; the spec's “Sign Out” is noted as a pending choice.
 
 A starter repository was created as a ZIP: Vite + React + TypeScript, Tailwind CSS 4, lucide-react, React Router, Supabase client helper, KOVA global stylesheet, shell (topbar, page header, footer), KOVA wrapper components, a role-preview home and a component style-guide page. It contains no migrations, authentication, real data or secrets; Day 1 still owns schema, RLS and sign-in. shadcn/ui components are not generated in the starter (components.json is configured; add them with the shadcn CLI). No repository, cloud project or deployment was created.
+
+## Implementation authorized — 2026-10-05
+
+The user approved the audit follow-up and asked to proceed through every phase with local testing. Building uses a local Supabase stack (Docker) for migrations and RLS tests; no cloud project is created or linked by Claude. The source briefing is now in `docs/workforce-system-briefing.md`. Gaps added from it: Admins cannot suspend or demote themselves; the User access screen has search and role/status filters; Home intentionally has no inline worker search because Find workers replaces the demo’s Overview filter.

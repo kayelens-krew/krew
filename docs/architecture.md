@@ -83,7 +83,7 @@ Use paginated queries and indexes on searchable fields/statuses. Search by norma
 
 ## Account operations and deployment
 
-Initial accounts and first Admin are established using controlled Supabase dashboard/setup operations. Role changes and app-access suspension use restricted Admin database functions, protecting the final active Admin. Automated invitations are not promised: verify a free, secure delivery path first; otherwise use dashboard provisioning. Never expose an administrative key to implement account creation in-browser.
+Initial accounts and first Admin are established using controlled Supabase dashboard/setup operations. Role changes and app-access suspension use restricted Admin database functions, protecting the final active Admin and preventing self-suspension or self-demotion (retained from the source backend). Automated invitations are not promised: verify a free, secure delivery path first; otherwise use dashboard provisioning. Never expose an administrative key to implement account creation in-browser.
 
 Expected source layout: src/components/ui (generated components), src/features, src/lib, src/styles/globals.css, supabase/migrations and security/workflow tests. Keep SQL migrations versioned. Separate demo seed records from real data. Configure Vercel SPA route fallback, Supabase allowed origins/redirect URLs and only public frontend configuration. Test locally before a testing deployment. Secrets and real worker records must not enter git or build logs.
 

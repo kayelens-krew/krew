@@ -78,7 +78,7 @@ Provide totals, available workers, staffing gaps, pending applications and recen
 
 ### FR-09 Accounts and role preview
 
-Provide sign-in/out, session handling, own-profile editing, role-aware home and Admin access management. Provision initial users through controlled setup. Verify free email/recovery capabilities before enabling those flows. Unapproved/suspended accounts have no operational access. Protect the last active Admin. View as changes the UI and permitted UI actions without impersonating a different identity; audit attribution stays with the real Admin.
+Provide sign-in/out, session handling, own-profile editing, role-aware home and Admin access management. Provision initial users through controlled setup. Verify free email/recovery capabilities before enabling those flows. Unapproved/suspended accounts have no operational access. Protect the last active Admin; an Admin cannot suspend or demote themselves. View as changes the UI and permitted UI actions without impersonating a different identity; audit attribution stays with the real Admin.
 
 ### FR-10 Activity, notifications and feedback
 

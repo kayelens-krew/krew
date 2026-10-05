@@ -7,7 +7,7 @@ Updated: 2026-10-05. These rules apply to future implementation of this project.
 - Solve the worker-directory and skill/location/availability matching problem first while retaining all modules in the attached briefing.
 - Read prd.md for behavior, architecture.md for data/security, design.md for UI and memory.md for decisions.
 - Latest explicit user decisions take precedence. Update affected documents when decisions change.
-- Current task creates documentation only. Do not infer permission to create cloud projects, build the app, send invitations or deploy from these documents.
+- Implementation is authorized (2026-10-05): build the app phase by phase per `phases/` and test each phase locally against a local Supabase stack. Creating cloud projects, sending invitations, pushing, tagging and deploying still require an explicit request.
 - Do not claim to have inspected source files or data that were only mentioned in the briefing.
 
 ## 2. Cost and deployment
@@ -27,7 +27,7 @@ Updated: 2026-10-05. These rules apply to future implementation of this project.
 - Users may update their own allowed profile fields and notification read state.
 - Enforce all restrictions in database policies/privileges/functions, not just components.
 - Never trust client role flags, user-editable metadata or View as for authorization.
-- Protect the last active Admin. Suspended accounts must lose database access even with an existing session.
+- Protect the last active Admin, and prevent an Admin from suspending or demoting themselves. Suspended accounts must lose database access even with an existing session.
 - View as retains real-user audit attribution.
 
 ## 4. Database integrity

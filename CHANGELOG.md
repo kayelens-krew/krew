@@ -8,6 +8,19 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Starter scaffold: Vite, React, TypeScript, Tailwind CSS 4, lucide-react, React Router and a Supabase client helper.
 - KOVA design tokens and patterns in `src/styles/globals.css`, shell (topbar, page header, footer) and KOVA wrapper components.
 - Role-preview home and component style guide (`/style-guide`), using no stored data.
+- Day 1: sign-in and sign-out, access-pending screen for unapproved or suspended accounts, role-aware home with real counts, Help dialog.
+- Day 1: worker directory with name/skill/province/city/status filters and pagination; add/edit worker with skills, primary skill, preferred work areas, availability confirmation, duplicate warnings, a missing-information checklist and unsaved-change protection; worker profile with history, printing, and Admin-only archive/restore with a required reason.
+- Database-enforced roles (Admin, Contributor, Viewer) with row-level security, column-level grants and an append-only event log.
+- Tooling: ESLint, Vitest unit and database permission tests, Playwright browser tests, local Supabase config and fictional seed data.
+
+### Changed
+- Upgraded react-router-dom 7, Vite 7 and Vitest 5 to clear security advisories.
+- Opening a screen always loads its data; only automatic tab-return reloads are throttled to 15 seconds.
+
+### Security
+- The browser refuses to start with a secret or service-role key.
+- Post-sign-in redirects only go to paths inside the app.
+- Vercel security headers and `noindex` for the testing deployment.
 
 ### Migrations
-- None.
+- `20261005090000_foundation.sql` — profiles, authorization helpers, skills and aliases, workers, worker skills, work areas, events, `save_worker`, `archive_worker`, `restore_worker`, `find_worker_duplicates`, `worker_directory` view. Applied locally only.

@@ -252,7 +252,7 @@ a { color: var(--primary); }
   color: var(--foreground); text-decoration: none; text-align: left; font: inherit; cursor: pointer;
 }
 .k-home-card > svg { color: var(--primary); }
-.k-home-card:hover { border-color: var(--primary); background: var(--row-hover); }
+.k-home-card:hover { border-color: var(--primary); background: var(--accent); }
 .k-home-card-title { display: block; font-size: 19px; font-weight: 650; line-height: 1.3; }
 .k-home-card-count { display: block; font-size: 14px; color: var(--muted-foreground); margin-top: 4px; }
 
@@ -333,13 +333,15 @@ a { color: var(--primary); }
 @media (max-width: 480px) {
   .k-topbar { height: 76px; padding: 0 14px; }
   .k-topbar { gap: 4px; }
-  .k-wordmark { font-size: 14px; letter-spacing: .6px; }
+  .k-wordmark { font-size: 14px; letter-spacing: .3px; }
+  .k-brand-mark { width: 28px; height: 28px; }
+  .k-topbar-actions .k-icon-btn { width: 40px; }
   .k-panel-body { padding: 20px; }
   .k-notice { flex-wrap: wrap; }
   .k-notice .k-notice-action { margin-left: 30px; }
   .k-brand { gap: 8px; }
   .k-topbar-actions { gap: 0; }
-  .k-topbar-actions .k-btn { padding: 0 10px; }
+  .k-topbar-actions .k-btn { padding: 0 8px; font-size: 14px; }
   .k-main { padding: 24px 18px 40px; }
   .k-grid, .k-grid-4 { grid-template-columns: 1fr; }
   .k-page-actions, .k-actions-row { flex-wrap: wrap; }
@@ -359,4 +361,82 @@ a { color: var(--primary); }
   .k-topbar, .k-footer, .k-page-actions, .k-back, .k-sticky-bar, .k-no-print, [role="dialog"] { display: none !important; }
   .k-main { max-width: none; padding: 0; }
   .k-panel { border-color: #bbb; break-inside: avoid; }
+}
+
+/* ---------- Dialogs (shadcn composed with KOVA styling) ---------- */
+.k-dialog {
+  background: var(--card); color: var(--foreground); border: 1px solid var(--border);
+  border-radius: var(--r-panel); padding: 28px; box-shadow: none; max-width: min(520px, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem); overflow-y: auto; gap: 18px;
+}
+.k-dialog-wide { max-width: min(760px, calc(100% - 2rem)); }
+.k-dialog-head { text-align: left; place-items: start; }
+.k-dialog-title { font-size: 20px; font-weight: 650; line-height: 1.3; margin: 0; }
+.k-dialog-desc { color: var(--muted-foreground); font-size: 15px; line-height: 1.6; }
+.k-dialog-body { display: grid; gap: 16px; }
+.k-dialog-footer { display: flex; flex-direction: row; justify-content: space-between; gap: 10px; position: static; }
+.k-help-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.k-help-steps strong { display: block; font-size: 15px; }
+.k-help-steps span { font-size: 13px; color: var(--muted-foreground); }
+
+/* ---------- Sign-in ---------- */
+.signin-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px 18px; }
+.k-signin-card {
+  width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r-form); padding: 38px; box-shadow: var(--shadow-hero); display: grid; gap: 22px;
+}
+
+/* ---------- Shared bits ---------- */
+.k-stack { display: grid; gap: 16px; }
+.k-toolbar-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.k-pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.k-skills { display: flex; gap: 6px; flex-wrap: wrap; }
+.k-badge-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.k-check { display: flex; align-items: center; gap: 10px; font-size: 15px; min-height: 44px; cursor: pointer; }
+.k-check input { width: 18px; height: 18px; accent-color: var(--primary); }
+.k-dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 24px; margin: 0; }
+.k-dl dt { font-size: 13px; color: var(--muted-foreground); }
+.k-dl dd { margin: 2px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+.k-detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.k-detail-grid > * + .k-panel, .k-detail-grid .k-panel + .k-panel { margin-top: 0; }
+.k-col { display: grid; gap: 24px; align-content: start; }
+.k-subcard { border: 1px solid var(--border); border-radius: var(--r-card); padding: 22px; display: grid; gap: 14px; }
+.k-subcard-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.k-skill-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.k-skill-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--input);
+  border-radius: var(--r-pill); background: var(--card); font: inherit; font-size: 14px; cursor: pointer; color: var(--foreground);
+}
+.k-skill-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--primary); color: var(--primary); font-weight: 650; }
+.k-activity { list-style: none; margin: 0; padding: 0; display: grid; }
+.k-activity li { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.k-activity li:last-child { border-bottom: 0; }
+.k-activity time { display: block; font-size: 12px; color: var(--muted-foreground); }
+.k-form-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+.k-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.k-mark { font-size: 12px; font-weight: 650; color: #8e431c; }
+.k-source { white-space: pre-wrap; font-size: 14px; background: var(--readonly); border-radius: var(--r-button); padding: 14px; margin: 0; max-height: 420px; overflow: auto; }
+.k-reasons { font-size: 13px; color: var(--muted-foreground); }
+.k-group-title { margin: 28px 0 12px; display: flex; align-items: center; gap: 10px; }
+
+@media (max-width: 950px) {
+  .k-detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 850px) {
+  .k-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .k-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .k-dialog-footer { flex-direction: column-reverse; }
+  .k-dialog-footer .k-btn { width: 100%; }
+  .k-form-actions .k-btn { flex: 1 1 auto; }
+}
+@media (max-width: 480px) {
+  .k-dl { grid-template-columns: 1fr; }
+  .k-signin-card { padding: 28px 22px; }
+  .k-dialog { padding: 22px; }
+}
+@media print {
+  .k-print-hide { display: none !important; }
+  .k-detail-grid { grid-template-columns: 1fr; }
 }

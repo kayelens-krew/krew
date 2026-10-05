@@ -20,38 +20,56 @@ export function RefreshProvider({ children }: { children: ReactNode }) {
   const loaderRef = useRef<Loader | null>(null);
   const lastAutoRef = useRef(0);
   const inFlight = useRef(false);
+  // A load requested while another runs (e.g. a new screen opened) is queued, not dropped.
+  const pending = useRef(false);
   const [loading, setLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [failed, setFailed] = useState(false);
 
-  const refresh = useCallback(async ({ automatic = false } = {}) => {
-    const loader = loaderRef.current;
-    if (!loader || inFlight.current) return;
-    const now = Date.now();
-    if (automatic && now - lastAutoRef.current < AUTO_REFRESH_MIN_MS) return;
-    if (automatic) lastAutoRef.current = now;
+  const run = useCallback(async () => {
+    if (inFlight.current) {
+      pending.current = true;
+      return;
+    }
     inFlight.current = true;
     setLoading(true);
     try {
-      await loader();
-      setFailed(false);
-      setLastUpdated(new Date());
-    } catch {
-      // Keep existing data on screen; the topbar shows the failure.
-      setFailed(true);
+      do {
+        pending.current = false;
+        const loader = loaderRef.current;
+        if (!loader) break;
+        try {
+          await loader();
+          setFailed(false);
+          setLastUpdated(new Date());
+        } catch {
+          // Keep existing data on screen; the topbar shows the failure.
+          setFailed(true);
+        }
+      } while (pending.current);
     } finally {
       inFlight.current = false;
       setLoading(false);
     }
   }, []);
 
+  const refresh = useCallback(async ({ automatic = false } = {}) => {
+    if (!loaderRef.current) return;
+    const now = Date.now();
+    if (automatic && now - lastAutoRef.current < AUTO_REFRESH_MIN_MS) return;
+    lastAutoRef.current = now;
+    await run();
+  }, [run]);
+
   const register = useCallback((loader: Loader) => {
     loaderRef.current = loader;
-    void refresh({ automatic: true });
+    // Opening a screen always loads its data; only tab-return reloads are throttled.
+    lastAutoRef.current = Date.now();
+    void run();
     return () => {
       if (loaderRef.current === loader) loaderRef.current = null;
     };
-  }, [refresh]);
+  }, [run]);
 
   useEffect(() => {
     const onVisible = () => {
