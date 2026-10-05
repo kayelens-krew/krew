@@ -6,8 +6,8 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 
 | Item | State |
 | --- | --- |
-| Phase | Day 1 complete locally (gate passed on the local stack) |
-| Migrations | `20261005090000_foundation.sql` — applied to the **local** Supabase stack only |
+| Phase | Days 1–2 complete locally (gates passed on the local stack) |
+| Migrations | `20261005090000_foundation.sql`, `20261005100000_matching_availability_parser.sql` — applied to the **local** Supabase stack only |
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
 | Testing environment | Local only: Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`). No cloud project linked. |
 | Deployment | None |
@@ -38,7 +38,20 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
   - DB tests cover: anon reads nothing; unapproved and suspended-with-live-session users read nothing and can't write; Viewer denied via RPC, direct insert/update and child tables; Contributor can't archive or write system-owned fields; no hard delete; self-promotion/reactivation denied; own display name only; Admin-only skill dictionary; events append-only with session actor; stale-edit conflict; confirmation time forced to server time.
   - E2E covers: sign-in redirect + safe `next`; Contributor add → reload persists; directory loads right after Home (refresh regression); unsaved-change dialog; Viewer has no write actions; Admin archive/restore with reason; 375 px phone layout (table → cards, no sideways scroll).
 
-## Handoff to Day 2
+- 2026-10-05 — **Day 2 (v0.2.0 scope) verified locally.**
+  - Schema: `app_settings` (Admin-only `availability_fresh_days`, default 7, validated 1–90, changes logged), `worker_directory.needs_confirmation` computed in the database by Manila calendar day, `worker_intake_sources` (original message, message date, parser version, evidence, warnings).
+  - Functions: `match_workers` (invoker; all selected skills required; excludes unavailable/inactive/archived and later `available_from`; groups confirmed matches vs needs-confirmation; ranks by Same city → Preferred work area → Same province + willing to travel → Same province → Other area willing to travel → others; then freshness, experience; returns excluded counts; no distance/score), `confirm_worker_availability` (server time + actor), `save_worker` gains `p_source` saved in the same transaction. `private.reserved_worker_ids()` returns nobody until Day 3 replaces it.
+  - Parser: `src/features/parser/parse.ts` (`parser-1.0.0`), local and deterministic. Extracts name (ako si / si / pangalan ko / my name is / I'm), PH mobile numbers (+63/09), email, skills via DB aliases (longest first), experience (yrs/years/taon; age and multiple values flagged), city/province from a place list (accent-insensitive; unknown places kept and flagged), availability (available agad/na/now, pwede na, not available / may trabaho pa), dates (ISO; named month dates with forward year inference flagged; ambiguous numeric dates left blank; relative phrases bukas/today/in N days/next week/next <weekday>/sa lunes counted from the message date and shown for confirmation). Known gaps: barangay-level places, misspelled skills, more than one person per message, dates written as words ("ika-lima").
+  - UI: Find workers (Job → Results; strict skills; matches vs Needs confirmation; reasons line; contact readiness; Not-shown counts; No matches + Adjust filters), Parse a message (original text beside the editable draft, field flags, date interpretation, discard), Update availability (confirm / not available with optional date; Admin freshness setting), directory "Needs confirmation" filter, real Home counts, original message on the worker profile.
+  - Evidence (local, 2026-10-05): build ✓, lint ✓, unit 32/32, DB 26/26, e2e 11/11.
+
+## Handoff to Day 3
+
+- Replace `private.reserved_worker_ids()` with active Proposed/Confirmed/Deployed assignments; `match_workers` already excludes them and reports a "reserved" count.
+- Application parser reuse: `parseMessage(text, messageDate, aliases)` returns `ParseResult`; `draftFromParse`, `notesFromParse` and `ParsedSource` in `src/features/parser/ParsePage.tsx` render the review UI. Applications should store `original_text`, `message_date` and `parser_version` themselves.
+- Find workers accepts `rowActions` and `shortlistStep` props for the Admin Shortlist step.
+
+## Handoff to Day 2 (archived)
 
 - Worker search: query the `worker_directory` view (security_invoker). Filter skills with `.contains("skill_ids", [id])`; names with `name_norm` ilike; location with `province`/`city` ilike. Day 2 adds a matching RPC on top of the same tables.
 - Parser draft save: build a `WorkerDraft` (`src/features/workers/api.ts`) and render `<WorkerEditor embedded initial={draft} fieldNotes={…} aside={source} onSaved={…} />`. Saving goes through `save_worker`, so validation, duplicates and role rules apply unchanged.

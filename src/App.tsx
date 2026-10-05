@@ -8,6 +8,9 @@ import { StyleGuidePage } from "@/features/styleguide/StyleGuidePage";
 import { WorkersPage } from "@/features/workers/WorkersPage";
 import { WorkerEditorPage } from "@/features/workers/WorkerEditor";
 import { WorkerProfilePage } from "@/features/workers/WorkerProfile";
+import { AvailabilityPage } from "@/features/workers/AvailabilityPage";
+import { FindWorkersPage } from "@/features/matching/FindWorkersPage";
+import { ParsePage } from "@/features/parser/ParsePage";
 import { RefreshProvider } from "@/hooks/useRefresh";
 import { AuthProvider } from "@/lib/auth";
 
@@ -20,6 +23,9 @@ const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/workers", element: <WorkersPage /> },
       { path: "/workers/new", element: <WorkerEditorPage /> },
+      { path: "/workers/parse", element: <ParsePage /> },
+      { path: "/find", element: <FindWorkersPage /> },
+      { path: "/availability", element: <AvailabilityPage /> },
       { path: "/workers/:id", element: <WorkerProfilePage /> },
       { path: "/workers/:id/edit", element: <WorkerEditorPage /> },
       { path: "/style-guide", element: <StyleGuidePage /> },

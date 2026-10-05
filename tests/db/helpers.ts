@@ -93,3 +93,33 @@ export async function saveWorker(client: SupabaseClient, worker: Record<string, 
     p_expected_updated_at: opts.expected ?? null,
   });
 }
+
+/**
+ * Direct SQL on the LOCAL database for fixture setup that the API deliberately forbids
+ * (e.g. backdating a confirmation). Never used to assert permissions.
+ */
+export async function sql<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
+  const { default: pg } = await import("pg");
+  const client = new pg.Client({ connectionString: env.DB_URL });
+  await client.connect();
+  try {
+    return (await client.query(text, params)).rows as T[];
+  } finally {
+    await client.end();
+  }
+}
+
+/** Sets a worker's confirmation time, bypassing the server-time stamping trigger (fixtures only). */
+export async function backdateConfirmation(workerId: string, iso: string | null) {
+  const { default: pg } = await import("pg");
+  const client = new pg.Client({ connectionString: env.DB_URL });
+  await client.connect();
+  try {
+    await client.query("begin");
+    await client.query("set local session_replication_role = replica");
+    await client.query("update public.workers set availability_confirmed_at = $2 where id = $1", [workerId, iso]);
+    await client.query("commit");
+  } finally {
+    await client.end();
+  }
+}

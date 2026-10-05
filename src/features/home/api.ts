@@ -14,13 +14,18 @@ export interface HomeCounts {
 
 export async function loadHomeCounts(): Promise<HomeCounts> {
   if (!supabase) throw new Error("Supabase is not configured");
-  const { count, error } = await supabase.from("workers")
-    .select("id", { count: "exact", head: true }).is("archived_at", null);
-  if (error) throw error;
+  const head = { count: "exact" as const, head: true };
+  const [all, available, stale] = await Promise.all([
+    supabase.from("workers").select("id", head).is("archived_at", null),
+    supabase.from("worker_directory").select("id", head).is("archived_at", null)
+      .eq("availability", "available").eq("needs_confirmation", false),
+    supabase.from("worker_directory").select("id", head).eq("needs_confirmation", true),
+  ]);
+  for (const r of [all, available, stale]) if (r.error) throw r.error;
   return {
-    workers: count ?? 0,
-    available: null,
-    needsConfirmation: null,
+    workers: all.count ?? 0,
+    available: available.count ?? 0,
+    needsConfirmation: stale.count ?? 0,
     pendingApplications: null,
     openProjects: null,
     staffingGaps: null,

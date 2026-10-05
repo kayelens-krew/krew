@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { Plus, SearchX, Users } from "lucide-react";
+import { MessageSquareText, Plus, SearchX, Users } from "lucide-react";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
@@ -18,6 +18,7 @@ import { SkillBadges } from "./SkillBadges";
 const STATUS_OPTIONS: { value: DirectoryFilters["status"]; label: string }[] = [
   { value: "", label: "All current workers" },
   { value: "available", label: "Available" },
+  { value: "needs_confirmation", label: "Needs confirmation" },
   { value: "unavailable", label: "Unavailable" },
   { value: "inactive", label: "Inactive" },
   { value: "archived", label: "Archived" },
@@ -77,9 +78,10 @@ export function WorkersPage() {
         title="Workers"
         description="Keep your worker information up to date."
         back="/"
-        actions={can.editWorkers(role) && (
+        actions={can.editWorkers(role) && (<>
+          <Link to="/workers/parse" className="k-btn k-btn-outline"><MessageSquareText size={18} aria-hidden="true" />Parse a message</Link>
           <Link to="/workers/new" className="k-btn k-btn-primary"><Plus size={18} aria-hidden="true" />Add worker</Link>
-        )}
+        </>)}
       />
 
       {error && (

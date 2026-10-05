@@ -102,6 +102,17 @@ export function WorkerProfilePage() {
           </Panel>
 
 
+          {data.sources.length > 0 && (
+            <Panel title="Original message">
+              {data.sources.map((s) => (
+                <div key={s.id} className="k-stack">
+                  <p className="k-helper" style={{ margin: 0 }}>Sent {formatDay(s.message_date)} · {s.parser_version}</p>
+                  <pre className="k-source">{s.original_text}</pre>
+                </div>
+              ))}
+            </Panel>
+          )}
+
           <Panel icon={History} title="History" count={data.events.length}>
             {data.events.length === 0 ? (
               <p className="k-helper" style={{ margin: 0 }}>No recorded changes yet.</p>

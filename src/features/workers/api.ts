@@ -29,6 +29,7 @@ export interface WorkerRow {
   updated_at: string;
   skills: SkillRef[];
   skill_ids: string[];
+  needs_confirmation: boolean;
 }
 
 export interface WorkArea {
@@ -71,7 +72,7 @@ export interface DirectoryFilters {
   skill: string;
   province: string;
   city: string;
-  status: "" | Availability | "archived";
+  status: "" | Availability | "archived" | "needs_confirmation";
   page: number;
 }
 
@@ -84,7 +85,8 @@ export async function listWorkers(f: DirectoryFilters) {
   if (f.status === "archived") query = query.not("archived_at", "is", null);
   else {
     query = query.is("archived_at", null);
-    if (f.status) query = query.eq("availability", f.status);
+    if (f.status === "needs_confirmation") query = query.eq("needs_confirmation", true);
+    else if (f.status) query = query.eq("availability", f.status);
   }
   const from = f.page * PAGE_SIZE;
   const { data, count, error } = await query.order("full_name").range(from, from + PAGE_SIZE - 1);
@@ -94,16 +96,19 @@ export async function listWorkers(f: DirectoryFilters) {
 
 export async function getWorker(id: string) {
   const client = db();
-  const [w, areas, events] = await Promise.all([
+  const [w, areas, events, sources] = await Promise.all([
     client.from("worker_directory").select("*").eq("id", id).maybeSingle(),
     client.from("worker_work_areas").select("id, province, city").eq("worker_id", id).order("province"),
     client.from("events").select("id, occurred_at, actor_name, action, summary, details")
       .eq("entity_type", "worker").eq("entity_id", id).order("occurred_at", { ascending: false }).limit(30),
+    client.from("worker_intake_sources").select("id, original_text, message_date, parser_version, created_at")
+      .eq("worker_id", id).order("created_at", { ascending: false }).limit(5),
   ]);
   return {
     worker: must(w) as WorkerRow | null,
     areas: must(areas) as WorkArea[],
     events: must(events) as EventRow[],
+    sources: must(sources) as { id: string; original_text: string; message_date: string; parser_version: string; created_at: string }[],
   };
 }
 
@@ -141,7 +146,16 @@ export function draftFromWorker(w: WorkerRow, areas: WorkArea[]): WorkerDraft {
   };
 }
 
-export async function saveWorker(d: WorkerDraft, id?: string, expectedUpdatedAt?: string): Promise<string> {
+/** Parser source kept with a worker created from a pasted message. */
+export interface IntakeSource {
+  original_text: string;
+  message_date: string;
+  parser_version: string;
+  evidence: Record<string, string>;
+  warnings: { field: string; message: string }[];
+}
+
+export async function saveWorker(d: WorkerDraft, id?: string, expectedUpdatedAt?: string, source?: IntakeSource): Promise<string> {
   const res = await db().rpc("save_worker", {
     p_worker: {
       full_name: d.full_name, phone: d.phone, email: d.email, province: d.province, city: d.city,
@@ -154,6 +168,7 @@ export async function saveWorker(d: WorkerDraft, id?: string, expectedUpdatedAt?
     p_work_areas: d.areas.filter((a) => a.province.trim()),
     p_worker_id: id ?? null,
     p_expected_updated_at: expectedUpdatedAt ?? null,
+    p_source: source ?? null,
   });
   return must(res) as string;
 }
@@ -182,4 +197,15 @@ export async function restoreWorker(id: string) {
 
 export function placeText(w: { city: string | null; province: string | null }) {
   return [w.city, w.province].filter(Boolean).join(", ") || "Location not recorded";
+}
+
+export async function confirmAvailability(id: string, availability: Availability = "available", availableFrom: string | null = null) {
+  must(await db().rpc("confirm_worker_availability", {
+    p_worker_id: id, p_availability: availability, p_available_from: availableFrom,
+  }));
+}
+
+export async function listSkillAliases() {
+  return must(await db().from("skill_aliases").select("alias, skill_id, skills!inner(label, active)")
+    .eq("skills.active", true)) as unknown as { alias: string; skill_id: string; skills: { label: string } }[];
 }

@@ -11,6 +11,9 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Day 1: sign-in and sign-out, access-pending screen for unapproved or suspended accounts, role-aware home with real counts, Help dialog.
 - Day 1: worker directory with name/skill/province/city/status filters and pagination; add/edit worker with skills, primary skill, preferred work areas, availability confirmation, duplicate warnings, a missing-information checklist and unsaved-change protection; worker profile with history, printing, and Admin-only archive/restore with a required reason.
 - Database-enforced roles (Admin, Contributor, Viewer) with row-level security, column-level grants and an append-only event log.
+- Day 2: Find workers — strict required skills, start-date check, confirmed matches separated from workers needing an availability check, plain-language reasons, no distances or scores.
+- Day 2: Parse a message — local English/Filipino/Taglish parser with side-by-side review, flagged fields and relative dates shown against the message date; the original message is kept with the worker.
+- Day 2: Update availability screen and an Admin-adjustable freshness window (default 7 days).
 - Tooling: ESLint, Vitest unit and database permission tests, Playwright browser tests, local Supabase config and fictional seed data.
 
 ### Changed
@@ -24,3 +27,4 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ### Migrations
 - `20261005090000_foundation.sql` — profiles, authorization helpers, skills and aliases, workers, worker skills, work areas, events, `save_worker`, `archive_worker`, `restore_worker`, `find_worker_duplicates`, `worker_directory` view. Applied locally only.
+- `20261005100000_matching_availability_parser.sql` — `app_settings`, freshness helpers, `needs_confirmation` on `worker_directory`, `confirm_worker_availability`, `match_workers`, `worker_intake_sources`, `save_worker` with parser source. Applied locally only.

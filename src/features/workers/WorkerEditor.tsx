@@ -12,7 +12,7 @@ import { can } from "@/lib/roles";
 import { CITIES, CITY_PROVINCE, PROVINCES } from "@/lib/places";
 import {
   availabilityLabel, draftFromWorker, emptyDraft, findDuplicates, getWorker, listSkills, saveWorker,
-  type Availability, type DuplicateHit, type SkillRef, type WorkerDraft,
+  type Availability, type DuplicateHit, type IntakeSource, type SkillRef, type WorkerDraft,
 } from "./api";
 
 export function WorkerEditorPage() {
@@ -32,9 +32,11 @@ interface Props {
   fieldNotes?: Partial<Record<keyof WorkerDraft, string>>;
   onSaved?: (id: string) => void;
   embedded?: boolean;
+  /** Parser source saved with a new worker in the same transaction. */
+  source?: IntakeSource;
 }
 
-export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded }: Props = {}) {
+export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, source }: Props = {}) {
   const { id } = useParams();
   const navigate = useNavigate();
   const editing = Boolean(id) && !embedded;
@@ -120,7 +122,7 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded }: 
     setSaving(true);
     setSaveError(null);
     try {
-      const savedId = await saveWorker(draft, editing ? id : undefined, updatedAt);
+      const savedId = await saveWorker(draft, editing ? id : undefined, updatedAt, editing ? undefined : source);
       setBaseline(JSON.stringify(draft));
       if (onSaved) onSaved(savedId);
       else navigate(`/workers/${savedId}`, { state: { notice: editing ? "Worker updated." : "Worker added." } });
