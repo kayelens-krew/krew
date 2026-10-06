@@ -12,6 +12,7 @@
     "test:db": "vitest run tests/db --no-file-parallelism",
     "db:reset": "supabase db reset",
     "seed:users": "node scripts/seed-local-users.mjs",
+    "create:admin": "node scripts/create-admin.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },

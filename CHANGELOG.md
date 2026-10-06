@@ -10,8 +10,12 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Printed history and contact logs show exact dates instead of "3m ago".
 - Home's User access count says "without access", since it includes suspended accounts.
 
+### Added
+- `npm run create:admin` creates the first Admin on the cloud project with an internal address (`<username>@accounts.kayelens.internal`).
+
 ### Migrations
-- `0005_account_event_privacy.sql` — restricts `events` rows about user accounts. Applied locally only.
+- `0006_service_role_grants.sql` — gives the service role read/write on app tables, which newer Supabase projects no longer grant by default. Browser roles are unchanged. Applied locally and to the cloud testing project.
+- `0005_account_event_privacy.sql` — restricts `events` rows about user accounts. Applied locally and to the cloud testing project.
 
 ## v0.4.0 — 2026-10-06
 

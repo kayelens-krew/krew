@@ -41,6 +41,20 @@ npx shadcn@latest add dialog alert-dialog
 
 Style them through composition and `globals.css`, per `docs/rules.md`.
 
+## Cloud testing environment
+
+- Site: https://kayelens-workforce.vercel.app (Vercel Hobby, private testing, `noindex`).
+- Database: Supabase project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`). Its auth settings live in `supabase/config.toml` under `[remotes.testing]`. Preview changes with `supabase config diff`. `config push` applies without asking in non-interactive shells.
+- Vercel environment variables (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_` key). Nothing else goes in the browser.
+- Migrations: `supabase link --project-ref wuzutyxmpxkjurkxtreo`, then `supabase db push --linked --dry-run` and `supabase db push --linked`. Never push `seed.sql` to the cloud.
+
+### Accounts
+
+Sign-up is off. Accounts use internal addresses, `<username>@accounts.kayelens.internal`, which people type in the Email field to sign in. These addresses receive no email, so an Admin resets forgotten passwords in the Supabase dashboard (Authentication → Users).
+
+1. **First Admin** (once, in a terminal signed in with `supabase login`): `npm run create:admin`. It asks for a username, name and password; the password is never shown.
+2. **Everyone else:** in the Supabase dashboard, Authentication → Users → Add user, using `<username>@accounts.kayelens.internal` with Auto Confirm ticked. Then the Admin opens **User access** in the app, picks the role and selects Give access.
+
 ## Next step
 
 See `docs/progress.md` → Handoff for the next phase.

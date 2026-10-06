@@ -6,11 +6,11 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 
 | Item | State |
 | --- | --- |
-| Phase | Days 1–4 complete locally (gates passed on the local stack) |
-| Migrations | `0001_foundation.sql`, `0002_matching_availability_parser.sql`, `0003_operations.sql`, `0004_supporting_features.sql`, `0005_account_event_privacy.sql` — applied to the **local** Supabase stack only. Naming: `NNNN_name.sql`. |
+| Phase | Days 1–4 complete locally; Day 5 in progress (cloud database and testing site set up, live checks pending) |
+| Migrations | `0001`–`0006` (`0006_service_role_grants.sql` latest). Applied to the local stack and to the cloud testing project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`) on 2026-10-06. Naming: `NNNN_name.sql`. |
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
-| Testing environment | Local only: Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`). No cloud project linked. |
-| Deployment | None |
+| Testing environment | Local Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`), plus the cloud testing project above (Sydney, free plan, no sample data). |
+| Deployment | https://kayelens-workforce.vercel.app (Vercel Hobby, private testing, `noindex`), deployed 2026-10-06 from `35136c2`. Sign-in not yet verified live, since no Admin exists yet. |
 | Latest tag | `v0.4.0` (2026-10-06). `v0.1.0`–`v0.3.0` tagged on the Day 1–3 commits. Tags mark local testing milestones, not deployments. |
 
 ## How to run the checks
@@ -67,6 +67,14 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
 - 2026-10-06 — **Day 4 manual review.** Help, Home panels and the A4 PDF were reviewed from screenshots. Fixed: account events readable by non-Admins (migration `0005`), hidden Help step numbers, relative times on printed pages, and a misleading Home access count.
   - Evidence (local, 2026-10-06, after `supabase db reset`): build ✓, lint ✓, unit 42/42, DB 51/51, e2e 29/29.
 - 2026-10-06 — **Cloud setup started.** The CLI's default Supabase login sees only "kc-kova", which belongs to another app (41 migrations). It was linked read-only to list migrations, then unlinked; nothing was changed there. This app's project lives in a different Supabase account, so the user will sign the CLI into it. Hosting: the user chose Vercel Hobby for the private testing site, aware that Hobby is for non-commercial use.
+
+- 2026-10-06 — **Cloud setup (Day 5 tasks 7–9, part).**
+  - Supabase: linked `kayelens-workforce` after confirming it was empty, then applied `0001`–`0006` without seed data. Auth: public sign-up off, site URL and redirects set to the Vercel site, minimum password 8. A config push meant only as a preview applied immediately (the CLI doesn't ask in non-interactive shells) and overwrote some settings with local values. Email confirmations, the email rate limit, the OTP length and TOTP MFA were restored. Storage analytics and vector stayed off, because re-enabling them needs a paid plan; the app doesn't use them.
+  - Found and fixed: the cloud gives the service role no table rights by default (the local stack does). Browser-role grants were compared table by table and column by column and are identical. Migration `0006` grants the service role table access.
+  - Vercel: project `kayelens-workforce` with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. Deep-link refresh returns 200; `X-Robots-Tag: noindex` and `X-Frame-Options: DENY` are present. The live bundle has the cloud URL and the publishable key only: no `sb_secret_`, no JWT keys, no localhost.
+  - Security advisor: expected warnings for definer functions callable by signed-in users (each checks the role inside, covered by DB tests). `public.rls_auto_enable()` is Supabase's own event-trigger function and can't be called directly.
+  - **Incident:** a diagnostic command printed the project's legacy anon and service_role JWT keys into the local Claude session output. They weren't written to any file, commit or deployment. Recommended fix: disable the legacy JWT-based keys in the dashboard. The app and scripts use only `sb_publishable_` and `sb_secret_` keys.
+  - Accounts: `npm run create:admin` (KOVA-style internal address `<username>@accounts.kayelens.internal`) is verified up to the prompts. The user runs it to choose the password.
 
 ## Handoff to Day 5
 
