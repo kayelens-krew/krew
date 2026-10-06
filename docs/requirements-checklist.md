@@ -70,7 +70,7 @@ Nothing is left to check by hand on the local build. The cloud deployment still 
 ## Blockers and restrictions (not cosmetic)
 
 - **Password reset by email is not enabled.** Your profile says "Ask an Admin to reset it in the Supabase dashboard." Free-tier email sending and recovery must be checked on the cloud project (Day 5) before turning it on.
-- **Account creation is controlled.** New users are added in the Supabase dashboard (Authentication → Add user), then given access in User access. The browser never holds an admin key.
+- **Account creation is controlled.** Admins add accounts in User access → Add account; the `create-account` Edge Function holds the secret key server-side and only acts for an active Admin. The browser never holds an admin key.
 - **No cloud project or deployment yet.** All evidence is from the local Docker stack. Day 5 needs your Supabase and Vercel accounts.
 - **Notifications are not live.** The bell updates when a screen loads, on Refresh, on returning to the tab and when the bell is opened. It does not push.
 - **A failed refresh takes about 7 s to show.** The Supabase client retries failed reads three times (1 s, 2 s, 4 s) before the inline error appears.

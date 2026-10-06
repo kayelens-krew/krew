@@ -5,7 +5,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   // Generated shadcn/ui primitives stay untouched (docs/rules.md), so they are not linted.
-  { ignores: ["dist", "src/components/ui"] },
+  { ignores: ["dist", "src/components/ui", "supabase/functions"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

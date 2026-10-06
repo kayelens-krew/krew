@@ -5,21 +5,27 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 ## Unreleased
 
 ### Fixed
+- Saving a worker someone else just changed now shows the conflict message straight away. PostgREST 14 retried the old error code (40001) until the request timed out; the stale-edit check now raises `PT409` (409 Conflict).
 - Account-management events (new accounts, role and access changes) are visible only to Admins and the person concerned.
 - Help steps show their numbers.
 - Printed history and contact logs show exact dates instead of "3m ago".
 - Home's User access count says "without access", since it includes suspended accounts.
 
 ### Changed
+- The sidebar is grouped into sections: Overview, Workforce, Projects and Admin. The View as notice is a chip above them.
+- Admin Home shows a Total workers tile instead of Accounts without access.
+- Update availability has a name search, so a worker can be found even when many need a check.
 - The app shell and Home match KOVA: a role-tinted left sidebar (a drawer on phones and tablets) with Help, the account and Sign out; a slim header with the date, Refresh and Notifications; and a Home welcome banner and stat tiles, followed directly by Recent activity and Staffing gaps (no Quick actions cards).
 - Sign-in uses a username only, like KOVA. Email addresses are refused with an inline message, and accounts show by username in User access and Your profile.
 - The sign-in page matches the KOVA sign-in: blue gradient background, the Kayelen's Construction logo, a Show password toggle, and "Forgot your password, or need an account? Ask an Admin."
 
 ### Added
+- Admins add accounts from **User access → Add account** (username, name, role, starting password). A `create-account` Edge Function holds the secret key and only acts for an active Admin; the role and access are set through the Admin's own session, so the history shows who did it.
 - Skills screen for Admins: add, rename, turn off or back on, and manage the words the message parser recognizes for each skill. Names are unique regardless of case, a word belongs to one skill, and every change is recorded in the history.
 - `npm run create:admin` creates the first Admin on the cloud project with an internal address (`<username>@accounts.kayelens.internal`).
 
 ### Migrations
+- `0008_stale_edit_error_code.sql` — `save_worker` raises `PT409` for a stale edit instead of `40001`.
 - `0007_skill_dictionary.sql` — case-insensitive unique skill names, `skill_dictionary` view (words and current worker count), audit triggers for skill and word changes. Applied locally and to the cloud testing project.
 - `0006_service_role_grants.sql` — gives the service role read/write on app tables, which newer Supabase projects no longer grant by default. Browser roles are unchanged. Applied locally and to the cloud testing project.
 - `0005_account_event_privacy.sql` — restricts `events` rows about user accounts. Applied locally and to the cloud testing project.

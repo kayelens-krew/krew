@@ -81,6 +81,8 @@ test("Contributor confirms a stale worker on Update availability; Admin-only fre
 
   await signIn(page, contributor, "/availability");
   await expect(page.getByRole("button", { name: /Freshness/ })).toHaveCount(0);
+  // Search by name: earlier runs leave other stale workers, so this one may not be on page 1.
+  await page.getByLabel("Name").fill(name);
   const row = page.getByRole("row", { name: new RegExp(name) });
   await expect(row).toContainText("Last confirmed 20 days ago");
   await row.getByRole("button", { name: "Confirm available" }).click();

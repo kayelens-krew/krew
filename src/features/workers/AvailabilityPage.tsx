@@ -29,6 +29,10 @@ function UpdateAvailability() {
   const freshDays = useFreshDays();
   const [params, setParams] = useSearchParams();
   const page = Math.max(0, Number(params.get("page") ?? 0) || 0);
+  // Name search, so a worker can be found however many need a check. A new search starts at page 1.
+  const q = params.get("q") ?? "";
+  const setQuery = (v: string) => setParams(v ? { q: v } : {}, { replace: true });
+  const goTo = (n: number) => setParams({ ...(q ? { q } : {}), page: String(n) });
   const [notice, setNotice] = useState<string | null>(null);
   const [rowError, setRowError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -36,8 +40,8 @@ function UpdateAvailability() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const { data, error, loading, reload } = useScreenData(
-    () => listWorkers({ q: "", skill: "", province: "", city: "", status: "needs_confirmation", page }),
-    [page, freshDays],
+    () => listWorkers({ q, skill: "", province: "", city: "", status: "needs_confirmation", page }),
+    [page, q, freshDays],
   );
 
   const act = async (w: WorkerRow, fn: () => Promise<void>, done: string) => {
@@ -79,17 +83,27 @@ function UpdateAvailability() {
       <Panel icon={CalendarCheck} title="Needs confirmation" count={data?.total} padded={false}
         footer={data && pages > 1 && (
           <div className="k-pager">
-            <button type="button" className="k-btn k-btn-outline" disabled={page === 0} onClick={() => setParams({ page: String(page - 1) })}>Previous page</button>
+            <button type="button" className="k-btn k-btn-outline" disabled={page === 0} onClick={() => goTo(page - 1)}>Previous page</button>
             <span>Page {page + 1} of {pages}</span>
-            <button type="button" className="k-btn k-btn-outline" disabled={page + 1 >= pages} onClick={() => setParams({ page: String(page + 1) })}>Next page</button>
+            <button type="button" className="k-btn k-btn-outline" disabled={page + 1 >= pages} onClick={() => goTo(page + 1)}>Next page</button>
           </div>
         )}>
+        <div className="k-filters">
+          <div className="k-field">
+            <label className="k-label" htmlFor="av-q">Name</label>
+            <input id="av-q" className="k-input" type="search" placeholder="Search by name" value={q} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+        </div>
         {!data && loading && <p className="k-helper" role="status" style={{ padding: 25 }}>Loading…</p>}
-        {data && data.rows.length === 0 && (
+        {data && data.rows.length === 0 && (q ? (
+          <EmptyState icon={PartyPopper} title="No one by that name needs a check">
+            Try another name, or clear the search to see everyone.
+          </EmptyState>
+        ) : (
           <EmptyState icon={PartyPopper} title="Everyone is up to date">
             No available workers need an availability check right now.
           </EmptyState>
-        )}
+        ))}
         {data && data.rows.length > 0 && (
           <div className="k-table-wrap">
             <table className="k-table">
