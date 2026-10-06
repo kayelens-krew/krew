@@ -2,7 +2,7 @@
 
 Handoff from Day 4 to Day 5. Each row maps a requirement in `prd.md` to the screen that delivers it and the test that verifies it. **Auto** means a passing automated test on the local stack (2026-10-06). **Manual** means it is built but still needs a person to check it on Day 5.
 
-Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day4-supporting` (`.test.ts`); `tests/e2e/day1`–`day4` (`.spec.ts`); `tests/unit/*.test.ts`.
+Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day4-supporting` (`.test.ts`); `tests/e2e/day1`–`day4` and `day4-ux` (`.spec.ts`); `tests/unit/*.test.ts`.
 
 ## Functional requirements
 
@@ -44,18 +44,22 @@ Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day
 | Parser receives "next Monday" | unit parser | Auto |
 | Assignment cancelled keeps history and manual unavailability | db day3; e2e day3 cancel | Auto |
 | Refresh fails | e2e day4 (directory) | Auto (one screen) |
-| Draft navigation or tab close | e2e day1 (in-app navigation) | Auto (in-app); Manual (tab close / browser refresh) |
-| Table below 700 px renders as cards | e2e day1 phone layout; e2e day4 reports at 375 px | Auto |
+| Draft navigation or tab close | e2e day1 (in-app navigation); e2e day4-ux "closing or reloading the tab…" | Auto |
+| Table below 700 px renders as cards | e2e day1 phone layout; e2e day4 reports at 375 px; e2e day4-ux "phone layout of Day 4 screens" | Auto |
+| Keyboard-only primary tasks with visible focus | e2e day4-ux "keyboard only" (Find workers → Shortlist → Record contact; Add worker) | Auto |
+| Refresh throttling | e2e day4-ux "tab-return refresh is throttled…" | Auto |
 | Official profile printed on A4 | e2e day4 | Auto |
 
 ## Still to check by hand on Day 5
 
-1. **Keyboard-only path** through Find workers → Shortlist → Propose, and through Add worker. Focus must stay visible and dialogs must trap and return focus.
-2. **Refresh throttling.** Switching tabs within 15 s shouldn't reload; after 15 s it should. This is implemented in `useRefresh` but has no automated test.
-3. **Tab close or browser refresh** with an unsaved editor should show the browser's leave-page warning.
-4. **Help** content for each role, opened from the top bar.
-5. **Phone layout** of User access, Your profile, the notifications popover and Reports staffing tables at 375 px.
-6. **A4 PDF** at `test-screens/day4-profile-a4.pdf`: check it is readable.
+1. **Help** content for each role, opened from the top bar.
+2. **Home** recent activity and staffing-gap panels: check they read well with real-looking data.
+3. **A4 PDF** at `test-screens/day4-profile-a4.pdf`: check it is readable.
+
+## Bugs found and fixed while closing Day 4
+
+- Closing any dialog dropped keyboard focus on the page body, because dialogs are opened from state and not from a Radix trigger. The shared `InfoDialog`/`ConfirmDialog` now return focus to the control that opened them.
+- On phones (≤ 480 px) the notifications popover ran 93 px off the left edge. It is now anchored to the viewport.
 
 ## Blockers and restrictions (not cosmetic)
 

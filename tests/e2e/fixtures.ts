@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
-import { service } from "../db/helpers";
+import { backdateConfirmation, service } from "../db/helpers";
 
 export type Role = "admin" | "contributor" | "viewer";
 
@@ -32,4 +32,15 @@ export const uniqName = (s: string) => `${s} ${randomUUID().slice(0, 5)}`;
 export async function expectNoSideScroll(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+}
+
+/** A worker with one primary skill, a phone number and availability confirmed now. */
+export async function fixtureWorker(name: string, skill: string, city = "Capas", province = "Tarlac") {
+  const { data: s } = await service.from("skills").select("id").eq("label", skill).single();
+  const { data: w, error } = await service.from("workers")
+    .insert({ full_name: name, phone: "0917 444 5555", city, province, willing_to_travel: true }).select("id").single();
+  if (error) throw error;
+  await service.from("worker_skills").insert({ worker_id: w!.id, skill_id: s!.id, is_primary: true });
+  await backdateConfirmation(w!.id, new Date().toISOString());
+  return w!.id as string;
 }

@@ -342,6 +342,8 @@ a { color: var(--primary); }
   .k-brand { gap: 8px; }
   .k-topbar-actions { gap: 0; }
   .k-topbar-actions .k-btn { padding: 0 8px; font-size: 14px; }
+  /* The bell isn't at the screen edge here, so anchor the popover to the viewport instead. */
+  .k-popover { position: fixed; top: 84px; left: 12px; right: 12px; width: auto; max-width: none; }
   .k-main { padding: 24px 18px 40px; }
   .k-grid, .k-grid-4 { grid-template-columns: 1fr; }
   .k-page-actions, .k-actions-row { flex-wrap: wrap; }

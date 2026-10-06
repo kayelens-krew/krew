@@ -1,16 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { backdateConfirmation, service } from "../db/helpers";
-import { expectNoSideScroll, makeUser, signIn, uniqName } from "./fixtures";
-
-async function fixtureWorker(name: string, skill: string, city = "Capas", province = "Tarlac") {
-  const { data: s } = await service.from("skills").select("id").eq("label", skill).single();
-  const { data: w, error } = await service.from("workers")
-    .insert({ full_name: name, phone: "0917 444 5555", city, province, willing_to_travel: true }).select("id").single();
-  if (error) throw error;
-  await service.from("worker_skills").insert({ worker_id: w!.id, skill_id: s!.id, is_primary: true });
-  await backdateConfirmation(w!.id, new Date().toISOString());
-  return w!.id as string;
-}
+import { service } from "../db/helpers";
+import { expectNoSideScroll, fixtureWorker, makeUser, signIn, uniqName } from "./fixtures";
 
 const status = (page: Page, text: string | RegExp) => page.getByRole("status").filter({ hasText: text });
 

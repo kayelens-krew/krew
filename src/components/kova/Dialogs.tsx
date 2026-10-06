@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Blocker } from "react-router-dom";
 import {
   AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -6,6 +6,28 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Notice } from "@/components/kova/Notice";
 import { friendlyError } from "@/lib/errors";
+
+/**
+ * Our dialogs are opened from state, not a Radix Trigger, so Radix has nothing to return
+ * focus to on close and drops it on <body>. Remember what had focus when the dialog opened
+ * (layout effect: before Radix moves focus inside) and put it back on close.
+ */
+function useReturnFocus(open: boolean) {
+  const opener = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    if (open && document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+      opener.current = document.activeElement;
+    }
+  }, [open]);
+  return useCallback((e: Event) => {
+    const el = opener.current;
+    opener.current = null;
+    if (el?.isConnected) {
+      e.preventDefault();
+      el.focus();
+    }
+  }, []);
+}
 
 interface InfoDialogProps {
   open: boolean;
@@ -19,9 +41,10 @@ interface InfoDialogProps {
 
 /** KOVA-styled shadcn Dialog. Footer is never sticky. */
 export function InfoDialog({ open, onOpenChange, title, description, children, footer, wide }: InfoDialogProps) {
+  const returnFocus = useReturnFocus(open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={wide ? "k-dialog k-dialog-wide" : "k-dialog"} showCloseButton={false}>
+      <DialogContent className={wide ? "k-dialog k-dialog-wide" : "k-dialog"} showCloseButton={false} onCloseAutoFocus={returnFocus}>
         <DialogHeader className="k-dialog-head">
           <DialogTitle className="k-dialog-title">{title}</DialogTitle>
           {description
@@ -59,6 +82,7 @@ export function ConfirmDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const reasonId = useId();
+  const returnFocus = useReturnFocus(open);
 
   useEffect(() => {
     if (open) {
@@ -85,7 +109,7 @@ export function ConfirmDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <AlertDialogContent className="k-dialog">
+      <AlertDialogContent className="k-dialog" onCloseAutoFocus={returnFocus}>
         <AlertDialogHeader className="k-dialog-head">
           <AlertDialogTitle className="k-dialog-title">{title}</AlertDialogTitle>
           <AlertDialogDescription asChild className="k-dialog-desc">

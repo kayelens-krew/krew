@@ -4,6 +4,12 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.4.0 — 2026-10-06
+
+Local testing milestone (no deployment). v0.1.0 (Day 1), v0.2.0 (Day 2) and v0.3.0 (Day 3) were tagged on their original commits at the same time; their changes are listed here together.
+
 ### Added
 - Starter scaffold: Vite, React, TypeScript, Tailwind CSS 4, lucide-react, React Router and a Supabase client helper.
 - KOVA design tokens and patterns in `src/styles/globals.css`, shell (topbar, page header, footer) and KOVA wrapper components.
@@ -24,6 +30,10 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Day 4: Your profile (display name and password) and Admin View as, a role preview with a banner. It changes what the screens show, never identity or database rights.
 - Day 4: Home recent activity and staffing gaps; Help covers the new features; unknown addresses show "Page not found".
 - Tooling: ESLint, Vitest unit and database permission tests, Playwright browser tests, local Supabase config and fictional seed data.
+
+### Fixed
+- Closing a dialog returns keyboard focus to the button that opened it.
+- The notifications popover fits on phone screens.
 
 ### Changed
 - Upgraded react-router-dom 7, Vite 7 and Vitest 5 to clear security advisories.

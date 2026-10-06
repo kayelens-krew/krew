@@ -11,7 +11,7 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
 | Testing environment | Local only: Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`). No cloud project linked. |
 | Deployment | None |
-| Latest tag | None (tagging needs explicit authorization) |
+| Latest tag | `v0.4.0` (2026-10-06). `v0.1.0`–`v0.3.0` tagged on the Day 1–3 commits. Tags mark local testing milestones, not deployments. |
 
 ## How to run the checks
 
@@ -61,6 +61,8 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
   - Test fixes: three Day 4 e2e tests and one Day 3 e2e test had test-side bugs (an accessible name that included the aria-hidden title dot, a sign-out navigation race, only one unread item before Mark all read, and a directory row on page 2 after other tests added workers). No app changes were needed.
   - Evidence (local, 2026-10-06, after `supabase db reset`): build ✓, lint ✓, unit 42/42, DB 50/50, e2e 24/24 (including a new refresh-failure test: data stays on screen with an inline error, and Try again recovers).
   - Requirement-to-screen/test checklist for Day 5: `docs/requirements-checklist.md`.
+- 2026-10-06 — **Day 4 UX gate automated** (`tests/e2e/day4-ux.spec.ts`): keyboard-only Find workers → Shortlist → Record contact and Add worker, visible focus, tab-return refresh throttling (15 s) with Refresh always reloading, leave-page warning on tab close, phone layout of User access, Your profile, Reports, Home and the notifications popover. Two real bugs found and fixed: dialogs dropped focus on close (now returned to the opener), and the notifications popover overflowed the left edge on phones.
+  - Evidence (local, 2026-10-06, after `supabase db reset`): build ✓, lint ✓, unit 42/42, DB 50/50, e2e 29/29.
 
 ## Handoff to Day 5
 
