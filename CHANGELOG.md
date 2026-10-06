@@ -4,6 +4,12 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
+Nothing yet.
+
+## v0.5.0 — 2026-10-06
+
+Cloud testing release, tagged at the user's request (an extra milestone between `v0.4.0` and `v1.0.0`). Deployed to https://kc-workforce.vercel.app with Supabase project `kayelens-workforce` (migrations `0001`–`0009`, Edge Functions `create-account` and `set-password`). `v1.0.0` waits on the supervisor's live testing.
+
 ### Fixed
 - Saving a worker someone else just changed now shows the conflict message straight away. PostgREST 14 retried the old error code (40001) until the request timed out; the stale-edit check now raises `PT409` (409 Conflict).
 - Account-management events (new accounts, role and access changes) are visible only to Admins and the person concerned.

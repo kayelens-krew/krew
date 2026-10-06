@@ -11,7 +11,7 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
 | Testing environment | Local Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`), plus the cloud testing project above (Sydney, free plan, no sample data). |
 | Deployment | https://kc-workforce.vercel.app (domain added 2026-10-06; kayelens-workforce.vercel.app still works; Vercel Hobby, private testing, `noindex`), current deploy built from `765c084` (2026-10-06). First Admin `admin` exists and username sign-in works live. Edge Functions `create-account` and `set-password` deployed. Signed-in flows (add account, roles, saving) not yet verified live by Claude. |
-| Latest tag | `v0.4.0` (2026-10-06). `v0.1.0`–`v0.3.0` tagged on the Day 1–3 commits. Tags mark local testing milestones, not deployments. |
+| Latest tag | `v0.5.0` (2026-10-06): cloud testing release, the live site and database at the time, added at the user's request. `v0.1.0`–`v0.4.0` mark the Day 1–4 local milestones. `v1.0.0` waits on the supervisor's live testing. |
 
 ## How to run the checks
 
