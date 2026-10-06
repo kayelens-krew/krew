@@ -414,3 +414,28 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# Cloud testing project (Vercel site). Only values that differ from local development.
+[remotes.testing]
+project_id = "wuzutyxmpxkjurkxtreo"
+
+[remotes.testing.auth]
+site_url = "https://kayelens-workforce.vercel.app"
+additional_redirect_urls = ["https://kayelens-workforce.vercel.app/**"]
+
+# Keep the cloud project's own defaults for these (local development differs).
+[remotes.testing.auth.email]
+enable_confirmations = true
+max_frequency = "1m0s"
+otp_length = 8
+
+[remotes.testing.auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# Turned off by an accidental config push on 2026-10-06; re-enabling needs a paid plan. Unused by this app.
+[remotes.testing.storage.analytics]
+enabled = false
+
+[remotes.testing.storage.vector]
+enabled = false
