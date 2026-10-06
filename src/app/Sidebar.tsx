@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { CircleHelp, LogOut, X } from "lucide-react";
 import { useAuth, useRealRole, useRole } from "@/lib/auth";
 import { roleLabel } from "@/lib/roles";
-import { activeItem, navItems } from "./navItems";
+import { activeItem, navGroups, navItems } from "./navItems";
 
 /**
  * KOVA-style sidebar: fixed on wide screens, a drawer below 1024px. Links are plain router
@@ -47,14 +47,23 @@ export function Sidebar({ open, onClose, onHelp, onSignOut, signingOut }: {
           </button>
         </div>
         <nav className="k-sidebar-nav">
-          <span className="k-sidebar-section">{previewing ? `Viewing as ${roleLabel[previewRole]}` : "Menu"}</span>
-          {items.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} className={`k-sidebar-link${to === active ? " active" : ""}`}
-              aria-current={to === active ? "page" : undefined}>
-              <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
-            </Link>
-          ))}
+          {previewing && <span className="k-sidebar-preview">Viewing as {roleLabel[previewRole]}</span>}
+          {navGroups.map((group) => {
+            const groupItems = items.filter((i) => i.group === group);
+            if (!groupItems.length) return null;
+            return (
+              <div key={group} className="k-sidebar-group" role="group" aria-labelledby={`k-nav-${group}`}>
+                <span id={`k-nav-${group}`} className="k-sidebar-section">{group}</span>
+                {groupItems.map(({ to, label, icon: Icon }) => (
+                  <Link key={to} to={to} className={`k-sidebar-link${to === active ? " active" : ""}`}
+                    aria-current={to === active ? "page" : undefined}>
+                    <Icon size={18} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </div>
+            );
+          })}
         </nav>
         <div className="k-sidebar-footer">
           <button type="button" className="k-sidebar-link" onClick={onHelp}>

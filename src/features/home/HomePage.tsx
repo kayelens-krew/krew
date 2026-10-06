@@ -20,7 +20,7 @@ const stats: Record<Role, Stat[]> = {
     { label: "Applications to review", to: "/applications", tone: "warning", value: (c) => c.pendingApplications },
     { label: "Projects short of workers", to: "/projects", tone: "error", value: (c) => c.staffingGaps },
     { label: "Need availability check", to: "/availability", tone: "warning", value: (c) => c.needsConfirmation },
-    { label: "Accounts without access", to: "/access", tone: "info", value: (c) => c.pendingAccounts },
+    { label: "Total workers", to: "/workers", tone: "info", value: (c) => c.workers },
   ],
   contributor: [
     { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
