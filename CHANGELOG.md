@@ -4,7 +4,14 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
-Nothing yet.
+### Fixed
+- Account-management events (new accounts, role and access changes) are visible only to Admins and the person concerned.
+- Help steps show their numbers.
+- Printed history and contact logs show exact dates instead of "3m ago".
+- Home's User access count says "without access", since it includes suspended accounts.
+
+### Migrations
+- `0005_account_event_privacy.sql` — restricts `events` rows about user accounts. Applied locally only.
 
 ## v0.4.0 — 2026-10-06
 

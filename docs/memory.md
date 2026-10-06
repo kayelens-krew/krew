@@ -95,3 +95,7 @@ The user approved the audit follow-up and asked to proceed through every phase w
 ## Migration naming — 2026-10-05
 
 User standardized migration filenames to `NNNN_name.sql` (zero-padded four-digit sequence, snake_case), replacing timestamp prefixes. The three existing migrations were renamed to `0001_`–`0003_`; this was allowed because none had been applied to a shared environment. Next migration is `0004_`.
+
+## Testing hosting decision — 2026-10-06
+
+Told that Vercel Hobby is limited to non-commercial personal use and that this is an internal tool for a business, the user chose to deploy the private testing site to Vercel Hobby anyway. The site keeps `noindex` and the security headers in `vercel.json`. This is not a commercial-production approval; production hosting remains an open decision. The app's Supabase project is in a separate Supabase account from the CLI's default login, whose only project ("kc-kova") belongs to another app and must not be used.

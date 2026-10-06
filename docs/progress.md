@@ -7,7 +7,7 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 | Item | State |
 | --- | --- |
 | Phase | Days 1–4 complete locally (gates passed on the local stack) |
-| Migrations | `0001_foundation.sql`, `0002_matching_availability_parser.sql`, `0003_operations.sql`, `0004_supporting_features.sql` — applied to the **local** Supabase stack only. Naming: `NNNN_name.sql`. |
+| Migrations | `0001_foundation.sql`, `0002_matching_availability_parser.sql`, `0003_operations.sql`, `0004_supporting_features.sql`, `0005_account_event_privacy.sql` — applied to the **local** Supabase stack only. Naming: `NNNN_name.sql`. |
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
 | Testing environment | Local only: Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`). No cloud project linked. |
 | Deployment | None |
@@ -63,6 +63,10 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
   - Requirement-to-screen/test checklist for Day 5: `docs/requirements-checklist.md`.
 - 2026-10-06 — **Day 4 UX gate automated** (`tests/e2e/day4-ux.spec.ts`): keyboard-only Find workers → Shortlist → Record contact and Add worker, visible focus, tab-return refresh throttling (15 s) with Refresh always reloading, leave-page warning on tab close, phone layout of User access, Your profile, Reports, Home and the notifications popover. Two real bugs found and fixed: dialogs dropped focus on close (now returned to the opener), and the notifications popover overflowed the left edge on phones.
   - Evidence (local, 2026-10-06, after `supabase db reset`): build ✓, lint ✓, unit 42/42, DB 50/50, e2e 29/29.
+
+- 2026-10-06 — **Day 4 manual review.** Help, Home panels and the A4 PDF were reviewed from screenshots. Fixed: account events readable by non-Admins (migration `0005`), hidden Help step numbers, relative times on printed pages, and a misleading Home access count.
+  - Evidence (local, 2026-10-06, after `supabase db reset`): build ✓, lint ✓, unit 42/42, DB 51/51, e2e 29/29.
+- 2026-10-06 — **Cloud setup started.** The CLI's default Supabase login sees only "kc-kova", which belongs to another app (41 migrations). It was linked read-only to list migrations, then unlinked; nothing was changed there. This app's project lives in a different Supabase account, so the user will sign the CLI into it. Hosting: the user chose Vercel Hobby for the private testing site, aware that Hobby is for non-commercial use.
 
 ## Handoff to Day 5
 

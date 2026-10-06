@@ -50,11 +50,16 @@ Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day
 | Refresh throttling | e2e day4-ux "tab-return refresh is throttled…" | Auto |
 | Official profile printed on A4 | e2e day4 | Auto |
 
-## Still to check by hand on Day 5
+## Manual review (2026-10-06)
 
-1. **Help** content for each role, opened from the top bar.
-2. **Home** recent activity and staffing-gap panels: check they read well with real-looking data.
-3. **A4 PDF** at `test-screens/day4-profile-a4.pdf`: check it is readable.
+Reviewed from screenshots and the generated A4 PDF:
+
+- **Help** for Admin, Contributor and Viewer reads correctly. The step numbers were hidden by the CSS reset; now shown.
+- **Home** panels are fine. The access count said "waiting for access" but included suspended accounts; it now says "without access".
+- **A4 PDF** is clean, with no app shell. Printed history showed "3m ago"; paper now shows exact dates and times (covered by the print e2e test).
+- **Privacy bug:** Viewers and Contributors could read account events (new accounts, role and access changes) in the activity feed. Migration `0005_account_event_privacy.sql` limits them to Admins and the person concerned (db day4 "account events are Admin-only…").
+
+Nothing is left to check by hand on the local build. The cloud deployment still needs its own live checks (Day 5 task 9).
 
 ## Bugs found and fixed while closing Day 4
 
