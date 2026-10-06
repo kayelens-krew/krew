@@ -17,3 +17,5 @@ supabase/.temp
 test-results/
 playwright-report/
 test-screens/
+.env*
+!.env.example
