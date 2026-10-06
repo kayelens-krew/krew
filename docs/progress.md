@@ -75,6 +75,7 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
   - Security advisor: expected warnings for definer functions callable by signed-in users (each checks the role inside, covered by DB tests). `public.rls_auto_enable()` is Supabase's own event-trigger function and can't be called directly.
   - **Incident:** a diagnostic command printed the project's legacy anon and service_role JWT keys into the local Claude session output. They weren't written to any file, commit or deployment. Recommended fix: disable the legacy JWT-based keys in the dashboard. The app and scripts use only `sb_publishable_` and `sb_secret_` keys.
   - Accounts: `npm run create:admin` (KOVA-style internal address `<username>@accounts.kayelens.internal`) is verified up to the prompts. The user runs it to choose the password.
+- 2026-10-06 — **Live sign-in fixed.** The first live sign-in attempt failed with "offline". Cause: Windows PowerShell had added a byte-order mark (U+FEFF) to both Vercel env values when they were piped in, and browsers reject that character in the `apikey` header. The values were re-set from Git Bash (bytes verified), the app now trims env values, and the offline message only shows for real network failures. The sign-in box accepts a username (`admin` → `admin@accounts.kayelens.internal`). Verified on the live site: a wrong password reaches Supabase and shows "That username and password don't match". The first Admin (`admin`) exists, created by the user with `npm run create:admin`.
 
 ## Handoff to Day 5
 
