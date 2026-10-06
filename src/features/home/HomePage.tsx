@@ -4,7 +4,6 @@ import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
 import { ActivityList } from "@/features/operations/shared";
-import { navItems } from "@/app/navItems";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useAuth, useRole } from "@/lib/auth";
 import { roleLabel, type Role } from "@/lib/roles";
@@ -35,22 +34,6 @@ const stats: Record<Role, Stat[]> = {
     { label: "Projects short of workers", to: "/projects", tone: "error", value: (c) => c.staffingGaps },
     { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
   ],
-};
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-// The line under each Quick action. Only real counts; omitted when unknown, never invented.
-const cardLine: Record<string, (c: HomeCounts) => string | null> = {
-  "/find": (c) => c.available == null ? null : `${plural(c.available, "worker")} available`,
-  "/workers": (c) => c.workers == null ? null
-    : [plural(c.workers, "worker"), c.needsConfirmation ? `${c.needsConfirmation} need${c.needsConfirmation === 1 ? "s" : ""} confirmation` : null]
-      .filter(Boolean).join(" · "),
-  "/availability": (c) => c.needsConfirmation == null ? null : `${c.needsConfirmation} to confirm`,
-  "/applications": (c) => c.pendingApplications == null ? null : `${c.pendingApplications} waiting for review`,
-  "/projects": (c) => c.openProjects == null ? null
-    : [plural(c.openProjects, "open project"), c.staffingGaps ? `${c.staffingGaps} short of workers` : null].filter(Boolean).join(" · "),
-  "/assignments": (c) => c.activeAssignments == null ? null : `${c.activeAssignments} active`,
-  "/access": (c) => c.pendingAccounts ? `${c.pendingAccounts} without access` : null,
 };
 
 const todayText = () => new Intl.DateTimeFormat("en-US", {
@@ -89,24 +72,8 @@ export function HomePage() {
         })}
       </div>
 
-      <h2 className="k-section-title">Quick actions</h2>
-      <nav aria-label="Main sections" className="k-card-grid">
-        {navItems.filter((i) => i.to !== "/" && i.show(role)).map(({ to, icon: Icon, label }) => {
-          const line = data && cardLine[to] ? cardLine[to](data) : null;
-          return (
-            <Link key={to} to={to} className="k-home-card">
-              <Icon size={24} aria-hidden="true" />
-              <span>
-                <span className="k-home-card-title">{label}</span>
-                {line && <span className="k-home-card-count">{line}</span>}
-              </span>
-            </Link>
-          );
-        })}
-      </nav>
-
       {data && (
-        <div className="k-detail-grid" style={{ marginTop: 28 }}>
+        <div className="k-detail-grid">
           <Panel title="Recent activity" count={data.recent.length}>
             <ActivityList events={data.recent} empty="Nothing has happened yet." />
           </Panel>

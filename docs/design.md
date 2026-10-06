@@ -90,7 +90,7 @@ Width: content maxes out at 1320px, centred, with 5% side padding and 30px top p
 
 **Topbar:** 64px, sticky, translucent white, bottom border. Left: today's date (Manila); below 1024px the menu button and logo instead. Right: Refresh and Notifications.
 
-**Home:** a gradient welcome banner (role eyebrow, “Welcome back, <name>”, date, and a white Find workers button so Home still leads with Find workers), four role stat tiles linking to their screens (grey at zero, real counts only), then “Quick actions” cards, Recent activity and Staffing gaps.
+**Home:** a gradient welcome banner (role eyebrow, “Welcome back, <name>”, date, and a white Find workers button so Home still leads with Find workers), four role stat tiles linking to their screens (grey at zero, real counts only), then Recent activity and Staffing gaps side by side. No Quick actions cards (removed at the user's request; the sidebar is the menu).
 
 **Sign-in:** blue gradient page with two soft circles; white 20px-radius card with the logo and lockup, Username and Password, “Show password”, full-width Sign in, and “Forgot your password, or need an account? Ask an Admin.” Arial and sentence case are kept (KOVA uses Inter and title case).
 
