@@ -6,6 +6,7 @@ import { Notice } from "@/components/kova/Notice";
 import { useAuth, useRealRole } from "@/lib/auth";
 import { friendlyError, must } from "@/lib/errors";
 import { roleLabel } from "@/lib/roles";
+import { accountLabel } from "@/lib/accounts";
 import { supabase } from "@/lib/supabase";
 
 export function ProfilePage() {
@@ -59,7 +60,7 @@ export function ProfilePage() {
   if (!profile) return null;
   return (
     <div className="settings-shell">
-      <PageHeader eyebrow="Account" title="Your profile" description={profile.email} back="/" />
+      <PageHeader eyebrow="Account" title="Your profile" description={`Signed in as ${accountLabel(profile.email)}`} back="/" />
       <div className="k-stack" style={{ marginBottom: 20 }}>
         {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
         {error && <Notice tone="error">{error}</Notice>}

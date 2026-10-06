@@ -5,8 +5,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * Authorization is enforced by Postgres RLS — never by this client.
  * Never place a service-role key in any VITE_ variable.
  */
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+/** Drops whitespace and byte-order marks (trim() covers U+FEFF) that shell pipes can add to env values. */
+export const cleanEnv = (v: string | undefined) => v?.trim() || undefined;
+
+const url = cleanEnv(import.meta.env.VITE_SUPABASE_URL as string | undefined);
+const key = cleanEnv(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined);
 
 /** True when the key is a secret/service-role key that must never reach a browser. */
 export function isPrivilegedKey(k: string) {

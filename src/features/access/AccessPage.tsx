@@ -12,6 +12,7 @@ import { useScreenData } from "@/hooks/useScreenData";
 import { useAuth } from "@/lib/auth";
 import { friendlyError, must } from "@/lib/errors";
 import { can, roleLabel, type Role } from "@/lib/roles";
+import { accountLabel } from "@/lib/accounts";
 import { supabase } from "@/lib/supabase";
 import { formatDate } from "@/lib/time";
 import type { Profile } from "@/lib/auth";
@@ -75,7 +76,7 @@ function UserAccess() {
         {actionError && <Notice tone="error">{actionError}</Notice>}
         {error && <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reload()}>Try again</button>}>{error}</Notice>}
         <p className="k-helper" style={{ margin: 0 }}>
-          New accounts are created in the Supabase dashboard (Authentication → Add user). They appear here without access until you give it.
+          To add someone, create a user in the Supabase dashboard (Authentication → Add user) with the address {"<username>@accounts.kayelens.internal"} and Auto Confirm ticked. They appear here without access until you give it, and sign in with just their username.
           You can’t change your own account, and the last active Admin can’t be removed.
         </p>
       </div>
@@ -112,7 +113,7 @@ function UserAccess() {
                   const self = a.id === profile?.id;
                   return (
                     <tr key={a.id} id={`acct-${a.id}`} style={a.id === highlight ? { background: "var(--accent)" } : undefined}>
-                      <td data-label="Person"><span><strong>{a.display_name || "No name"}</strong>{self && " (you)"}<span className="k-cell-sub">{a.email} · added {formatDate(new Date(a.created_at))}</span></span></td>
+                      <td data-label="Person"><span><strong>{a.display_name || "No name"}</strong>{self && " (you)"}<span className="k-cell-sub">{accountLabel(a.email)} · added {formatDate(new Date(a.created_at))}</span></span></td>
                       <td data-label="Role">
                         {self ? roleLabel[a.role] : (
                           <>
