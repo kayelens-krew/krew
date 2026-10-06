@@ -17,6 +17,8 @@ interface AuthState {
   session: Session | null;
   profile: Profile | null;
   profileError: string | null;
+  /** False while the signed-in user's profile is still being fetched for the first time. */
+  profileChecked: boolean;
   reloadProfile: () => Promise<void>;
   signOut: () => Promise<void>;
   /** Admin-only UI preview. Changes visible actions only; never identity or database rights. */
@@ -41,6 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
+  // Whose profile has been fetched (or failed). A fresh sign-in sets the session before
+  // the profile arrives; without this the guard briefly thinks the account is missing.
+  const [checkedUserId, setCheckedUserId] = useState<string | null>(null);
   const [previewRole, setPreview] = useState<Role | null>(readPreview);
 
   const setPreviewRole = useCallback((r: Role | null) => {
@@ -57,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (s: Session | null) => {
     if (!supabase || !s) {
       setProfile(null);
+      setCheckedUserId(null);
       return;
     }
     const { data, error } = await supabase
@@ -64,10 +70,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) {
       // Keep the last known profile; the screen shows the error.
       setProfileError("Couldn't load your account. Check your connection and try again.");
+      setCheckedUserId(s.user.id);
       return;
     }
     setProfileError(null);
     setProfile(data as Profile | null);
+    setCheckedUserId(s.user.id);
   }, []);
 
   useEffect(() => {
@@ -102,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [session, loadProfile]);
 
+  const profileChecked = !session || checkedUserId === session.user.id;
   const reloadProfile = useCallback(() => loadProfile(session), [loadProfile, session]);
 
   const signOut = useCallback(async () => {
@@ -115,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [setPreviewRole]);
 
   return (
-    <AuthContext.Provider value={{ initializing, session, profile, profileError, reloadProfile, signOut, previewRole, setPreviewRole }}>
+    <AuthContext.Provider value={{ initializing, session, profile, profileError, profileChecked, reloadProfile, signOut, previewRole, setPreviewRole }}>
       {children}
     </AuthContext.Provider>
   );

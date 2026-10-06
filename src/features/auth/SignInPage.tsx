@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
+import { AppLoading } from "@/app/AppLoading";
 import { Notice } from "@/components/kova/Notice";
 import { usernameError, usernameToAuthEmail } from "@/lib/accounts";
 import { useAuth } from "@/lib/auth";
@@ -16,7 +17,8 @@ export function SignInPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (!initializing && session) return <Navigate to={next} replace />;
+  if (initializing) return <AppLoading />;
+  if (session) return <Navigate to={next} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

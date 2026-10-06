@@ -419,6 +419,8 @@ a { color: var(--primary); }
 .k-signin-submit { margin-top: 5px; border-radius: 10px; background: #2b47a8; box-shadow: 0 4px 12px rgb(43 71 168 / .22); }
 .k-signin-submit:hover:not(:disabled) { background: #233b8f; }
 .k-signin-error { color: #a42c2c; font-size: 14px; margin: 14px 0 0; text-align: center; }
+.k-loading-card .k-signin-brand { margin-bottom: 26px; }
+.k-loading-text { color: #56647a; font-size: 16px; margin: 0; text-align: center; }
 .k-signin-help { color: #56647a; font-size: 13px; line-height: 1.6; margin: 26px 0 0; text-align: center; }
 
 /* ---------- Shared bits ---------- */
