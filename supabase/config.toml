@@ -420,8 +420,8 @@ enabled = true
 project_id = "wuzutyxmpxkjurkxtreo"
 
 [remotes.testing.auth]
-site_url = "https://kayelens-workforce.vercel.app"
-additional_redirect_urls = ["https://kayelens-workforce.vercel.app/**"]
+site_url = "https://kc-workforce.vercel.app"
+additional_redirect_urls = ["https://kc-workforce.vercel.app/**", "https://kayelens-workforce.vercel.app/**"]
 
 # Keep the cloud project's own defaults for these (local development differs).
 [remotes.testing.auth.email]

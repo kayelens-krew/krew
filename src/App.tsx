@@ -22,6 +22,7 @@ import { ShortlistPage } from "@/features/operations/ShortlistView";
 import { AccessPage } from "@/features/access/AccessPage";
 import { ProfilePage } from "@/features/access/ProfilePage";
 import { ReportsPage } from "@/features/reports/ReportsPage";
+import { SkillsPage } from "@/features/skills/SkillsPage";
 import { RefreshProvider } from "@/hooks/useRefresh";
 import { AuthProvider } from "@/lib/auth";
 
@@ -49,6 +50,7 @@ const router = createBrowserRouter([
       { path: "/shortlists/:id", element: <ShortlistPage /> },
       { path: "/reports", element: <ReportsPage /> },
       { path: "/access", element: <AccessPage /> },
+      { path: "/skills", element: <SkillsPage /> },
       { path: "/profile", element: <ProfilePage /> },
       { path: "/availability", element: <AvailabilityPage /> },
       { path: "/workers/:id", element: <WorkerProfilePage /> },

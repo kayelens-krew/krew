@@ -43,6 +43,7 @@ export function notificationHref(n: NotificationItem): string {
     case "shortlist": return `/shortlists/${id}`;
     case "user": return n.action === "user.access_requested" ? `/access?open=${id}` : "/profile";
     case "setting": return "/availability";
+    case "skill": return "/skills";
     default: return "/";
   }
 }

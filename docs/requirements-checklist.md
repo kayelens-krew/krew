@@ -24,6 +24,7 @@ Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day
 | FR-09 | Sign-in/out, safe redirect, pending-access screen | `/sign-in` | e2e day1 redirect tests; e2e day4 suspended user sees pending screen | Auto |
 | FR-09 | Own profile: display name, password | `/profile` | db day1 "users edit their own display name only"; e2e day4 "own profile" | Auto |
 | FR-09 | Admin access management; not self; last active Admin protected incl. concurrent | `/access` | db day4 "access management" (concurrent last-Admin test); e2e day4 "User access" | Auto |
+| Roles matrix | Admin manages the skill dictionary (add, rename, turn off/on, parser words); case-insensitive names; one skill per word; audited | `/skills` | db skills "skill dictionary" (4 tests); e2e skills (2 tests) | Auto. Missed in the Day 4 checklist; added 2026-10-06 |
 | FR-09 | View as changes UI only; audit stays with real Admin | `/profile` → View as; blue banner + Return | e2e day4 "View as…"; database rights unchanged because the role is never sent to the server | Auto (UI); by design (DB) |
 | FR-10 | Notifications from transaction events; per-user read state; bell, popover, Mark all read | Top bar bell | db day4 "notifications"; e2e day4 "notifications…" | Auto |
 | FR-10 | Inline notices, last updated time, loading/empty states, retry | All screens | e2e day4 "a failed refresh keeps the data on screen" | Auto (directory); Manual (other screens) |

@@ -16,5 +16,6 @@ export const can = {
   manageProjects: (r: Role) => r === "admin",
   manageAssignments: (r: Role) => r === "admin",
   manageAccess: (r: Role) => r === "admin",
+  manageSkills: (r: Role) => r === "admin",
   export: (r: Role) => r === "admin",
 };

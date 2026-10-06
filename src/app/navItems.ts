@@ -1,5 +1,5 @@
 import {
-  BarChart3, Briefcase, CalendarCheck, ClipboardList, FileText, LayoutDashboard, Search, ShieldCheck, Users,
+  BarChart3, Briefcase, CalendarCheck, ClipboardList, FileText, LayoutDashboard, Search, ShieldCheck, Tags, Users,
   type LucideIcon,
 } from "lucide-react";
 import { can, type Role } from "@/lib/roles";
@@ -22,6 +22,7 @@ export const navItems: NavItem[] = [
   { to: "/assignments", label: "Assignments", icon: ClipboardList, show: () => true },
   { to: "/reports", label: "Reports", icon: BarChart3, show: () => true },
   { to: "/access", label: "User access", icon: ShieldCheck, show: can.manageAccess },
+  { to: "/skills", label: "Skills", icon: Tags, show: can.manageSkills },
 ];
 
 /** The item whose path is the longest match, so /workers/new highlights Workers; "/" only matches itself. */

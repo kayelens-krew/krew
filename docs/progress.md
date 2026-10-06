@@ -10,7 +10,7 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 | Migrations | `0001`–`0006` (`0006_service_role_grants.sql` latest). Applied to the local stack and to the cloud testing project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`) on 2026-10-06. Naming: `NNNN_name.sql`. |
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
 | Testing environment | Local Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`), plus the cloud testing project above (Sydney, free plan, no sample data). |
-| Deployment | https://kayelens-workforce.vercel.app (Vercel Hobby, private testing, `noindex`), deployed 2026-10-06 from `35136c2`. Sign-in not yet verified live, since no Admin exists yet. |
+| Deployment | https://kc-workforce.vercel.app (domain added 2026-10-06; kayelens-workforce.vercel.app still works; Vercel Hobby, private testing, `noindex`), deployed 2026-10-06 from `35136c2`. Sign-in not yet verified live, since no Admin exists yet. |
 | Latest tag | `v0.4.0` (2026-10-06). `v0.1.0`–`v0.3.0` tagged on the Day 1–3 commits. Tags mark local testing milestones, not deployments. |
 
 ## How to run the checks
@@ -77,6 +77,7 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
   - Accounts: `npm run create:admin` (KOVA-style internal address `<username>@accounts.kayelens.internal`) is verified up to the prompts. The user runs it to choose the password.
 - 2026-10-06 — **Live sign-in fixed.** The first live sign-in attempt failed with "offline". Cause: Windows PowerShell had added a byte-order mark (U+FEFF) to both Vercel env values when they were piped in, and browsers reject that character in the `apikey` header. The values were re-set from Git Bash (bytes verified), the app now trims env values, and the offline message only shows for real network failures. The sign-in box accepts a username (`admin` → `admin@accounts.kayelens.internal`). Verified on the live site: a wrong password reaches Supabase and shows "That username and password don't match". The first Admin (`admin`) exists, created by the user with `npm run create:admin`.
 - 2026-10-06 — **Username-only sign-in with the KOVA sign-in design** (user request). Email addresses are refused before any request is sent; usernames map to `<username>@accounts.kayelens.internal`. The page copies kc-kova's sign-in (gradient, logo, Show password, help line), keeping Arial and sentence case per design.md/rules.md. Verified live (`25762e0`): logo loads, an email is refused with no auth call, `admin` + wrong password gets "don't match". Local gate: unit 46/46, DB 51/51, e2e 29/29.
+- 2026-10-06 — **Skills screen** (Admin skill dictionary, a PRD roles-matrix item missed by the Day 4 checklist). Migration `0007` adds case-insensitive unique names, the `skill_dictionary` view and audit triggers. Admin-only page `/skills`, Help step, sidebar entry. Tests: db skills 4/4, e2e skills 2/2.
 
 ## Handoff to Day 5
 

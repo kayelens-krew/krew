@@ -43,7 +43,7 @@ Style them through composition and `globals.css`, per `docs/rules.md`.
 
 ## Cloud testing environment
 
-- Site: https://kayelens-workforce.vercel.app (Vercel Hobby, private testing, `noindex`).
+- Site: https://kc-workforce.vercel.app (also reachable at kayelens-workforce.vercel.app; Vercel Hobby, private testing, `noindex`).
 - Database: Supabase project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`). Its auth settings live in `supabase/config.toml` under `[remotes.testing]`. Preview changes with `supabase config diff`. `config push` applies without asking in non-interactive shells.
 - Vercel environment variables (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_` key). Nothing else goes in the browser.
 - Migrations: `supabase link --project-ref wuzutyxmpxkjurkxtreo`, then `supabase db push --linked --dry-run` and `supabase db push --linked`. Never push `seed.sql` to the cloud.

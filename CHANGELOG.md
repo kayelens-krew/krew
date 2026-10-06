@@ -16,9 +16,11 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - The sign-in page matches the KOVA sign-in: blue gradient background, the Kayelen's Construction logo, a Show password toggle, and "Forgot your password, or need an account? Ask an Admin."
 
 ### Added
+- Skills screen for Admins: add, rename, turn off or back on, and manage the words the message parser recognizes for each skill. Names are unique regardless of case, a word belongs to one skill, and every change is recorded in the history.
 - `npm run create:admin` creates the first Admin on the cloud project with an internal address (`<username>@accounts.kayelens.internal`).
 
 ### Migrations
+- `0007_skill_dictionary.sql` — case-insensitive unique skill names, `skill_dictionary` view (words and current worker count), audit triggers for skill and word changes. Applied locally and to the cloud testing project.
 - `0006_service_role_grants.sql` — gives the service role read/write on app tables, which newer Supabase projects no longer grant by default. Browser roles are unchanged. Applied locally and to the cloud testing project.
 - `0005_account_event_privacy.sql` — restricts `events` rows about user accounts. Applied locally and to the cloud testing project.
 

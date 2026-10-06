@@ -628,3 +628,11 @@ a { color: var(--primary); }
   .k-app { padding-left: 0; }
   .k-sidebar, .k-sidebar-scrim, .k-welcome, .k-stat-grid { display: none !important; }
 }
+
+/* Remove button inside a badge (Skills: parser words). */
+.k-badge-remove {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; margin: -2px -4px -2px 2px; padding: 0; border: 0;
+  border-radius: 50%; background: transparent; color: inherit; cursor: pointer;
+}
+.k-badge-remove:hover { background: rgb(69 106 170 / .15); }
+.k-badge-remove:disabled { cursor: default; opacity: .5; }
