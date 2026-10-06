@@ -68,3 +68,45 @@ describe("adding accounts from the site", () => {
     for (const b of bad) expect((await createAccount(admin.client, b)).status).toBe(400);
   });
 });
+
+async function setPassword(client: SupabaseClient, body: Record<string, unknown>) {
+  const { data, error } = await client.functions.invoke("set-password", { body });
+  if (!error) return { status: 200, body: data as Record<string, unknown> };
+  const res = (error as { context?: Response }).context;
+  return { status: res?.status ?? 0, body: res ? await res.json() : { error: String(error) } };
+}
+
+describe("setting a new password from the site", () => {
+  it("an Admin sets someone's password; the old one stops working; it's recorded and they're told", async () => {
+    const username = newUsername();
+    const oldPw = goodPassword();
+    const made = await createAccount(admin.client, { username, name: "Pia Reset", password: oldPw, role: "viewer" });
+    const id = made.body.id as string;
+    const newPw = goodPassword();
+    expect(await setPassword(admin.client, { userId: id, password: newPw })).toMatchObject({ status: 200, body: { recorded: true } });
+
+    const email = `${username}@accounts.kayelens.internal`;
+    expect((await anonClient().auth.signInWithPassword({ email, password: oldPw })).error).not.toBeNull();
+    const fresh = anonClient();
+    expect((await fresh.auth.signInWithPassword({ email, password: newPw })).error).toBeNull();
+
+    const { data: ev } = await service.from("events").select("actor_id").eq("entity_id", id).eq("action", "user.password_reset");
+    expect(ev).toEqual([{ actor_id: admin.id }]);
+    const { data: notes } = await fresh.from("my_notifications").select("action").eq("action", "user.password_reset");
+    expect(notes).toHaveLength(1);
+  });
+
+  it("refuses non-Admins, signed-out callers, your own account and weak passwords", async () => {
+    const username = newUsername();
+    const made = await createAccount(admin.client, { username, name: "Guarded", password: goodPassword(), role: "viewer" });
+    const id = made.body.id as string;
+    expect((await setPassword(contributor.client, { userId: id, password: goodPassword() })).status).toBe(403);
+    expect((await setPassword(anonClient(), { userId: id, password: goodPassword() })).status).toBe(401);
+    expect((await setPassword(admin.client, { userId: admin.id, password: goodPassword() })).body.error).toMatch(/Your profile/);
+    expect((await setPassword(admin.client, { userId: id, password: "short" })).status).toBe(400);
+    expect((await setPassword(admin.client, { userId: id, password: `${username}-123` })).status).toBe(400);
+    expect((await setPassword(admin.client, { userId: "00000000-0000-4000-8000-00000000abcd", password: goodPassword() })).status).toBe(404);
+    // Direct calls to the recording function follow the same Admin rules.
+    expect((await contributor.client.rpc("record_password_reset", { p_user_id: id })).error).not.toBeNull();
+  });
+});

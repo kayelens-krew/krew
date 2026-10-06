@@ -1,6 +1,6 @@
 # Requirement-to-screen/test checklist
 
-Handoff from Day 4 to Day 5. Each row maps a requirement in `prd.md` to the screen that delivers it and the test that verifies it. **Auto** means a passing automated test on the local stack (2026-10-06). **Manual** means it is built but still needs a person to check it on Day 5.
+Handoff from Day 4 to Day 5. Each row maps a requirement in `prd.md` to the screen that delivers it and the test that verifies it. **Auto** means a passing automated test on the local stack (2026-10-06). **Manual** means a person checked it; the Day 4 manual review (2026-10-06) covered every Manual row below. Updated 2026-10-06 after the cloud setup.
 
 Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day4-supporting` (`.test.ts`); `tests/e2e/day1`–`day4` and `day4-ux` (`.spec.ts`); `tests/unit/*.test.ts`.
 
@@ -17,18 +17,19 @@ Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day
 | FR-05 | Applications: tabs, review, approve once, reject with reason | `/applications` | db day3 "applications" (incl. 5 simultaneous approvals); e2e day3 approve/reject | Auto |
 | FR-06 | Projects, staffing needs, proposed/confirmed vs deployed, archive | `/projects`, `/projects/:id` | db day3 "staffing summary", "archiving is blocked while active"; e2e day3 | Auto |
 | FR-07 | Assignment lifecycle, one active per worker, reasons, overrides kept | `/assignments`, project detail | db day3 "assignments and reservations"; e2e day3 staff/cancel | Auto |
-| FR-08 | Home totals, available, gaps, pending applications, recent activity | `/` | e2e day1/day3 (counts, directory after Home) | Auto (counts); Manual (gaps and activity panels: visual check) |
+| FR-08 | Home totals, available, gaps, pending applications, recent activity | `/` | e2e day1/day3 (counts, directory after Home) | Auto (counts); Manual, reviewed 2026-10-06 (panels) |
 | FR-08 | Reports: workforce, skills, pipeline, staffing, deployment/dismissal history; factual only | `/reports` | db day4 "report numbers reconcile with fixture records"; e2e day4 "reports for everyone…" | Auto |
 | FR-08 | Admin CSV export, formula-safe, logged | `/reports` (Admin) | unit csv; db day4 "only Admins export, and each export is logged"; e2e day4 CSV download | Auto |
-| FR-08 | A4 worker-profile print hides shell/controls | `/workers/:id` → Print profile | e2e day4 "printing a worker profile…" (PDF saved to `test-screens/`) | Auto; Manual (look at the PDF) |
+| FR-08 | A4 worker-profile print hides shell/controls | `/workers/:id` → Print profile | e2e day4 "printing a worker profile…" (PDF saved to `test-screens/`) | Auto; Manual, reviewed 2026-10-06 (PDF) |
 | FR-09 | Sign-in/out, safe redirect, pending-access screen | `/sign-in` | e2e day1 redirect tests; e2e day4 suspended user sees pending screen | Auto |
 | FR-09 | Own profile: display name, password | `/profile` | db day1 "users edit their own display name only"; e2e day4 "own profile" | Auto |
+| FR-09 | Username-only sign-in; Admin adds accounts and sets new passwords in the site (no email needed) | `/sign-in`, `/access` → Add account / Set password | unit accounts; db accounts (5 tests: Admin-only, not own account, taken usernames, weak passwords, audit + notification); e2e accounts; e2e day1 email refused | Auto |
 | FR-09 | Admin access management; not self; last active Admin protected incl. concurrent | `/access` | db day4 "access management" (concurrent last-Admin test); e2e day4 "User access" | Auto |
 | Roles matrix | Admin manages the skill dictionary (add, rename, turn off/on, parser words); case-insensitive names; one skill per word; audited | `/skills` | db skills "skill dictionary" (4 tests); e2e skills (2 tests) | Auto. Missed in the Day 4 checklist; added 2026-10-06 |
 | FR-09 | View as changes UI only; audit stays with real Admin | `/profile` → View as; blue banner + Return | e2e day4 "View as…"; database rights unchanged because the role is never sent to the server | Auto (UI); by design (DB) |
 | FR-10 | Notifications from transaction events; per-user read state; bell, popover, Mark all read | Top bar bell | db day4 "notifications"; e2e day4 "notifications…" | Auto |
-| FR-10 | Inline notices, last updated time, loading/empty states, retry | All screens | e2e day4 "a failed refresh keeps the data on screen" | Auto (directory); Manual (other screens) |
-| FR-10 | Help explains each role's workflow | Top bar → Help | — | Manual |
+| FR-10 | Inline notices, last updated time, loading/empty states, retry | All screens | e2e day4 "a failed refresh keeps the data on screen" | Auto (directory); Manual, reviewed 2026-10-06 (other screens) |
+| FR-10 | Help explains each role's workflow | Sidebar → Help | — | Manual, reviewed 2026-10-06 (all three roles) |
 
 ## Acceptance criteria (prd.md)
 
@@ -69,8 +70,9 @@ Nothing is left to check by hand on the local build. The cloud deployment still 
 
 ## Blockers and restrictions (not cosmetic)
 
-- **Password reset by email is not enabled.** Your profile says "Ask an Admin to reset it in the Supabase dashboard." Free-tier email sending and recovery must be checked on the cloud project (Day 5) before turning it on.
-- **Account creation is controlled.** Admins add accounts in User access → Add account; the `create-account` Edge Function holds the secret key server-side and only acts for an active Admin. The browser never holds an admin key.
-- **No cloud project or deployment yet.** All evidence is from the local Docker stack. Day 5 needs your Supabase and Vercel accounts.
+- **No email at all.** Accounts are username-only (`<username>@accounts.kayelens.internal`), so there are no email invitations or reset links. An Admin adds accounts and sets new passwords in User access. Server-side work runs in the `create-account` and `set-password` Edge Functions, which hold the secret key and only act for an active Admin. The browser never holds an admin key.
+- **Setting a new password doesn't sign the person out elsewhere.** A device that is already signed in isn't signed out; the old password stops working for new sign-ins at once. To cut someone off immediately, suspend their access.
+- **Cloud testing environment is live** (Supabase `kayelens-workforce`, Vercel https://kc-workforce.vercel.app, Vercel Hobby by the user's choice). Signed-in flows on the live site still need the supervisor's check before `v1.0.0`.
 - **Notifications are not live.** The bell updates when a screen loads, on Refresh, on returning to the tab and when the bell is opened. It does not push.
 - **A failed refresh takes about 7 s to show.** The Supabase client retries failed reads three times (1 s, 2 s, 4 s) before the inline error appears.
+- **Legacy API keys stay enabled** by the user's choice (accepted risk; see progress.md).

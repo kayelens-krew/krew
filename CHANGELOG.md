@@ -20,11 +20,13 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - The sign-in page matches the KOVA sign-in: blue gradient background, the Kayelen's Construction logo, a Show password toggle, and "Forgot your password, or need an account? Ask an Admin."
 
 ### Added
+- Admins set a new password for someone in **User access → Set password**, since username accounts have no email for reset links. The `set-password` Edge Function only acts for an active Admin and never on their own account; the change is recorded under the Admin's name and the person gets a notification.
 - Admins add accounts from **User access → Add account** (username, name, role, starting password). A `create-account` Edge Function holds the secret key and only acts for an active Admin; the role and access are set through the Admin's own session, so the history shows who did it.
 - Skills screen for Admins: add, rename, turn off or back on, and manage the words the message parser recognizes for each skill. Names are unique regardless of case, a word belongs to one skill, and every change is recorded in the history.
 - `npm run create:admin` creates the first Admin on the cloud project with an internal address (`<username>@accounts.kayelens.internal`).
 
 ### Migrations
+- `0009_password_reset_event.sql` — `record_password_reset` (Admin, not self, audited) and a notification for the person whose password was set.
 - `0008_stale_edit_error_code.sql` — `save_worker` raises `PT409` for a stale edit instead of `40001`. Applied locally and to the cloud testing project.
 - `0007_skill_dictionary.sql` — case-insensitive unique skill names, `skill_dictionary` view (words and current worker count), audit triggers for skill and word changes. Applied locally and to the cloud testing project.
 - `0006_service_role_grants.sql` — gives the service role read/write on app tables, which newer Supabase projects no longer grant by default. Browser roles are unchanged. Applied locally and to the cloud testing project.

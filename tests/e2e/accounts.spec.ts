@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { makeUser, signIn, signOut } from "./fixtures";
 
-test("Admin adds an account in the site; the person signs in with just the username", async ({ page }) => {
+test("Admin adds an account and later sets a new password; the person signs in with just the username", async ({ page }) => {
   const admin = await makeUser("admin");
   await signIn(page, admin, "/access");
   await page.getByRole("button", { name: "Add account" }).click();
@@ -34,7 +34,17 @@ test("Admin adds an account in the site; the person signs in with just the usern
   await expect(dialog).toContainText(`The username ${username} is already taken.`, { timeout: 30_000 });
   await dialog.getByRole("button", { name: "Cancel" }).click();
 
+  // She forgot it: the Admin sets a new one in the site.
+  const newPassword = `New-${randomUUID().slice(0, 12)}`;
+  await page.getByRole("button", { name: "Set password for Maria Santos" }).click();
+  const reset = page.getByRole("dialog", { name: "Set a new password for Maria Santos" });
+  await expect(reset).toContainText(`Username: ${username}`);
+  await reset.getByLabel("New password", { exact: true }).fill(newPassword);
+  await reset.getByLabel("Repeat new password").fill(newPassword);
+  await reset.getByRole("button", { name: "Set password" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "New password set for Maria Santos." })).toBeVisible({ timeout: 30_000 });
+
   await signOut(page);
-  await signIn(page, { username, password });
+  await signIn(page, { username, password: newPassword });
   await expect(page.getByRole("link", { name: /Your profile: Maria Santos, Contributor/ })).toBeVisible();
 });

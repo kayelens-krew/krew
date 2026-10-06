@@ -49,6 +49,7 @@ function UserAccess() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [suspend, setSuspend] = useState<Account | null>(null);
+  const [resetFor, setResetFor] = useState<Account | null>(null);
   const { data, error, loading, reload } = useScreenData(listAccounts, []);
 
   useEffect(() => {
@@ -78,7 +79,7 @@ function UserAccess() {
         {actionError && <Notice tone="error">{actionError}</Notice>}
         {error && <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reload()}>Try again</button>}>{error}</Notice>}
         <p className="k-helper" style={{ margin: 0 }}>
-          Add account creates a username and password for someone and gives them access right away. Share the password with them yourself; they can change it in Your profile.
+          Add account creates a username and password for someone and gives them access right away. If they forget it, use Set password. Share passwords with people yourself; they can change them in Your profile.
           You can’t change your own account, and the last active Admin can’t be removed.
         </p>
       </div>
@@ -129,12 +130,18 @@ function UserAccess() {
                       </td>
                       <td data-label="Access"><StatusPill status={a.active ? "Active" : "No access"} tone={a.active ? "active" : "pending"} /></td>
                       <td data-label="Actions">
-                        {!self && (a.active
-                          ? <button type="button" className="k-btn k-btn-danger-outline" disabled={busy === a.id} onClick={() => setSuspend(a)}>Suspend access</button>
+                        {!self && (
+                          <span className="k-toolbar-row" style={{ justifyContent: "flex-end" }}>
+                            <button type="button" className="k-btn k-btn-outline" disabled={busy === a.id}
+                              aria-label={`Set password for ${a.display_name || accountLabel(a.email)}`} onClick={() => setResetFor(a)}>Set password</button>
+                            {a.active
+                              ? <button type="button" className="k-btn k-btn-danger-outline" disabled={busy === a.id} onClick={() => setSuspend(a)}>Suspend access</button>
                           : <button type="button" className="k-btn k-btn-primary" disabled={busy === a.id}
                               onClick={() => void run(a, () => setActive(a.id, true), `${a.display_name || accountLabel(a.email)} now has access as ${roleLabel[a.role]}.`)}>
                               {busy === a.id ? "Saving…" : "Give access"}
-                            </button>)}
+                            </button>}
+                          </span>
+                        )}
                       </td>
                     </tr>
                   );
@@ -144,6 +151,8 @@ function UserAccess() {
           </div>
         )}
       </Panel>
+      <SetPasswordDialog account={resetFor} onClose={() => setResetFor(null)}
+        onDone={(message) => setNotice(message)} />
       <AddAccountDialog open={adding} onOpenChange={setAdding}
         onCreated={async (who) => { setNotice(who); await reload(); }} />
       <ConfirmDialog open={Boolean(suspend)} onOpenChange={(o) => !o && setSuspend(null)}
@@ -161,16 +170,10 @@ function UserAccess() {
   );
 }
 
-async function createAccount(body: { username: string; name: string; password: string; role: Role }) {
-  if (!supabase) throw new Error("Supabase is not configured");
-  // Account creation needs the secret key, so it runs in the create-account Edge Function,
-  // which checks that the caller is an active Admin.
-  const { data, error } = await supabase.functions.invoke("create-account", { body });
-  if (!error) return data as { id: string; username: string };
-  const res = (error as { context?: Response }).context;
-  let message = "";
-  try { message = res ? ((await res.json()) as { error?: string }).error ?? "" : ""; } catch { /* not JSON */ }
-  throw new Error(message || friendlyError(error));
+// Account creation needs the secret key, so it runs in the create-account Edge Function,
+// which checks that the caller is an active Admin.
+function createAccount(body: { username: string; name: string; password: string; role: Role }) {
+  return callFunction<{ id: string; username: string }>("create-account", body);
 }
 
 function AddAccountDialog({ open, onOpenChange, onCreated }: {
@@ -251,6 +254,79 @@ function AddAccountDialog({ open, onOpenChange, onCreated }: {
         <div className="k-form-actions" style={{ marginTop: 0 }}>
           <button type="button" className="k-btn k-btn-outline" disabled={busy} onClick={close}>Cancel</button>
           <button type="submit" className="k-btn k-btn-primary" disabled={!ready || busy}>{busy ? "Adding…" : "Add account"}</button>
+        </div>
+      </form>
+    </InfoDialog>
+  );
+}
+
+/** Calls an Edge Function and turns its JSON error into a readable message. */
+async function callFunction<T>(name: string, body: Record<string, unknown>): Promise<T> {
+  if (!supabase) throw new Error("Supabase is not configured");
+  const { data, error } = await supabase.functions.invoke(name, { body });
+  if (!error) return data as T;
+  const res = (error as { context?: Response }).context;
+  let message = "";
+  try { message = res ? ((await res.json()) as { error?: string }).error ?? "" : ""; } catch { /* not JSON */ }
+  throw new Error(message || friendlyError(error));
+}
+
+/** Username accounts have no mailbox, so an Admin sets a new password and passes it on. */
+function SetPasswordDialog({ account, onClose, onDone }: {
+  account: Account | null; onClose: () => void; onDone: (message: string) => void;
+}) {
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const who = account ? account.display_name || accountLabel(account.email) : "";
+  const uname = account ? accountLabel(account.email).toLowerCase() : "";
+
+  const reset = () => { setPassword(""); setConfirm(""); setShow(false); setError(null); };
+  const close = () => { if (!busy) { onClose(); reset(); } };
+  const problem = password && password.length < 8 ? "Use a password of at least 8 characters."
+    : password && uname && !uname.includes("@") && password.toLowerCase().includes(uname) ? "The password can’t contain the username."
+      : confirm && password !== confirm ? "The passwords don’t match." : null;
+  const ready = Boolean(password && confirm) && !problem;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!account || !ready || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await callFunction("set-password", { userId: account.id, password });
+      onDone(`New password set for ${who}. Share it with them directly; they can change it in Your profile.`);
+      onClose();
+      reset();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : friendlyError(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <InfoDialog open={Boolean(account)} onOpenChange={(o) => { if (!o) close(); }} title={`Set a new password for ${who}`}
+      description={`Username: ${uname}. Their old password stops working as soon as you save.`}>
+      <form className="k-stack" onSubmit={(e) => void submit(e)} noValidate>
+        {error && <Notice tone="error">{error}</Notice>}
+        <div className="k-grid">
+          <div className="k-field">
+            <label className="k-label" htmlFor="sp-pw">New password</label>
+            <input id="sp-pw" className="k-input" type={show ? "text" : "password"} value={password} autoComplete="new-password" onChange={(e) => setPassword(e.target.value)} />
+          </div>
+          <div className="k-field">
+            <label className="k-label" htmlFor="sp-pw2">Repeat new password</label>
+            <input id="sp-pw2" className="k-input" type={show ? "text" : "password"} value={confirm} autoComplete="new-password" onChange={(e) => setConfirm(e.target.value)} />
+          </div>
+        </div>
+        <label className="k-check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />Show passwords</label>
+        {problem && <p className="k-field-error" role="alert" style={{ margin: 0 }}>{problem}</p>}
+        <div className="k-form-actions" style={{ marginTop: 0 }}>
+          <button type="button" className="k-btn k-btn-outline" disabled={busy} onClick={close}>Cancel</button>
+          <button type="submit" className="k-btn k-btn-primary" disabled={!ready || busy}>{busy ? "Saving…" : "Set password"}</button>
         </div>
       </form>
     </InfoDialog>

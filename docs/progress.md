@@ -82,6 +82,7 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
 - 2026-10-06 — **Parallel session (kayelens-workforce-66):** stale-edit fix (migration `0008`; PostgREST 14 retried 40001 until timeout, so `PT409` is used now), sidebar regrouped into Overview / Workforce / Projects / Admin, Admin Home tile changed to Total workers (user request). The two sessions coordinated turns on the shared local stack and Playwright.
 - 2026-10-06 — **Update availability name search**: the Day 2 e2e test failed because accumulated stale test workers pushed its worker past page 1; the page now has a name search (URL `?q=`), which the test uses.
 - 2026-10-06 — Combined local gate after both sessions' changes: build ✓, lint ✓, unit 46/46, DB 58/58, e2e 33/33.
+- 2026-10-06 — **Set password in the site** (closes the last account gap, since there is no email). `supabase/functions/set-password` + migration `0009` (`record_password_reset`, notification to the person). Your profile now says to ask an Admin. requirements-checklist.md updated: Manual rows marked reviewed, blockers rewritten for the live cloud setup and username-only accounts. Tests: db accounts 5/5, e2e accounts 1/1.
 
 ## Handoff to Day 5
 
