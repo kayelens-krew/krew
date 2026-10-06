@@ -4,10 +4,11 @@ import { ClipboardList, PhoneCall } from "lucide-react";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
+import { When } from "@/components/kova/When";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useRole } from "@/lib/auth";
 import { can } from "@/lib/roles";
-import { formatDay, relativeTime } from "@/lib/time";
+import { formatDay } from "@/lib/time";
 import { ACTIVE, assignmentStatusLabel, contactOutcomeLabel, recordContact, workerAssignments } from "@/features/operations/api";
 import { ContactDialog } from "@/features/operations/ShortlistView";
 
@@ -49,7 +50,7 @@ export function WorkerAssignmentsPanel({ worker }: { worker: { id: string; full_
             : (
               <ul className="k-activity">
                 {data.contacts.map((c) => (
-                  <li key={c.id}>{contactOutcomeLabel[c.outcome]}{c.notes ? ` — ${c.notes}` : ""}<time dateTime={c.contacted_at}>{relativeTime(new Date(c.contacted_at))}</time></li>
+                  <li key={c.id}>{contactOutcomeLabel[c.outcome]}{c.notes ? ` — ${c.notes}` : ""}<When iso={c.contacted_at} /></li>
                 ))}
               </ul>
             )}

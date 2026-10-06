@@ -102,6 +102,10 @@ test("printing a worker profile hides the app shell and controls", async ({ page
   await expect(page.locator(".k-topbar")).toBeHidden();
   await expect(page.locator(".k-footer")).toBeHidden();
   await expect(page.getByRole("button", { name: "Print profile" })).toBeHidden();
+  // Paper gets exact dates; "3m ago" would be meaningless later.
+  const history = page.getByRole("region", { name: "History", exact: true });
+  await expect(history.getByText(/^[A-Z][a-z]{2} \d{1,2}, \d{4}/).first()).toBeVisible();
+  await expect(history.getByText(/ ago$|^just now$/).first()).toBeHidden();
   await expect(page.getByRole("heading", { name: "Sample Andres Bautista" })).toBeVisible();
   await page.pdf({ path: "test-screens/day4-profile-a4.pdf", format: "A4" });
 });

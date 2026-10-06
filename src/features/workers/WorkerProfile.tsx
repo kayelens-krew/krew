@@ -6,13 +6,14 @@ import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
 import { EmptyState } from "@/components/kova/EmptyState";
+import { When } from "@/components/kova/When";
 import { ConfirmDialog } from "@/components/kova/Dialogs";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useFreshDays } from "@/hooks/useSettings";
 import { useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { can } from "@/lib/roles";
-import { formatDate, formatDateTime, formatDay, relativeTime } from "@/lib/time";
+import { formatDate, formatDateTime, formatDay } from "@/lib/time";
 import { archiveWorker, getWorker, placeText, restoreWorker } from "./api";
 import { SkillBadges } from "./SkillBadges";
 import { WorkerAssignmentsPanel } from "./WorkerAssignmentsPanel";
@@ -124,7 +125,7 @@ export function WorkerProfilePage() {
                 {data.events.map((e) => (
                   <li key={e.id}>
                     {e.summary}{e.actor_name ? ` · ${e.actor_name}` : ""}
-                    <time dateTime={e.occurred_at} title={formatDateTime(e.occurred_at)}>{relativeTime(new Date(e.occurred_at))}</time>
+                    <When iso={e.occurred_at} />
                   </li>
                 ))}
               </ul>
@@ -136,7 +137,7 @@ export function WorkerProfilePage() {
           <Panel title="Availability">
             <div className="k-stack">
               <span><StatusPill status={a.label} tone={a.tone} /></span>
-              <p className="k-body" style={{ margin: 0 }}>{a.detail}</p>
+              <p className="k-body" style={{ margin: 0 }}>{a.detail}{w.availability_confirmed_at && <span className="k-print-only"> ({formatDateTime(w.availability_confirmed_at)})</span>}</p>
               {w.available_from && <p className="k-helper" style={{ margin: 0 }}>Available from {formatDay(w.available_from)}</p>}
               {a.needsConfirmation && (
                 <p className="k-helper" style={{ margin: 0 }}>

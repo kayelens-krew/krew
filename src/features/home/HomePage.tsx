@@ -41,7 +41,7 @@ const cards: HomeCard[] = [
     count: (c) => c.activeAssignments == null ? null : `${c.activeAssignments} active` },
   { to: "/reports", icon: BarChart3, title: "Reports", show: () => true },
   { to: "/access", icon: ShieldCheck, title: "User access", show: can.manageAccess,
-    count: (c) => c.pendingAccounts ? `${c.pendingAccounts} waiting for access` : null },
+    count: (c) => c.pendingAccounts ? `${c.pendingAccounts} without access` : null },
 ];
 
 export function HomePage() {

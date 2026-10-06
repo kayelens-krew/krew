@@ -377,7 +377,8 @@ a { color: var(--primary); }
 .k-dialog-desc { color: var(--muted-foreground); font-size: 15px; line-height: 1.6; }
 .k-dialog-body { display: grid; gap: 16px; }
 .k-dialog-footer { display: flex; flex-direction: row; justify-content: space-between; gap: 10px; position: static; }
-.k-help-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; }
+.k-help-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; list-style: decimal; }
+.k-help-steps li::marker { color: var(--primary); font-weight: 700; font-size: 15px; }
 .k-help-steps strong { display: block; font-size: 15px; }
 .k-help-steps span { font-size: 13px; color: var(--muted-foreground); }
 
@@ -439,7 +440,8 @@ a { color: var(--primary); }
   .k-dialog { padding: 22px; }
 }
 @media print {
-  .k-print-hide { display: none !important; }
+  .k-print-hide, .k-screen-only { display: none !important; }
+  .k-print-only { display: inline !important; }
   .k-detail-grid { grid-template-columns: 1fr; }
 }
 
@@ -462,3 +464,6 @@ a { color: var(--primary); }
 .k-note:hover { background: var(--row-hover); }
 .k-note time { font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
 .k-stats dd { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+
+/* Shown only on paper (see When). */
+.k-print-only { display: none; }

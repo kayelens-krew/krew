@@ -75,6 +75,19 @@ describe("access management", () => {
       .toEqual([{ action: "user.role_changed" }]);
   });
 
+  it("account events are Admin-only, except a person's own", async () => {
+    const target = await createUser("viewer");
+    expect((await admin.client.rpc("set_user_role", { p_user_id: target.id, p_role: "contributor" })).error).toBeNull();
+    const accountEvents = async (u: TestUser) =>
+      (await u.client.from("events").select("action").eq("entity_type", "user").eq("entity_id", target.id)).data!.map((e) => e.action).sort();
+    expect(await accountEvents(admin2)).toEqual(["user.access_requested", "user.role_changed"]);
+    expect(await accountEvents(viewer)).toEqual([]);
+    expect(await accountEvents(contributor)).toEqual([]);
+    expect(await accountEvents(target)).toEqual(["user.access_requested", "user.role_changed"]);
+    // Non-account events stay visible to everyone with access.
+    expect((await viewer.client.from("events").select("id").neq("entity_type", "user").limit(1)).data).toHaveLength(1);
+  });
+
   it("suspending through the app ends access even with a live session", async () => {
     const target = await createUser("contributor");
     expect((await target.client.from("workers").select("id").limit(1)).data).toHaveLength(1);

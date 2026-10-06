@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/kova/Dialogs";
+import { When } from "@/components/kova/When";
 import { friendlyError } from "@/lib/errors";
-import { formatDateTime, relativeTime } from "@/lib/time";
 import { nextActions, transitionAssignment, type AssignmentRow, type EventLite } from "./api";
 
 export function ActivityList({ events, empty = "No recorded activity yet." }: { events: EventLite[]; empty?: string }) {
@@ -12,7 +12,7 @@ export function ActivityList({ events, empty = "No recorded activity yet." }: { 
         <li key={e.id}>
           {e.summary}{e.actor_name ? ` · ${e.actor_name}` : ""}
           {typeof e.details?.reason === "string" && <span className="k-cell-sub">Reason: {e.details.reason}</span>}
-          <time dateTime={e.occurred_at} title={formatDateTime(e.occurred_at)}>{relativeTime(new Date(e.occurred_at))}</time>
+          <When iso={e.occurred_at} />
         </li>
       ))}
     </ul>
