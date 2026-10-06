@@ -1,21 +1,21 @@
-import { Hammer } from "lucide-react";
+import { SearchX } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Panel } from "@/components/kova/Panel";
 import { EmptyState } from "@/components/kova/EmptyState";
 
-/** Placeholder for screens built in later phases. */
-export function NotBuilt() {
+/** Any address that isn't a screen in the app. */
+export function NotFound() {
   return (
     <>
-      <PageHeader eyebrow="Starter" title="Not built yet" back="/" />
-      <Panel title="This screen" padded={false}>
+      <PageHeader eyebrow="Workforce system" title="Page not found" back="/" />
+      <Panel title="This address" padded={false}>
         <EmptyState
-          icon={Hammer}
-          title="Coming in a later phase"
+          icon={SearchX}
+          title="There’s no page here"
           action={<Link to="/" className="k-btn k-btn-outline">Go to home</Link>}
         >
-          See docs/phases for which day builds this screen.
+          The link may be mistyped or out of date.
         </EmptyState>
       </Panel>
     </>

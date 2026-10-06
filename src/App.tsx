@@ -1,6 +1,6 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { AppShell } from "@/app/AppShell";
-import { NotBuilt } from "@/app/NotBuilt";
+import { NotFound } from "@/app/NotFound";
 import { RequireAuth } from "@/app/RequireAuth";
 import { SignInPage } from "@/features/auth/SignInPage";
 import { HomePage } from "@/features/home/HomePage";
@@ -19,6 +19,9 @@ import { ProjectDetailPage } from "@/features/operations/ProjectDetail";
 import { ProjectEditorPage } from "@/features/operations/ProjectEditor";
 import { AssignmentsPage } from "@/features/operations/AssignmentsPage";
 import { ShortlistPage } from "@/features/operations/ShortlistView";
+import { AccessPage } from "@/features/access/AccessPage";
+import { ProfilePage } from "@/features/access/ProfilePage";
+import { ReportsPage } from "@/features/reports/ReportsPage";
 import { RefreshProvider } from "@/hooks/useRefresh";
 import { AuthProvider } from "@/lib/auth";
 
@@ -44,11 +47,14 @@ const router = createBrowserRouter([
       { path: "/projects/:id/edit", element: <ProjectEditorPage /> },
       { path: "/assignments", element: <AssignmentsPage /> },
       { path: "/shortlists/:id", element: <ShortlistPage /> },
+      { path: "/reports", element: <ReportsPage /> },
+      { path: "/access", element: <AccessPage /> },
+      { path: "/profile", element: <ProfilePage /> },
       { path: "/availability", element: <AvailabilityPage /> },
       { path: "/workers/:id", element: <WorkerProfilePage /> },
       { path: "/workers/:id/edit", element: <WorkerEditorPage /> },
       { path: "/style-guide", element: <StyleGuidePage /> },
-      { path: "*", element: <NotBuilt /> },
+      { path: "*", element: <NotFound /> },
     ],
   },
 ]);

@@ -19,6 +19,19 @@ interface AuthState {
   profileError: string | null;
   reloadProfile: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Admin-only UI preview. Changes visible actions only; never identity or database rights. */
+  previewRole: Role | null;
+  setPreviewRole: (r: Role | null) => void;
+}
+
+const PREVIEW_KEY = "kayelens.viewAs";
+function readPreview(): Role | null {
+  try {
+    const v = sessionStorage.getItem(PREVIEW_KEY);
+    return v === "contributor" || v === "viewer" ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -28,6 +41,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [previewRole, setPreview] = useState<Role | null>(readPreview);
+
+  const setPreviewRole = useCallback((r: Role | null) => {
+    const v = r === "admin" ? null : r;
+    setPreview(v);
+    try {
+      if (v) sessionStorage.setItem(PREVIEW_KEY, v);
+      else sessionStorage.removeItem(PREVIEW_KEY);
+    } catch {
+      // Storage may be unavailable (private mode); the preview just won't persist.
+    }
+  }, []);
 
   const loadProfile = useCallback(async (s: Session | null) => {
     if (!supabase || !s) {
@@ -86,10 +111,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) await supabase.auth.signOut({ scope: "local" });
     setProfile(null);
     setSession(null);
-  }, []);
+    setPreviewRole(null);
+  }, [setPreviewRole]);
 
   return (
-    <AuthContext.Provider value={{ initializing, session, profile, profileError, reloadProfile, signOut }}>
+    <AuthContext.Provider value={{ initializing, session, profile, profileError, reloadProfile, signOut, previewRole, setPreviewRole }}>
       {children}
     </AuthContext.Provider>
   );
@@ -101,8 +127,18 @@ export function useAuth() {
   return ctx;
 }
 
-/** The signed-in, active user's role. Only call inside RequireAuth. */
+/**
+ * The role the UI should present: the Admin's View as preview if one is set, otherwise
+ * the signed-in user's role. Only call inside RequireAuth. Grants nothing.
+ */
 export function useRole(): Role {
+  const { profile, previewRole } = useAuth();
+  if (profile?.role === "admin" && previewRole) return previewRole;
+  return profile?.role ?? "viewer";
+}
+
+/** The signed-in user's real role, ignoring View as. */
+export function useRealRole(): Role {
   const { profile } = useAuth();
   return profile?.role ?? "viewer";
 }

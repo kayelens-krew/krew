@@ -1,4 +1,7 @@
 import { Link } from "react-router-dom";
+import { Panel } from "@/components/kova/Panel";
+import { StatusPill } from "@/components/kova/StatusPill";
+import { ActivityList } from "@/features/operations/shared";
 import {
   BarChart3, Briefcase, CalendarCheck, ClipboardList, FileText, Search, ShieldCheck, Users, type LucideIcon,
 } from "lucide-react";
@@ -55,7 +58,7 @@ export function HomePage() {
         actions={<Link to="/find" className="k-btn k-btn-primary"><Search size={18} aria-hidden="true" />Find workers</Link>}
       />
       {error && <div style={{ marginBottom: 20 }}><Notice tone="error">{`Couldn’t load the latest counts. ${error}`}</Notice></div>}
-      {profile?.display_name && <p className="k-helper" style={{ marginTop: -12, marginBottom: 20 }}>Signed in as {profile.display_name}.</p>}
+      {profile?.display_name && <p className="k-helper" style={{ marginTop: -12, marginBottom: 20 }}>Signed in as {profile.display_name} · <Link to="/profile">Your profile</Link></p>}
 
       <nav aria-label="Main sections" className="k-card-grid">
         {cards.filter((c) => c.show(role)).map(({ to, icon: Icon, title, count }) => {
@@ -72,6 +75,26 @@ export function HomePage() {
           );
         })}
       </nav>
+
+      {data && (
+        <div className="k-detail-grid" style={{ marginTop: 28 }}>
+          <Panel title="Recent activity" count={data.recent.length}>
+            <ActivityList events={data.recent} empty="Nothing has happened yet." />
+          </Panel>
+          <Panel title="Staffing gaps" count={data.gaps.length}>
+            {data.gaps.length === 0 ? <p className="k-helper" style={{ margin: 0 }}>No open project is short of workers.</p> : (
+              <ul className="k-activity">
+                {data.gaps.map((g) => (
+                  <li key={g.requirement_id} className="k-staffing">
+                    <span><Link to={`/projects/${g.project_id}`}>{g.project_name}</Link> · {g.skill_label}</span>
+                    <StatusPill status={`${g.gap} short`} tone="error" />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      )}
     </div>
   );
 }

@@ -17,6 +17,12 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Day 3: Applications with status tabs, manual and parsed intake, review, approval (exactly one linked worker, retry-safe) and rejection with a reason.
 - Day 3: Projects and sites with staffing needs, coverage summaries and archive/restore; assignments from proposal to completion with cancel and dismiss reasons; one active assignment per worker enforced by the database.
 - Day 3: Shortlists from Find workers and manual contact outcomes; worker work history and contact log.
+- Day 4: notifications from recorded changes, with a bell count, unread styling, deep links and Mark all read; each person's read state is their own.
+- Day 4: Reports for workforce, skills, recruitment pipeline, staffing by project and deployment/dismissal history, from current records only; printable.
+- Day 4: Admin CSV export of workers (formula-safe, opens correctly in Excel, logged).
+- Day 4: User access for Admins: search, filters, role changes, give and suspend access. You can't change your own account, and the last active Admin is protected even against simultaneous changes.
+- Day 4: Your profile (display name and password) and Admin View as, a role preview with a banner. It changes what the screens show, never identity or database rights.
+- Day 4: Home recent activity and staffing gaps; Help covers the new features; unknown addresses show "Page not found".
 - Tooling: ESLint, Vitest unit and database permission tests, Playwright browser tests, local Supabase config and fictional seed data.
 
 ### Changed
@@ -33,3 +39,4 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Migration files renamed to `NNNN_name.sql`.
 - `0003_operations.sql` — applications, projects, project requirements, assignments, shortlists, contact attempts, workflow functions, `project_staffing` and `assignment_list` views. Applied locally only.
 - `0002_matching_availability_parser.sql` — `app_settings`, freshness helpers, `needs_confirmation` on `worker_directory`, `confirm_worker_availability`, `match_workers`, `worker_intake_sources`, `save_worker` with parser source. Applied locally only.
+- `0004_supporting_features.sql` — `notifications` + event trigger, `my_notifications`, `mark_notifications_read`, `set_user_role`, `set_user_active`, new-account event, `report_summary`, `export_workers`. Applied locally only.

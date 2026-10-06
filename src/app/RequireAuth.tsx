@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/kova/EmptyState";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { PageHeader } from "@/components/kova/PageHeader";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useRole } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import type { Role } from "@/lib/roles";
 
@@ -54,8 +54,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
 /** Hides a route from roles that can't use it. The database still enforces the rule. */
 export function RequireRole({ allow, children }: { allow: (r: Role) => boolean; children: ReactNode }) {
-  const { profile } = useAuth();
-  if (!profile || !allow(profile.role)) {
+  const role = useRole();
+  if (!allow(role)) {
     return (
       <Panel title="Not available" padded={false}>
         <EmptyState icon={ShieldAlert} title="You don’t have permission to open this page">

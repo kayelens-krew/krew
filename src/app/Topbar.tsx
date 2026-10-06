@@ -4,12 +4,16 @@ import { Bell, CircleHelp, RefreshCw } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { HelpDialog } from "./HelpDialog";
 import { useRefresh } from "@/hooks/useRefresh";
-import { useAuth } from "@/lib/auth";
-import { badgeCount, formatClock } from "@/lib/time";
+import { useScreenData } from "@/hooks/useScreenData";
+import { useAuth, useRole } from "@/lib/auth";
+import { friendlyError } from "@/lib/errors";
+import { badgeCount, formatClock, relativeTime } from "@/lib/time";
+import { loadNotifications, markRead, notificationHref, type NotificationItem } from "@/features/notifications/api";
 
 export function Topbar() {
   const { loading, lastUpdated, failed, refresh } = useRefresh();
-  const { signOut, profile } = useAuth();
+  const { signOut } = useAuth();
+  const role = useRole();
   const navigate = useNavigate();
   const [helpOpen, setHelpOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -55,16 +59,19 @@ export function Topbar() {
           {signingOut ? "Signing out…" : "Sign out"}
         </button>
       </div>
-      <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} role={profile?.role ?? "viewer"} />
+      <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} role={role} />
     </header>
   );
 }
 
 function Notifications() {
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
-  // Wired to the notifications table on Day 4. Empty until then — never fake items.
-  const unread = 0;
+  const navigate = useNavigate();
+  // Loads with the screen, on tab return and on Refresh, like other data.
+  const { data, reload, setData } = useScreenData(loadNotifications, []);
+  const unread = data?.unread ?? 0;
 
   useEffect(() => {
     if (!open) return;
@@ -80,6 +87,25 @@ function Notifications() {
     };
   }, [open]);
 
+  const openItem = async (n: NotificationItem) => {
+    setOpen(false);
+    if (!n.read_at && data) {
+      setData({ unread: Math.max(0, data.unread - 1), items: data.items.map((i) => i.id === n.id ? { ...i, read_at: new Date().toISOString() } : i) });
+      markRead([n.id]).catch(() => undefined);
+    }
+    navigate(notificationHref(n));
+  };
+
+  const markAll = async () => {
+    setError(null);
+    try {
+      await markRead(null);
+      await reload();
+    } catch (e) {
+      setError(friendlyError(e));
+    }
+  };
+
   return (
     <div ref={wrapRef} style={{ position: "relative" }}>
       <button
@@ -88,7 +114,7 @@ function Notifications() {
         aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => { setOpen((o) => !o); if (!open) void reload(); }}
       >
         <Bell size={20} aria-hidden="true" />
         {unread > 0 && <span className="k-count-badge">{badgeCount(unread)}</span>}
@@ -97,9 +123,23 @@ function Notifications() {
         <div className="k-popover" role="dialog" aria-label="Notifications">
           <div className="k-popover-head">
             <strong style={{ fontSize: 15 }}>Notifications</strong>
-            <button type="button" className="k-link-btn" disabled={!unread}>Mark all read</button>
+            <button type="button" className="k-link-btn" disabled={!unread} onClick={() => void markAll()}>Mark all read</button>
           </div>
-          <p className="k-helper" style={{ padding: "28px 16px", textAlign: "center", margin: 0 }}>Nothing here yet</p>
+          {error && <p className="k-field-error" role="alert" style={{ padding: "8px 16px", margin: 0 }}>{error}</p>}
+          {!data?.items.length ? (
+            <p className="k-helper" style={{ padding: "28px 16px", textAlign: "center", margin: 0 }}>Nothing here yet</p>
+          ) : (
+            <ul className="k-notes">
+              {data.items.map((n) => (
+                <li key={n.id}>
+                  <button type="button" className="k-note" data-unread={!n.read_at} onClick={() => void openItem(n)}>
+                    <span>{n.summary}{n.actor_name ? ` · ${n.actor_name}` : ""}</span>
+                    <time dateTime={n.created_at}>{relativeTime(new Date(n.created_at))}{!n.read_at && <span className="sr-only"> (unread)</span>}</time>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </div>

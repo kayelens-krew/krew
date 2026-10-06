@@ -81,7 +81,8 @@ test("Admin staffs a project: need → find → propose → confirm → deploy �
   // A second click can't double-book: the button is now disabled and the database refuses anyway.
   await expect(row.getByRole("button", { name: "Proposed" })).toBeDisabled();
 
-  await page.goto("/workers");
+  // Filter by name so the row is on page 1 however many workers other tests created.
+  await page.goto(`/workers?q=${encodeURIComponent(workerName)}`);
   await expect(page.getByRole("row", { name: new RegExp(workerName) })).toContainText(project);
 
   await page.goto("/assignments");

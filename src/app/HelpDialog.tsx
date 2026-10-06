@@ -8,15 +8,18 @@ const steps: Record<Role, { name: string; text: string }[]> = {
     { name: "Review applications", text: "Paste a message into the parser or add an application, check every field, then approve or reject." },
     { name: "Staff projects", text: "Set each site’s skill needs, shortlist candidates and propose assignments. Move them through Confirmed, Deployed and Completed." },
     { name: "Manage access", text: "Activate new accounts, set roles and suspend access in User access. You can’t suspend or demote yourself." },
+    { name: "Report and export", text: "Reports show current figures. Export the worker list as CSV from Reports — it holds contact details, so store it securely." },
+    { name: "Check other roles", text: "Use View as on Your profile to see the screens a Contributor or Viewer gets. You stay signed in as yourself." },
   ],
   contributor: [
     { name: "Find workers", text: "Search by skill, location and start date to see who fits and who needs a call." },
     { name: "Add and update workers", text: "Add workers by hand or paste a message into the parser, review the fields, then save." },
     { name: "Keep availability fresh", text: "Use Update availability to confirm workers you’ve spoken to recently." },
+    { name: "Stay informed", text: "The bell lists changes made by others. Reports show current figures for skills, availability and staffing." },
   ],
   viewer: [
     { name: "Find workers", text: "Search by skill, location and start date. You can view results but not change records." },
-    { name: "Browse records", text: "Open workers, projects, assignments and reports to see the current state." },
+    { name: "Browse records", text: "Open workers, projects, assignments and reports to see the current state. The bell lists recent changes." },
     { name: "Need a change?", text: "Ask an Admin or Contributor to update a record." },
   ],
 };

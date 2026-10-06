@@ -79,6 +79,7 @@ export function WorkersPage() {
         description="Keep your worker information up to date."
         back="/"
         actions={can.editWorkers(role) && (<>
+          {can.export(role) && <Link to="/reports" className="k-btn k-btn-outline">Export CSV</Link>}
           <Link to="/workers/parse" className="k-btn k-btn-outline"><MessageSquareText size={18} aria-hidden="true" />Parse a message</Link>
           <Link to="/workers/new" className="k-btn k-btn-primary"><Plus size={18} aria-hidden="true" />Add worker</Link>
         </>)}

@@ -6,8 +6,8 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 
 | Item | State |
 | --- | --- |
-| Phase | Days 1–3 complete locally (gates passed on the local stack) |
-| Migrations | `0001_foundation.sql`, `0002_matching_availability_parser.sql`, `0003_operations.sql` — applied to the **local** Supabase stack only. Naming: `NNNN_name.sql`. |
+| Phase | Days 1–4 complete locally (gates passed on the local stack) |
+| Migrations | `0001_foundation.sql`, `0002_matching_availability_parser.sql`, `0003_operations.sql`, `0004_supporting_features.sql` — applied to the **local** Supabase stack only. Naming: `NNNN_name.sql`. |
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
 | Testing environment | Local only: Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`). No cloud project linked. |
 | Deployment | None |
@@ -55,7 +55,20 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
   - Evidence (local, 2026-10-05): build ✓, lint ✓, unit 32/32, DB 41/41, e2e 17/17.
   - DB tests include: 5 simultaneous approvals by 2 Admins → 1 worker; 4 simultaneous proposals for 1 worker by 2 Admins → 1 active assignment; failed approval rolls back; direct assignment writes refused even for Admin; Contributor/Viewer denied on every operational write; illegal transitions refused; completion preserves explicit Unavailable; archive blocked while active and history kept; staffing summary; shortlist doesn't reserve; contact log append-only with session actor.
 
-## Handoff to Day 4
+- 2026-10-06 — **Day 4 (v0.4.0 scope) verified locally.**
+  - Schema (`0004_supporting_features.sql`): `notifications` (per-recipient read state) filled by a trigger on `events`, so every notification is written in the same transaction as its change. Operational changes reach every active user except the actor; intake, settings and new-account items reach Admins only; the person whose access changed is always told. `my_notifications` view, `mark_notifications_read` (own rows only). `set_user_role` / `set_user_active` (Admin, never self, serialized with an advisory lock + row lock so concurrent edits can't remove the last active Admin). New profiles log `user.access_requested`. `report_summary` (invoker, active users only, current-record counts, no projections). `export_workers` (Admin only, logs `workers.exported`).
+  - UI: notification bell with unread count, popover, unread styling, deep links and Mark all read; Home recent activity and staffing-gap panels plus a "waiting for access" count; Reports (workforce, skills, recruitment pipeline, staffing by project, deployments/dismissals with 90-day totals, print); Admin CSV export (formula-safe, UTF-8 BOM, personal-data warning); User access (search, role/access filters, role change, give/suspend access, own row read-only); Your profile (display name, password); View as (Admin preview, blue banner, Return to Admin, kept per tab). Help gained Day 4 steps. The catch-all route is now "Page not found" instead of "Not built yet".
+  - Test fixes: three Day 4 e2e tests and one Day 3 e2e test had test-side bugs (an accessible name that included the aria-hidden title dot, a sign-out navigation race, only one unread item before Mark all read, and a directory row on page 2 after other tests added workers). No app changes were needed.
+  - Evidence (local, 2026-10-06, after `supabase db reset`): build ✓, lint ✓, unit 42/42, DB 50/50, e2e 24/24 (including a new refresh-failure test: data stays on screen with an inline error, and Try again recovers).
+  - Requirement-to-screen/test checklist for Day 5: `docs/requirements-checklist.md`.
+
+## Handoff to Day 5
+
+- Start from `docs/requirements-checklist.md`. Rows marked Manual still need someone to check them by hand, and its blockers list covers email password reset, cloud setup and non-live notifications.
+- Account provisioning: create users in the Supabase dashboard, then give access in User access. A seed Admin must exist before anyone else can be activated.
+- Before enabling password recovery or invitations, verify free-tier email sending on the cloud project.
+
+## Handoff to Day 4 (archived)
 
 - Events for applications, projects, assignments (`details.worker_id`/`project_id`), contacts and settings are written in the same transactions — use them for notifications and reports.
 - Reports can read `project_staffing`, `assignment_list`, `applications`, `worker_directory`.
@@ -77,5 +90,5 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
 ## Known limitations
 
 - Cloud Supabase/Vercel not set up — Day 5, needs your accounts.
-- Main JS bundle is ~600 kB (build warning). Route-level code splitting can come later; not a correctness issue.
+- Main JS bundle is ~716 kB (build warning). Route-level code splitting can come later; not a correctness issue.
 - Test runs leave throwaway test accounts and records in the local database; `supabase db reset` clears them.

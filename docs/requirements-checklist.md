@@ -1,0 +1,66 @@
+# Requirement-to-screen/test checklist
+
+Handoff from Day 4 to Day 5. Each row maps a requirement in `prd.md` to the screen that delivers it and the test that verifies it. **Auto** means a passing automated test on the local stack (2026-10-06). **Manual** means it is built but still needs a person to check it on Day 5.
+
+Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day4-supporting` (`.test.ts`); `tests/e2e/day1`–`day4` (`.spec.ts`); `tests/unit/*.test.ts`.
+
+## Functional requirements
+
+| Req | Requirement | Screen / route | Verified by | Status |
+| --- | --- | --- | --- | --- |
+| FR-01 | Manual add/edit, name + one skill required, duplicate warnings | `/workers/new`, `/workers/:id/edit` | db day1 "requires a name and at least one skill", "flags likely duplicates"; e2e day1 "Contributor adds a worker…" | Auto |
+| FR-01 | Directory filters, pagination, profile, current assignment, work history | `/workers`, `/workers/:id` | e2e day1, day3 "Admin staffs a project" | Auto |
+| FR-01 | Stale edit is not silently overwritten | Worker editor | db day1 "detects a stale edit" | Auto |
+| FR-02 | Find workers leads Home; strict skills; matches vs needs confirmation; reasons; no distances or scores | `/`, `/find` | db day2 "matching"; e2e day2 "Viewer finds welders near Capas", "no matches shows guidance" | Auto |
+| FR-03 | Shortlist doesn't reserve; contact outcomes recorded, append-only | `/find` (Admin), `/shortlists/:id` | db day3 "shortlists and contact outcomes"; e2e day3 "Admin shortlists…" | Auto |
+| FR-04 | Taglish parser, flags, original text kept, message-date relative dates | `/workers/parse`, application parse | unit parser; db day2 "parser source retention"; e2e day2 "Contributor parses a Taglish message" | Auto |
+| FR-05 | Applications: tabs, review, approve once, reject with reason | `/applications` | db day3 "applications" (incl. 5 simultaneous approvals); e2e day3 approve/reject | Auto |
+| FR-06 | Projects, staffing needs, proposed/confirmed vs deployed, archive | `/projects`, `/projects/:id` | db day3 "staffing summary", "archiving is blocked while active"; e2e day3 | Auto |
+| FR-07 | Assignment lifecycle, one active per worker, reasons, overrides kept | `/assignments`, project detail | db day3 "assignments and reservations"; e2e day3 staff/cancel | Auto |
+| FR-08 | Home totals, available, gaps, pending applications, recent activity | `/` | e2e day1/day3 (counts, directory after Home) | Auto (counts); Manual (gaps and activity panels: visual check) |
+| FR-08 | Reports: workforce, skills, pipeline, staffing, deployment/dismissal history; factual only | `/reports` | db day4 "report numbers reconcile with fixture records"; e2e day4 "reports for everyone…" | Auto |
+| FR-08 | Admin CSV export, formula-safe, logged | `/reports` (Admin) | unit csv; db day4 "only Admins export, and each export is logged"; e2e day4 CSV download | Auto |
+| FR-08 | A4 worker-profile print hides shell/controls | `/workers/:id` → Print profile | e2e day4 "printing a worker profile…" (PDF saved to `test-screens/`) | Auto; Manual (look at the PDF) |
+| FR-09 | Sign-in/out, safe redirect, pending-access screen | `/sign-in` | e2e day1 redirect tests; e2e day4 suspended user sees pending screen | Auto |
+| FR-09 | Own profile: display name, password | `/profile` | db day1 "users edit their own display name only"; e2e day4 "own profile" | Auto |
+| FR-09 | Admin access management; not self; last active Admin protected incl. concurrent | `/access` | db day4 "access management" (concurrent last-Admin test); e2e day4 "User access" | Auto |
+| FR-09 | View as changes UI only; audit stays with real Admin | `/profile` → View as; blue banner + Return | e2e day4 "View as…"; database rights unchanged because the role is never sent to the server | Auto (UI); by design (DB) |
+| FR-10 | Notifications from transaction events; per-user read state; bell, popover, Mark all read | Top bar bell | db day4 "notifications"; e2e day4 "notifications…" | Auto |
+| FR-10 | Inline notices, last updated time, loading/empty states, retry | All screens | e2e day4 "a failed refresh keeps the data on screen" | Auto (directory); Manual (other screens) |
+| FR-10 | Help explains each role's workflow | Top bar → Help | — | Manual |
+
+## Acceptance criteria (prd.md)
+
+| Scenario | Verified by | Status |
+| --- | --- | --- |
+| Contributor saves a worker and reloads | e2e day1; db day1 | Auto |
+| Contributor calls application/project/assignment write API directly | db day3 "role boundaries" | Auto |
+| Viewer or suspended user attempts a write; suspended can't read | db day1, db day4 "suspending through the app…" | Auto |
+| Search for welder in a city | e2e day2 | Auto |
+| Availability unknown/stale → Needs confirmation | unit day1; db day2 | Auto |
+| Two Admins reserve the same worker | db day3 (4 simultaneous proposals) | Auto |
+| Approval clicked twice or retried | db day3 (5 simultaneous approvals) | Auto |
+| Parser receives incomplete Taglish text | unit parser; e2e day2 | Auto |
+| Parser receives "next Monday" | unit parser | Auto |
+| Assignment cancelled keeps history and manual unavailability | db day3; e2e day3 cancel | Auto |
+| Refresh fails | e2e day4 (directory) | Auto (one screen) |
+| Draft navigation or tab close | e2e day1 (in-app navigation) | Auto (in-app); Manual (tab close / browser refresh) |
+| Table below 700 px renders as cards | e2e day1 phone layout; e2e day4 reports at 375 px | Auto |
+| Official profile printed on A4 | e2e day4 | Auto |
+
+## Still to check by hand on Day 5
+
+1. **Keyboard-only path** through Find workers → Shortlist → Propose, and through Add worker. Focus must stay visible and dialogs must trap and return focus.
+2. **Refresh throttling.** Switching tabs within 15 s shouldn't reload; after 15 s it should. This is implemented in `useRefresh` but has no automated test.
+3. **Tab close or browser refresh** with an unsaved editor should show the browser's leave-page warning.
+4. **Help** content for each role, opened from the top bar.
+5. **Phone layout** of User access, Your profile, the notifications popover and Reports staffing tables at 375 px.
+6. **A4 PDF** at `test-screens/day4-profile-a4.pdf`: check it is readable.
+
+## Blockers and restrictions (not cosmetic)
+
+- **Password reset by email is not enabled.** Your profile says "Ask an Admin to reset it in the Supabase dashboard." Free-tier email sending and recovery must be checked on the cloud project (Day 5) before turning it on.
+- **Account creation is controlled.** New users are added in the Supabase dashboard (Authentication → Add user), then given access in User access. The browser never holds an admin key.
+- **No cloud project or deployment yet.** All evidence is from the local Docker stack. Day 5 needs your Supabase and Vercel accounts.
+- **Notifications are not live.** The bell updates when a screen loads, on Refresh, on returning to the tab and when the bell is opened. It does not push.
+- **A failed refresh takes about 7 s to show.** The Supabase client retries failed reads three times (1 s, 2 s, 4 s) before the inline error appears.
