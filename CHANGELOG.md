@@ -26,7 +26,7 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - `npm run create:admin` creates the first Admin on the cloud project with an internal address (`<username>@accounts.kayelens.internal`).
 
 ### Migrations
-- `0009_password_reset_event.sql` — `record_password_reset` (Admin, not self, audited) and a notification for the person whose password was set.
+- `0009_password_reset_event.sql` — `record_password_reset` (Admin, not self, audited) and a notification for the person whose password was set. Applied locally and to the cloud testing project.
 - `0008_stale_edit_error_code.sql` — `save_worker` raises `PT409` for a stale edit instead of `40001`. Applied locally and to the cloud testing project.
 - `0007_skill_dictionary.sql` — case-insensitive unique skill names, `skill_dictionary` view (words and current worker count), audit triggers for skill and word changes. Applied locally and to the cloud testing project.
 - `0006_service_role_grants.sql` — gives the service role read/write on app tables, which newer Supabase projects no longer grant by default. Browser roles are unchanged. Applied locally and to the cloud testing project.

@@ -7,10 +7,10 @@ Record verified outcomes only. No secrets, passwords or real worker data.
 | Item | State |
 | --- | --- |
 | Phase | Days 1–4 complete locally; Day 5 in progress: cloud database and testing site live; signed-in live checks still pending |
-| Migrations | `0001`–`0008` (`0008_stale_edit_error_code.sql` latest). Applied to the local stack and to the cloud testing project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`) on 2026-10-06. Naming: `NNNN_name.sql`. |
+| Migrations | `0001`–`0009` (`0009_password_reset_event.sql` latest). Applied to the local stack and to the cloud testing project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`) on 2026-10-06. Naming: `NNNN_name.sql`. |
 | Authentication / RLS | Sign-in, three roles, active-profile checks, column-level grants — verified locally |
 | Testing environment | Local Supabase CLI stack in Docker (API `127.0.0.1:55321`, Studio `127.0.0.1:55323`), plus the cloud testing project above (Sydney, free plan, no sample data). |
-| Deployment | https://kc-workforce.vercel.app (domain added 2026-10-06; kayelens-workforce.vercel.app still works; Vercel Hobby, private testing, `noindex`), current deploy built from `8a2e425` (2026-10-06). First Admin `admin` exists and username sign-in works live. Edge Function `create-account` deployed. Signed-in flows (add account, roles, saving) not yet verified live by Claude. |
+| Deployment | https://kc-workforce.vercel.app (domain added 2026-10-06; kayelens-workforce.vercel.app still works; Vercel Hobby, private testing, `noindex`), current deploy built from `765c084` (2026-10-06). First Admin `admin` exists and username sign-in works live. Edge Functions `create-account` and `set-password` deployed. Signed-in flows (add account, roles, saving) not yet verified live by Claude. |
 | Latest tag | `v0.4.0` (2026-10-06). `v0.1.0`–`v0.3.0` tagged on the Day 1–3 commits. Tags mark local testing milestones, not deployments. |
 
 ## How to run the checks
