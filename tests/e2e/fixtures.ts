@@ -4,9 +4,10 @@ import { backdateConfirmation, service } from "../db/helpers";
 
 export type Role = "admin" | "contributor" | "viewer";
 
-/** Creates a throwaway local account with a random password. */
+/** Creates a throwaway local account (username sign-in) with a random password. */
 export async function makeUser(role: Role, name = `E2E ${role}`) {
-  const email = `e2e-${role}-${randomUUID().slice(0, 8)}@example.com`;
+  const username = `e2e-${role}-${randomUUID().slice(0, 8)}`;
+  const email = `${username}@accounts.kayelens.internal`;
   const password = randomBytes(18).toString("base64url");
   const { data, error } = await service.auth.admin.createUser({
     email, password, email_confirm: true, user_metadata: { display_name: name },
@@ -14,13 +15,13 @@ export async function makeUser(role: Role, name = `E2E ${role}`) {
   if (error || !data.user) throw error ?? new Error("createUser failed");
   const res = await service.from("profiles").update({ role, active: true }).eq("id", data.user.id);
   if (res.error) throw res.error;
-  return { id: data.user.id, email, password, name };
+  return { id: data.user.id, username, email, password, name };
 }
 
-export async function signIn(page: Page, user: { email: string; password: string }, path = "/") {
+export async function signIn(page: Page, user: { username: string; password: string }, path = "/") {
   await page.goto(path);
   await expect(page).toHaveURL(/\/sign-in/);
-  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Username").fill(user.username);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();

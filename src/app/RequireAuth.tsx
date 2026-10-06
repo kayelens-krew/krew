@@ -5,6 +5,7 @@ import { EmptyState } from "@/components/kova/EmptyState";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { PageHeader } from "@/components/kova/PageHeader";
+import { accountLabel } from "@/lib/accounts";
 import { useAuth, useRole } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import type { Role } from "@/lib/roles";
@@ -39,7 +40,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (!profile.active) {
     return (
       <div className="k-main">
-        <PageHeader eyebrow="Account" title="Access pending" description={`Signed in as ${profile.email}.`} />
+        <PageHeader eyebrow="Account" title="Access pending" description={`Signed in as ${accountLabel(profile.email)}.`} />
         <Panel title="Your access" padded={false}>
           <EmptyState icon={ShieldAlert} title="You don’t have access yet"
             action={<button type="button" className="k-btn k-btn-outline" onClick={() => void signOut()}>Sign out</button>}>

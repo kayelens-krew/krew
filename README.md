@@ -50,7 +50,7 @@ Style them through composition and `globals.css`, per `docs/rules.md`.
 
 ### Accounts
 
-Sign-up is off. Accounts use internal addresses, `<username>@accounts.kayelens.internal`, which people type in the Email field to sign in. These addresses receive no email, so an Admin resets forgotten passwords in the Supabase dashboard (Authentication → Users).
+Sign-up is off. People sign in with a **username only**; the sign-in page refuses email addresses. Behind the scenes Supabase stores each username as `<username>@accounts.kayelens.internal`. That address receives no email, so an Admin resets forgotten passwords in the Supabase dashboard (Authentication → Users). Usernames use lowercase letters, numbers, dots, underscores or hyphens.
 
 1. **First Admin** (once, in a terminal signed in with `supabase login`): `npm run create:admin`. It asks for a username, name and password; the password is never shown.
 2. **Everyone else:** in the Supabase dashboard, Authentication → Users → Add user, using `<username>@accounts.kayelens.internal` with Auto Confirm ticked. Then the Admin opens **User access** in the app, picks the role and selects Give access.

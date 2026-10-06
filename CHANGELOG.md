@@ -10,6 +10,10 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Printed history and contact logs show exact dates instead of "3m ago".
 - Home's User access count says "without access", since it includes suspended accounts.
 
+### Changed
+- Sign-in uses a username only, like KOVA. Email addresses are refused with an inline message, and accounts show by username in User access and Your profile.
+- The sign-in page matches the KOVA sign-in: blue gradient background, the Kayelen's Construction logo, a Show password toggle, and "Forgot your password, or need an account? Ask an Admin."
+
 ### Added
 - `npm run create:admin` creates the first Admin on the cloud project with an internal address (`<username>@accounts.kayelens.internal`).
 

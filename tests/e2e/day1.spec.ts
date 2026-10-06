@@ -5,7 +5,13 @@ test("signed-out users are sent to sign-in and returned to where they were going
   const user = await makeUser("viewer");
   await page.goto("/workers?status=available");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fworkers%3Fstatus%3Davailable/);
-  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Username").fill(user.username);
+  // Email addresses are refused before anything is sent.
+  await page.getByLabel("Username").fill(user.email);
+  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert")).toContainText("Sign in with your username, not an email address.");
+  await page.getByLabel("Username").fill(user.username);
   await page.getByLabel("Password").fill("wrong-password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toContainText("don’t match");
@@ -17,7 +23,7 @@ test("signed-out users are sent to sign-in and returned to where they were going
 test("a malicious next parameter never leaves the app", async ({ page }) => {
   const user = await makeUser("viewer");
   await page.goto("/sign-in?next=%2F%5Cevil.example");
-  await page.getByLabel("Email").fill(user.email);
+  await page.getByLabel("Username").fill(user.username);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL("http://localhost:5173/");

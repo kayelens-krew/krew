@@ -383,11 +383,36 @@ a { color: var(--primary); }
 .k-help-steps span { font-size: 13px; color: var(--muted-foreground); }
 
 /* ---------- Sign-in ---------- */
-.signin-shell { min-height: 100vh; display: grid; place-items: center; padding: 24px 18px; }
-.k-signin-card {
-  width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border);
-  border-radius: var(--r-form); padding: 38px; box-shadow: var(--shadow-hero); display: grid; gap: 22px;
+/* Matches the KOVA sign-in: blue gradient with two soft circles, white card. */
+.signin-shell {
+  min-height: 100vh; display: grid; place-items: center; padding: 24px; position: relative; overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgb(255 255 255 / .08) 0 180px, transparent 181px),
+    radial-gradient(circle at 88% 85%, rgb(255 255 255 / .06) 0 240px, transparent 241px),
+    linear-gradient(135deg, #2b47a8 0%, #1b2e6e 100%);
 }
+.k-signin-card {
+  width: min(100%, 440px); background: #fff; border: 0; border-radius: 20px; padding: 38px;
+  box-shadow: 0 30px 70px rgb(9 18 54 / .35); display: grid;
+}
+.k-signin-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 38px; min-width: 0; }
+.k-signin-logo { height: 44px; width: auto; flex-shrink: 0; object-fit: contain; }
+.k-signin-lockup { display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1; }
+.k-signin-lockup strong { color: #173f9f; font-size: 23px; font-weight: 900; letter-spacing: 2px; }
+.k-signin-lockup span { color: #65748b; font-size: 12px; font-weight: 650; letter-spacing: .25px; line-height: 1.4; margin-top: 7px; }
+.k-signin-title { font-size: 28px; font-weight: 700; letter-spacing: -.6px; line-height: 1.15; margin: 0; }
+.k-signin-title .title-dot { color: #2b47a8; }
+.k-signin-fields { display: grid; gap: 18px; margin: 26px 0; }
+.k-signin-fields .k-input { border-radius: 8px; border-color: #d6dce8; }
+.k-signin-show {
+  justify-self: start; border: 0; background: none; padding: 0; min-height: 44px; font: inherit;
+  font-size: 13px; font-weight: 500; color: #2b47a8; cursor: pointer;
+}
+.k-signin-show:hover { text-decoration: underline; }
+.k-signin-submit { margin-top: 5px; border-radius: 10px; background: #2b47a8; box-shadow: 0 4px 12px rgb(43 71 168 / .22); }
+.k-signin-submit:hover:not(:disabled) { background: #233b8f; }
+.k-signin-error { color: #a42c2c; font-size: 14px; margin: 14px 0 0; text-align: center; }
+.k-signin-help { color: #56647a; font-size: 13px; line-height: 1.6; margin: 26px 0 0; text-align: center; }
 
 /* ---------- Shared bits ---------- */
 .k-stack { display: grid; gap: 16px; }
@@ -436,7 +461,12 @@ a { color: var(--primary); }
 }
 @media (max-width: 480px) {
   .k-dl { grid-template-columns: 1fr; }
-  .k-signin-card { padding: 28px 22px; }
+  .k-signin-card { padding: 26px; }
+  .k-signin-brand { flex-direction: column; align-items: center; gap: 8px; margin-bottom: 26px; }
+  .k-signin-logo { height: 36px; }
+  .k-signin-lockup { align-items: center; text-align: center; }
+  .k-signin-lockup strong { font-size: 22px; letter-spacing: 2px; }
+  .k-signin-lockup span { font-size: 11px; }
   .k-dialog { padding: 22px; }
 }
 @media print {

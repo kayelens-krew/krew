@@ -56,7 +56,7 @@ function UserAccess() {
 
   const update = (k: string, v: string) => { const n = new URLSearchParams(params); if (v) n.set(k, v); else n.delete(k); setParams(n, { replace: true }); };
   const rows = (data ?? []).filter((a) =>
-    (!q || `${a.display_name} ${a.email}`.toLowerCase().includes(q.toLowerCase())) &&
+    (!q || `${a.display_name} ${accountLabel(a.email)}`.toLowerCase().includes(q.toLowerCase())) &&
     (!roleFilter || a.role === roleFilter) &&
     (!statusFilter || (statusFilter === "active" ? a.active : !a.active)));
 
@@ -64,7 +64,7 @@ function UserAccess() {
     setBusy(a.id);
     setActionError(null);
     try { await fn(); setNotice(message); await reload(); }
-    catch (e) { setActionError(`${a.display_name || a.email}: ${friendlyError(e)}`); }
+    catch (e) { setActionError(`${a.display_name || accountLabel(a.email)}: ${friendlyError(e)}`); }
     finally { setBusy(null); }
   };
 
@@ -76,14 +76,14 @@ function UserAccess() {
         {actionError && <Notice tone="error">{actionError}</Notice>}
         {error && <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reload()}>Try again</button>}>{error}</Notice>}
         <p className="k-helper" style={{ margin: 0 }}>
-          To add someone, create a user in the Supabase dashboard (Authentication → Add user) with the address {"<username>@accounts.kayelens.internal"} and Auto Confirm ticked. They appear here without access until you give it, and sign in with just their username.
+          To add someone, create a user in the Supabase dashboard (Authentication → Add user) with the email {"<username>@accounts.kayelens.internal"} and Auto Confirm ticked. They appear here without access until you give it. They sign in with their username only.
           You can’t change your own account, and the last active Admin can’t be removed.
         </p>
       </div>
       <Panel icon={ShieldCheck} title="Accounts" count={data?.length} padded={false}>
         <div className="k-filters">
           <div className="k-field">
-            <label className="k-label" htmlFor="u-q">Name or email</label>
+            <label className="k-label" htmlFor="u-q">Name or username</label>
             <input id="u-q" className="k-input" type="search" value={q} onChange={(e) => update("q", e.target.value)} />
           </div>
           <div className="k-field">
@@ -117,9 +117,9 @@ function UserAccess() {
                       <td data-label="Role">
                         {self ? roleLabel[a.role] : (
                           <>
-                            <label className="sr-only" htmlFor={`role-${a.id}`}>Role for {a.display_name || a.email}</label>
+                            <label className="sr-only" htmlFor={`role-${a.id}`}>Role for {a.display_name || accountLabel(a.email)}</label>
                             <select id={`role-${a.id}`} className="k-select" style={{ minWidth: 150 }} value={a.role} disabled={busy === a.id}
-                              onChange={(e) => void run(a, () => setRole(a.id, e.target.value as Role), `${a.display_name || a.email} is now ${roleLabel[e.target.value as Role]}.`)}>
+                              onChange={(e) => void run(a, () => setRole(a.id, e.target.value as Role), `${a.display_name || accountLabel(a.email)} is now ${roleLabel[e.target.value as Role]}.`)}>
                               {(Object.keys(roleLabel) as Role[]).map((r) => <option key={r} value={r}>{roleLabel[r]}</option>)}
                             </select>
                           </>
@@ -130,7 +130,7 @@ function UserAccess() {
                         {!self && (a.active
                           ? <button type="button" className="k-btn k-btn-danger-outline" disabled={busy === a.id} onClick={() => setSuspend(a)}>Suspend access</button>
                           : <button type="button" className="k-btn k-btn-primary" disabled={busy === a.id}
-                              onClick={() => void run(a, () => setActive(a.id, true), `${a.display_name || a.email} now has access as ${roleLabel[a.role]}.`)}>
+                              onClick={() => void run(a, () => setActive(a.id, true), `${a.display_name || accountLabel(a.email)} now has access as ${roleLabel[a.role]}.`)}>
                               {busy === a.id ? "Saving…" : "Give access"}
                             </button>)}
                       </td>
@@ -143,7 +143,7 @@ function UserAccess() {
         )}
       </Panel>
       <ConfirmDialog open={Boolean(suspend)} onOpenChange={(o) => !o && setSuspend(null)}
-        title={`Suspend ${suspend?.display_name || suspend?.email}?`} cancelLabel="Keep access" confirmLabel="Suspend access"
+        title={`Suspend ${suspend?.display_name || accountLabel(suspend?.email ?? "")}?`} cancelLabel="Keep access" confirmLabel="Suspend access"
         busyLabel="Suspending…" danger
         onConfirm={async () => {
           if (!suspend) return;

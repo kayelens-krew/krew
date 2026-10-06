@@ -3,8 +3,8 @@
 //
 // Usage (in a terminal, from the repo root, after `supabase login` and `supabase link`):
 //   npm run create:admin
-// Prompts for the username, name and password (never printed). Accounts use an internal
-// address, <username>@accounts.kayelens.internal, which is also what you type to sign in.
+// Prompts for the username, name and password (never printed). People sign in with the
+// username only; Supabase stores it as <username>@accounts.kayelens.internal.
 // The secret key is fetched from your signed-in Supabase CLI and only held in memory.
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -96,5 +96,5 @@ if (updateError) {
   fail(`Couldn't make the account an Admin: ${updateError.message}`);
 }
 
-console.log(`\nCreated Admin ${email}.`);
-console.log("Sign in at https://kayelens-workforce.vercel.app with that address and your password.");
+console.log(`\nCreated Admin "${username}".`);
+console.log("Sign in at https://kayelens-workforce.vercel.app with that username and your password.");

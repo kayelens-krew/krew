@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { accountLabel, toSignInEmail } from "@/lib/accounts";
+import { accountLabel, usernameError, usernameToAuthEmail } from "@/lib/accounts";
 import { cleanEnv } from "@/lib/supabase";
 
-describe("internal account addresses", () => {
-  it("turns a username into the internal address", () => {
-    expect(toSignInEmail("  Admin ")).toBe("admin@accounts.kayelens.internal");
-    expect(toSignInEmail("maria.santos")).toBe("maria.santos@accounts.kayelens.internal");
+describe("username sign-in", () => {
+  it("maps a username to its internal address", () => {
+    expect(usernameError("  Admin ")).toBeNull();
+    expect(usernameToAuthEmail("  Admin ")).toBe("admin@accounts.kayelens.internal");
+    expect(usernameToAuthEmail("maria.santos")).toBe("maria.santos@accounts.kayelens.internal");
   });
-  it("uses a full email address as typed (lowercased)", () => {
-    expect(toSignInEmail("Viewer@Kayelens.test")).toBe("viewer@kayelens.test");
+  it("refuses email addresses and odd characters", () => {
+    expect(usernameError("admin@accounts.kayelens.internal")).toMatch(/not an email/);
+    expect(usernameError("someone@gmail.com")).toMatch(/not an email/);
+    expect(usernameError("maria santos")).toMatch(/only letters/);
+    expect(usernameError("")).toMatch(/Enter your username/);
   });
-  it("shows internal accounts by username", () => {
+  it("shows accounts by username", () => {
     expect(accountLabel("admin@accounts.kayelens.internal")).toBe("admin");
-    expect(accountLabel("someone@example.com")).toBe("someone@example.com");
   });
 });
 

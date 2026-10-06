@@ -34,7 +34,7 @@ test("User access: give access, change role, suspend; never your own account", a
 
   await signIn(page, admin, "/access");
   await expect(page.getByRole("row", { name: /Access Admin \(you\)/ }).getByRole("button")).toHaveCount(0);
-  await page.getByLabel("Name or email").fill(pending.email);
+  await page.getByLabel("Name or username").fill(pending.username);
   const row = page.getByRole("row", { name: new RegExp(pending.name) });
   await expect(row).toContainText("No access");
   await row.getByLabel(/Role for/).selectOption("contributor");
@@ -48,7 +48,7 @@ test("User access: give access, change role, suspend; never your own account", a
   // The suspended person sees the pending-access screen after signing in.
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/sign-in/);
-  await page.getByLabel("Email").fill(pending.email);
+  await page.getByLabel("Username").fill(pending.username);
   await page.getByLabel("Password").fill(pending.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("You don’t have access yet")).toBeVisible();
@@ -142,6 +142,6 @@ test("own profile: change display name and password", async ({ page }) => {
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Your password was changed." })).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
-  await signIn(page, { email: user.email, password: newPw });
+  await signIn(page, { username: user.username, password: newPw });
   await expect(page.getByText(`Signed in as ${name}`)).toBeVisible();
 });

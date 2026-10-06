@@ -25,11 +25,12 @@ const service = createClient(env.API_URL, env.SERVICE_ROLE_KEY || env.SECRET_KEY
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+// People sign in with the username; Supabase stores it as an internal address.
 const accounts = [
-  { email: "admin@kayelens.test", name: "Alma Admin", role: "admin" },
-  { email: "contributor@kayelens.test", name: "Carlo Contributor", role: "contributor" },
-  { email: "viewer@kayelens.test", name: "Vina Viewer", role: "viewer" },
-];
+  { username: "admin", name: "Alma Admin", role: "admin" },
+  { username: "contributor", name: "Carlo Contributor", role: "contributor" },
+  { username: "viewer", name: "Vina Viewer", role: "viewer" },
+].map((a) => ({ ...a, email: `${a.username}@accounts.kayelens.internal` }));
 
 const { data: existing, error: listError } = await service.auth.admin.listUsers({ perPage: 1000 });
 if (listError) throw listError;
@@ -49,6 +50,6 @@ for (const a of accounts) {
   const { error } = await service.from("profiles")
     .update({ role: a.role, active: true, display_name: a.name }).eq("id", user.id);
   if (error) throw error;
-  console.log(`${a.role.padEnd(12)} ${a.email}`);
+  console.log(`${a.role.padEnd(12)} ${a.username}`);
 }
-console.log("Done. Sign in at http://localhost:5173 with the password you set.");
+console.log("Done. Sign in at http://localhost:5173 with a username above and the password you set.");
