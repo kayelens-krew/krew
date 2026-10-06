@@ -8,7 +8,7 @@ export function friendlyError(err: unknown): string {
   if (e?.code === "PGRST301" || /jwt expired|invalid jwt|refresh token/i.test(msg)) {
     return "Your session has expired. Sign in again to continue.";
   }
-  if (e?.code === "40001") return msg || "Someone else changed this record. Reload to see the latest details.";
+  if (e?.code === "PT409") return msg || "Someone else changed this record. Reload to see the latest details.";
   if (e?.code === "42501") {
     // Our database functions raise readable 42501 messages; raw privilege errors don't.
     return /permission denied|row-level security/i.test(msg)

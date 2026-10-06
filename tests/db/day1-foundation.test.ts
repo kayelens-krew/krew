@@ -112,7 +112,7 @@ describe("worker permissions", () => {
     await saveWorker(contributor.client, { full_name: row!.full_name, notes: "first" }, [welder], { id: workerId });
     const res = await saveWorker(admin.client, { full_name: row!.full_name, notes: "second" }, [welder],
       { id: workerId, expected: row!.updated_at });
-    expect(expectDenied(res).code).toBe("40001");
+    expect(expectDenied(res).code).toBe("PT409");
   });
 
   it("availability confirmation uses server time and the real user", async () => {
