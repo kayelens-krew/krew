@@ -24,7 +24,16 @@ export async function signIn(page: Page, user: { username: string; password: str
   await page.getByLabel("Username").fill(user.username);
   await page.getByLabel("Password").fill(user.password);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  // The Refresh button is in the header at every width; Sign out sits in the phone drawer.
+  await expect(page.getByRole("button", { name: /^Refresh/ })).toBeVisible();
+}
+
+/** Signs out from the sidebar, opening the drawer first on narrow screens. */
+export async function signOut(page: Page) {
+  const menu = page.getByRole("button", { name: "Open menu" });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/sign-in/);
 }
 
 export const uniqName = (s: string) => `${s} ${randomUUID().slice(0, 5)}`;

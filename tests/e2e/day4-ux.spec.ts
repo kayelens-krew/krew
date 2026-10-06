@@ -155,3 +155,27 @@ test("phone layout of Day 4 screens: no sideways scroll, popover fits", async ({
   await expectNoSideScroll(page);
   await page.screenshot({ path: "test-screens/day4-phone-notifications.png" });
 });
+
+test("sidebar: highlights the current screen; on phones it's a drawer that traps nothing when closed", async ({ page }) => {
+  const admin = await makeUser("admin", "Drawer Dana");
+  await signIn(page, admin, "/workers");
+  const menu = page.getByRole("complementary", { name: "Main menu" });
+  await expect(menu.getByRole("link", { name: "Workers", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: /Your profile: Drawer Dana, Admin/ })).toBeVisible();
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  const open = page.getByRole("button", { name: "Open menu" });
+  await expect(open).toBeVisible();
+  // Closed drawer: its links can't be reached.
+  await expect(menu.getByRole("link", { name: "Reports" })).toBeHidden();
+  await open.click();
+  await expect(page.getByRole("button", { name: "Close menu" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu.getByRole("link", { name: "Reports" })).toBeHidden();
+  await expect(open).toBeFocused();
+  await open.click();
+  await menu.getByRole("link", { name: "Reports" }).click();
+  await expect(page).toHaveURL(/\/reports$/);
+  await expect(menu.getByRole("link", { name: "Reports" })).toBeHidden();
+  await expectNoSideScroll(page);
+});

@@ -1,43 +1,33 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Bell, CircleHelp, RefreshCw } from "lucide-react";
-import { BrandMark } from "./BrandMark";
-import { HelpDialog } from "./HelpDialog";
+import { Bell, Menu, RefreshCw } from "lucide-react";
 import { useRefresh } from "@/hooks/useRefresh";
 import { useScreenData } from "@/hooks/useScreenData";
-import { useAuth, useRole } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { badgeCount, formatClock, relativeTime } from "@/lib/time";
 import { loadNotifications, markRead, notificationHref, type NotificationItem } from "@/features/notifications/api";
 
-export function Topbar() {
-  const { loading, lastUpdated, failed, refresh } = useRefresh();
-  const { signOut } = useAuth();
-  const role = useRole();
-  const navigate = useNavigate();
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
-  const updatedText = lastUpdated ? `Updated ${formatClock(lastUpdated)}` : "Not updated yet";
+const todayText = () => new Intl.DateTimeFormat("en-US", {
+  weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila",
+}).format(new Date());
 
-  const onSignOut = async () => {
-    setSigningOut(true);
-    try {
-      await signOut();
-      navigate("/sign-in", { replace: true });
-    } finally {
-      setSigningOut(false);
-    }
-  };
+/** Slim KOVA-style header. Help, the account and Sign out live in the sidebar. */
+export function Topbar({ menuOpen, onMenu, menuRef }: {
+  menuOpen: boolean; onMenu: () => void; menuRef: RefObject<HTMLButtonElement>;
+}) {
+  const { loading, lastUpdated, failed, refresh } = useRefresh();
+  const updatedText = lastUpdated ? `Updated ${formatClock(lastUpdated)}` : "Not updated yet";
 
   return (
     <header className="k-topbar">
-      <Link to="/" className="k-brand" aria-label="Kayelen’s home">
-        <BrandMark />
-        <span>
-          <span className="k-wordmark">KAYELEN’S</span>
-          <span className="k-brand-subtitle">Workforce system</span>
-        </span>
+      <button ref={menuRef} type="button" className="k-icon-btn k-topbar-menu" aria-label="Open menu"
+        aria-expanded={menuOpen} aria-controls="k-sidebar" onClick={onMenu}>
+        <Menu size={20} aria-hidden="true" />
+      </button>
+      <Link to="/" className="k-topbar-brand" aria-label="Kayelen’s home">
+        <img src="/images/kayelens-construction-logo.png" alt="" />
       </Link>
+      <span className="k-topbar-date">{todayText()}</span>
 
       <div className="k-topbar-actions">
         {failed && <span className="k-topbar-status" role="alert">Couldn't refresh. Showing older data.</span>}
@@ -49,17 +39,10 @@ export function Topbar() {
           title={updatedText}
           aria-label={loading ? "Refreshing…" : `Refresh. ${updatedText}`}
         >
-          <RefreshCw size={20} className={loading ? "k-spin" : undefined} aria-hidden="true" />
+          <RefreshCw size={18} className={loading ? "k-spin" : undefined} aria-hidden="true" />
         </button>
         <Notifications />
-        <button type="button" className="k-icon-btn" aria-label="Help" title="Help" onClick={() => setHelpOpen(true)}>
-          <CircleHelp size={20} aria-hidden="true" />
-        </button>
-        <button type="button" className="k-btn k-btn-ghost" onClick={() => void onSignOut()} disabled={signingOut}>
-          {signingOut ? "Signing out…" : "Sign out"}
-        </button>
       </div>
-      <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} role={role} />
     </header>
   );
 }

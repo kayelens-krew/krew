@@ -99,3 +99,7 @@ User standardized migration filenames to `NNNN_name.sql` (zero-padded four-digit
 ## Testing hosting decision — 2026-10-06
 
 Told that Vercel Hobby is limited to non-commercial personal use and that this is an internal tool for a business, the user chose to deploy the private testing site to Vercel Hobby anyway. The site keeps `noindex` and the security headers in `vercel.json`. This is not a commercial-production approval; production hosting remains an open decision. The app's Supabase project is in a separate Supabase account from the CLI's default login, whose only project ("kc-kova") belongs to another app and must not be used.
+
+## KOVA look — 2026-10-06
+
+The user asked to sign in with a username only (no email) and to copy kc-kova's sign-in page and app shell (sidebar, header, dashboard). Accounts are stored as `<username>@accounts.kayelens.internal`. design.md → Shell holds the revised spec. Arial and sentence case were kept from rules.md/design.md rather than KOVA's Inter and title case; switch them if the user prefers.

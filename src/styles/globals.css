@@ -343,7 +343,7 @@ a { color: var(--primary); }
   .k-topbar-actions { gap: 0; }
   .k-topbar-actions .k-btn { padding: 0 8px; font-size: 14px; }
   /* The bell isn't at the screen edge here, so anchor the popover to the viewport instead. */
-  .k-popover { position: fixed; top: 84px; left: 12px; right: 12px; width: auto; max-width: none; }
+  .k-popover { position: fixed; top: 72px; left: 12px; right: 12px; width: auto; max-width: none; }
   .k-main { padding: 24px 18px 40px; }
   .k-grid, .k-grid-4 { grid-template-columns: 1fr; }
   .k-page-actions, .k-actions-row { flex-wrap: wrap; }
@@ -497,3 +497,141 @@ a { color: var(--primary); }
 
 /* Shown only on paper (see When). */
 .k-print-only { display: none; }
+
+/* ---------- App shell (matches KOVA): sidebar + slim header ----------
+   The sidebar and Home banner take a per-role tint, like KOVA; View as uses the previewed role. */
+.k-app {
+  --role-from: #22398a; --role-to: #1b2e6e; --role-accent: #2b47a8; --role-accent-bg: #eaeefb;
+  min-height: 100vh; display: flex; flex-direction: column; padding-left: 256px;
+}
+.k-app[data-role="contributor"] { --role-from: #136f7c; --role-to: #0b4650; --role-accent: #11697a; --role-accent-bg: #e6f4f6; }
+.k-app[data-role="viewer"] { --role-from: #5b3fb0; --role-to: #33236e; --role-accent: #5b3fb0; --role-accent-bg: #f0ecfb; }
+.k-app > .k-main { flex: 1 0 auto; }
+
+.k-sidebar {
+  position: fixed; inset: 0 auto 0 0; z-index: 40; width: 256px; display: flex; flex-direction: column; gap: 8px;
+  padding: 18px 14px; background: linear-gradient(180deg, var(--role-from) 0%, var(--role-to) 100%); color: #fff; overflow-y: auto;
+}
+.k-sidebar-brand {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 4px 6px 18px;
+  border-bottom: 1px solid rgb(255 255 255 / .12); position: relative;
+}
+.k-sidebar-logo { height: 34px; width: auto; max-width: calc(100% - 20px); background: #fff; border-radius: 10px; padding: 6px 10px; box-sizing: content-box; }
+.k-sidebar-lockup { display: flex; flex-direction: column; gap: 3px; line-height: 1.1; }
+.k-sidebar-lockup strong { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
+.k-sidebar-lockup span { font-size: 12px; line-height: 1.35; color: #c7d0ee; }
+.k-sidebar-close {
+  display: none; position: absolute; top: 0; right: 0; width: 40px; height: 40px; border: 0; border-radius: 8px;
+  background: transparent; color: #fff; cursor: pointer; align-items: center; justify-content: center;
+}
+.k-sidebar-close:hover { background: rgb(255 255 255 / .1); }
+.k-sidebar-nav { display: flex; flex-direction: column; gap: 4px; padding-top: 10px; }
+.k-sidebar-section { padding: 6px 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: rgb(255 255 255 / .72); }
+.k-sidebar-link {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px;
+  background: transparent; color: #dde3f6; font: inherit; font-size: 15px; font-weight: 600; text-decoration: none; text-align: left;
+  cursor: pointer; transition: background .15s, color .15s;
+}
+.k-sidebar-link:hover { background: rgb(255 255 255 / .08); color: #fff; }
+.k-sidebar-link.active { background: #fff; color: var(--role-accent); box-shadow: 0 4px 14px rgb(9 18 54 / .25); }
+.k-sidebar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.k-sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid rgb(255 255 255 / .12); }
+.k-sidebar-account { display: flex; align-items: center; gap: 6px; padding: 10px; border-radius: 12px; background: rgb(255 255 255 / .07); }
+.k-sidebar-account-link { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; color: #fff; text-decoration: none; border-radius: 8px; }
+.k-sidebar-account-text { display: flex; flex-direction: column; min-width: 0; }
+.k-sidebar-account strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-sidebar-account small { font-size: 12px; color: #c7d0ee; }
+.k-sidebar-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--role-accent); font-weight: 800; }
+.k-sidebar-signout {
+  flex: none; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #dde3f6; cursor: pointer;
+  display: grid; place-items: center;
+}
+.k-sidebar-signout:hover { background: rgb(255 255 255 / .12); color: #fff; }
+.k-sidebar-scrim { display: none; }
+
+.k-app .k-topbar {
+  position: sticky; top: 0; z-index: 30; height: 64px; padding: 0 5%; gap: 12px; display: flex; align-items: center;
+  background: rgb(255 255 255 / .92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+}
+.k-topbar-menu, .k-topbar-brand { display: none; }
+.k-topbar-date { font-size: 14px; color: var(--muted-foreground); }
+.k-app .k-topbar-actions { margin-left: auto; }
+
+@media (max-width: 1023px) {
+  .k-app { padding-left: 0; }
+  /* Closed drawers can't take focus: visibility flips once the slide-out finishes. */
+  .k-sidebar { transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
+  .k-sidebar.open { transform: none; visibility: visible; box-shadow: 0 0 40px rgb(9 18 54 / .35); transition: transform .2s ease; }
+  .k-sidebar-close { display: flex; }
+  .k-sidebar-scrim {
+    display: block; position: fixed; inset: 0; z-index: 35; background: rgb(17 24 39 / .45); opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .k-sidebar-scrim.open { opacity: 1; pointer-events: auto; }
+  .k-topbar-menu { display: inline-flex; }
+  .k-topbar-brand { display: flex; align-items: center; min-width: 0; }
+  .k-topbar-brand img { height: 26px; width: auto; }
+  .k-topbar-date { display: none; }
+  .k-app .k-topbar { padding: 0 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .k-sidebar, .k-sidebar-scrim { transition: none; } }
+
+/* ---------- Home (matches KOVA): welcome banner, stat tiles, quick actions ---------- */
+.k-welcome {
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  margin-bottom: 20px; padding: 30px 32px; border-radius: 18px; color: #fff;
+  background: linear-gradient(135deg, var(--role-from) 0%, var(--role-to) 100%); box-shadow: 0 12px 30px rgb(27 46 110 / .22);
+}
+.k-welcome::after {
+  content: ""; position: absolute; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 50%;
+  background: rgb(255 255 255 / .07); pointer-events: none;
+}
+.k-welcome-text { position: relative; z-index: 1; min-width: 0; }
+.k-welcome-eyebrow {
+  display: inline-block; margin-bottom: 12px; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / .14);
+  color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase;
+}
+.k-welcome h1 { color: #fff; font-size: 30px; font-weight: 700; letter-spacing: -.6px; line-height: 1.15; margin: 0; }
+.k-welcome p { color: #d5dcf3; margin: 8px 0 0; font-size: 15px; }
+.k-welcome-action { position: relative; z-index: 1; background: #fff; color: var(--role-accent); border: 0; }
+.k-welcome-action:hover { background: #f1f4ff; }
+.k-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 30px; }
+.k-stat-tile {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 18px;
+  border-radius: 14px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 1px 2px rgb(17 24 39 / .04);
+  color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.k-stat-tile strong { font-size: 28px; line-height: 1.1; color: var(--foreground); }
+.k-stat-tile > span:last-child { grid-column: 2; font-size: 13px; color: var(--muted-foreground); }
+.k-stat-icon { grid-row: 1 / 3; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+.k-stat-tile.tone-info .k-stat-icon { background: #eaf1ff; color: #1f4fa8; }
+.k-stat-tile.tone-success .k-stat-icon { background: #eaf5ee; color: #1e6b3a; }
+.k-stat-tile.tone-warning .k-stat-icon { background: #fff6db; color: #8a5a00; }
+.k-stat-tile.tone-error .k-stat-icon { background: #fdecec; color: #a12c2c; }
+.k-stat-tile.tone-neutral .k-stat-icon { background: #f1f3f6; color: #4b5563; }
+.k-stat-tile.tone-warning { border-color: #f5d98a; }
+.k-stat-tile.tone-error { border-color: #f3c2c2; }
+.k-stat-tile:hover { border-color: var(--role-accent); box-shadow: 0 8px 24px rgb(27 46 110 / .1); transform: translateY(-1px); }
+.k-stat-tile:hover strong { color: var(--role-accent); }
+.k-section-title { margin: 0 0 14px; font-size: 16px; font-weight: 700; color: var(--foreground); }
+.home-shell .k-card-grid { gap: 16px; }
+.home-shell .k-home-card { border-radius: 14px; box-shadow: 0 1px 2px rgb(17 24 39 / .04); transition: border-color .15s, box-shadow .15s, transform .15s; }
+.home-shell .k-home-card > svg {
+  width: 44px; height: 44px; padding: 11px; border-radius: 12px; background: var(--role-accent-bg); color: var(--role-accent); box-sizing: border-box;
+}
+.home-shell .k-home-card:hover { background: var(--card); border-color: var(--role-accent); box-shadow: 0 8px 24px rgb(27 46 110 / .1); transform: translateY(-1px); }
+@media (max-width: 700px) {
+  .k-welcome { padding: 22px 20px; border-radius: 14px; }
+  .k-welcome h1 { font-size: 24px; }
+  .k-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .k-stat-tile { grid-template-columns: 1fr; padding: 14px; }
+  .k-stat-icon { grid-row: auto; width: 36px; height: 36px; margin-bottom: 8px; }
+  .k-stat-tile > span:last-child { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k-stat-tile, .home-shell .k-home-card { transition: none; }
+  .k-stat-tile:hover, .home-shell .k-home-card:hover { transform: none; }
+}
+@media print {
+  .k-app { padding-left: 0; }
+  .k-sidebar, .k-sidebar-scrim, .k-welcome, .k-stat-grid, .k-section-title { display: none !important; }
+}

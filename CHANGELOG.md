@@ -11,6 +11,7 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - Home's User access count says "without access", since it includes suspended accounts.
 
 ### Changed
+- The app shell and Home match KOVA: a role-tinted left sidebar (a drawer on phones and tablets) with Help, the account and Sign out; a slim header with the date, Refresh and Notifications; and a Home welcome banner, stat tiles and Quick actions.
 - Sign-in uses a username only, like KOVA. Email addresses are refused with an inline message, and accounts show by username in User access and Your profile.
 - The sign-in page matches the KOVA sign-in: blue gradient background, the Kayelen's Construction logo, a Show password toggle, and "Forgot your password, or need an account? Ask an Admin."
 

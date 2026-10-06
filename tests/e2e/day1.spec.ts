@@ -33,11 +33,11 @@ test("Contributor adds a worker, it persists after reload, and the directory loa
   const user = await makeUser("contributor");
   await signIn(page, user);
   await expect(page.getByText("Contributor", { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /Update availability/ })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main sections" }).getByRole("link", { name: /Update availability/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /User access/ })).toHaveCount(0);
 
   // Regression: opening another screen within 15 s of Home must still load its data.
-  await page.getByRole("link", { name: /^Workers/ }).click();
+  await page.getByRole("navigation", { name: "Main sections" }).getByRole("link", { name: /^Workers/ }).click();
   await expect(page.getByRole("table")).toBeVisible();
 
   await page.getByRole("link", { name: "Add worker" }).click();
@@ -67,12 +67,12 @@ test("unsaved changes are protected on in-app navigation", async ({ page }) => {
   const user = await makeUser("contributor");
   await signIn(page, user, "/workers/new");
   await page.getByLabel("Full name (required)").fill("Half typed");
-  await page.getByRole("link", { name: "Kayelen’s home" }).click();
+  await page.getByRole("link", { name: "Dashboard" }).click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText("Leave without saving?");
   await dialog.getByRole("button", { name: "Keep editing" }).click();
   await expect(page.getByLabel("Full name (required)")).toHaveValue("Half typed");
-  await page.getByRole("link", { name: "Kayelen’s home" }).click();
+  await page.getByRole("link", { name: "Dashboard" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Leave without saving" }).click();
   await expect(page).toHaveURL("http://localhost:5173/");
 });

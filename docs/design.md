@@ -84,7 +84,17 @@ Width: content maxes out at 1320px, centred, with 5% side padding and 30px top p
 
 ## Shell
 
-**Topbar:** 88px tall, white, bottom border, 5% horizontal padding.
+**Revised 2026-10-06 to match KOVA (user request).** The shell, sign-in page and Home copy kc-kova's layout.
+
+**Sidebar:** 256px, fixed, gradient in the role's colors (Admin blue #22398a→#1b2e6e, Contributor teal #136f7c→#0b4650, Viewer purple #5b3fb0→#33236e; View as uses the previewed role). Top: the Kayelen's Construction logo on a white rounded tile, “WORKFORCE” and the subtitle. Then a “Menu” label (“Viewing as …” during View as) and the role's screens; the current one is a white pill. Bottom: Help, then an account card (initial, name, role; links to Your profile) with an icon Sign out button. Below 1024px it's a drawer opened from a menu button, closed by Escape, the close button or the scrim, and not focusable while closed.
+
+**Topbar:** 64px, sticky, translucent white, bottom border. Left: today's date (Manila); below 1024px the menu button and logo instead. Right: Refresh and Notifications.
+
+**Home:** a gradient welcome banner (role eyebrow, “Welcome back, <name>”, date, and a white Find workers button so Home still leads with Find workers), four role stat tiles linking to their screens (grey at zero, real counts only), then “Quick actions” cards, Recent activity and Staffing gaps.
+
+**Sign-in:** blue gradient page with two soft circles; white 20px-radius card with the logo and lockup, Username and Password, “Show password”, full-width Sign in, and “Forgot your password, or need an account? Ask an Admin.” Arial and sentence case are kept (KOVA uses Inter and title case).
+
+Superseded topbar spec (before 2026-10-06), kept for reference: 88px tall, white, bottom border, 5% horizontal padding.
 - Left: 32px logo mark and wordmark (24px, weight 900, letter-spacing 2.5px, #173f9f) with a 10px gray subtitle (“Workforce system”).
 - Right, in order: icon buttons for Refresh, Notifications and Help, then a text “Sign out” button.
 - Refresh spins only while loading; its tooltip and accessible label give the last update time (“Updated 3:42 PM”).

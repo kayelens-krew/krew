@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { backdateConfirmation, service } from "../db/helpers";
-import { expectNoSideScroll, makeUser, signIn, uniqName } from "./fixtures";
+import { expectNoSideScroll, makeUser, signIn, uniqName, signOut } from "./fixtures";
 
 test("Contributor parses a Taglish message, reviews flagged fields and saves with the original text", async ({ page }) => {
   const user = await makeUser("contributor");
@@ -91,7 +91,7 @@ test("Contributor confirms a stale worker on Update availability; Admin-only fre
   expect(after!.availability_confirmed_by).toBe(contributor.id);
 
   const admin = await makeUser("admin");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await signIn(page, admin, "/availability");
   await page.getByRole("button", { name: "Freshness: 7 days" }).click();
   await page.getByLabel("Days (1–90)").fill("0");

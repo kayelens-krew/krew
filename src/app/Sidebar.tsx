@@ -1,0 +1,81 @@
+import { useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { CircleHelp, LogOut, X } from "lucide-react";
+import { useAuth, useRealRole, useRole } from "@/lib/auth";
+import { roleLabel } from "@/lib/roles";
+import { activeItem, navItems } from "./navItems";
+
+/**
+ * KOVA-style sidebar: fixed on wide screens, a drawer below 1024px. Links are plain router
+ * links, so the unsaved-changes guard still asks before leaving an editor; the shell closes
+ * the drawer when the route changes.
+ */
+export function Sidebar({ open, onClose, onHelp, onSignOut, signingOut }: {
+  open: boolean; onClose: () => void; onHelp: () => void; onSignOut: () => void; signingOut: boolean;
+}) {
+  const { profile, previewRole } = useAuth();
+  const role = useRole();
+  const realRole = useRealRole();
+  const { pathname } = useLocation();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const items = navItems.filter((i) => i.show(role));
+  const active = activeItem(items, pathname);
+  const previewing = realRole === "admin" && previewRole;
+  const name = profile?.display_name?.trim() || "Account";
+
+  // The drawer takes focus when it opens and closes on Escape.
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  return (
+    <>
+      <div className={`k-sidebar-scrim${open ? " open" : ""}`} onClick={onClose} aria-hidden="true" />
+      <aside id="k-sidebar" className={`k-sidebar${open ? " open" : ""}`} aria-label="Main menu">
+        <div className="k-sidebar-brand">
+          <img className="k-sidebar-logo" src="/images/kayelens-construction-logo.png" alt="Kayelen’s Construction" />
+          <div className="k-sidebar-lockup">
+            <strong>WORKFORCE</strong>
+            <span>Kayelen’s Construction Workforce System</span>
+          </div>
+          <button ref={closeRef} type="button" className="k-sidebar-close" aria-label="Close menu" onClick={onClose}>
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <nav className="k-sidebar-nav">
+          <span className="k-sidebar-section">{previewing ? `Viewing as ${roleLabel[previewRole]}` : "Menu"}</span>
+          {items.map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} className={`k-sidebar-link${to === active ? " active" : ""}`}
+              aria-current={to === active ? "page" : undefined}>
+              <Icon size={18} aria-hidden="true" />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
+        <div className="k-sidebar-footer">
+          <button type="button" className="k-sidebar-link" onClick={onHelp}>
+            <CircleHelp size={18} aria-hidden="true" />
+            <span>Help</span>
+          </button>
+          <div className="k-sidebar-account">
+            <Link to="/profile" className="k-sidebar-account-link" aria-label={`Your profile: ${name}, ${roleLabel[realRole]}`}>
+              <span className="k-sidebar-avatar" aria-hidden="true">{name.charAt(0).toUpperCase()}</span>
+              <span className="k-sidebar-account-text">
+                <strong>{name}</strong>
+                <small>{roleLabel[realRole]}</small>
+              </span>
+            </Link>
+            <button type="button" className="k-sidebar-signout" aria-label="Sign out" title="Sign out"
+              disabled={signingOut} onClick={onSignOut}>
+              <LogOut size={17} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}

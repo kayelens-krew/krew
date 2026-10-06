@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { anonClient, service } from "../db/helpers";
-import { expectNoSideScroll, makeUser, signIn, uniqName } from "./fixtures";
+import { expectNoSideScroll, makeUser, signIn, uniqName, signOut } from "./fixtures";
 
 test("notifications: badge, list, deep link and mark all read", async ({ page }) => {
   const viewer = await makeUser("viewer");
@@ -46,7 +46,7 @@ test("User access: give access, change role, suspend; never your own account", a
   await expect(row).toContainText("No access");
 
   // The suspended person sees the pending-access screen after signing in.
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await expect(page).toHaveURL(/\/sign-in/);
   await page.getByLabel("Username").fill(pending.username);
   await page.getByLabel("Password").fill(pending.password);
@@ -84,7 +84,7 @@ test("reports for everyone; CSV export for Admins only, formula-safe", async ({ 
   const evil = `=HYPERLINK("http://example.com") ${uniqName("x")}`;
   await service.from("workers").insert({ full_name: evil });
   const admin = await makeUser("admin");
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await signIn(page, admin, "/reports");
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export CSV" }).click()]);
   expect(download.suggestedFilename()).toMatch(/^kayelens-workers-\d{4}-\d{2}-\d{2}\.csv$/);
@@ -141,7 +141,7 @@ test("own profile: change display name and password", async ({ page }) => {
   await page.getByLabel("Repeat new password").fill(newPw);
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Your password was changed." })).toBeVisible();
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await signOut(page);
   await signIn(page, { username: user.username, password: newPw });
-  await expect(page.getByText(`Signed in as ${name}`)).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(`Your profile: ${name}`) })).toBeVisible();
 });
