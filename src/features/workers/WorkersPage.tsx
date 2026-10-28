@@ -11,7 +11,7 @@ import { useFreshDays } from "@/hooks/useSettings";
 import { useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { can } from "@/lib/roles";
-import { CITIES, PROVINCES } from "@/lib/places";
+import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import { listSkills, listWorkers, PAGE_SIZE, placeText, type DirectoryFilters } from "./api";
 import { SkillBadges } from "./SkillBadges";
 
@@ -107,16 +107,15 @@ export function WorkersPage() {
               {skills.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
           </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="f-province">Province</label>
-            <input id="f-province" className="k-input" list="dl-provinces" value={filters.province}
-              onChange={(e) => update({ province: e.target.value })} />
-          </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="f-city">City or town</label>
-            <input id="f-city" className="k-input" list="dl-cities" value={filters.city}
-              onChange={(e) => update({ city: e.target.value })} />
-          </div>
+          <ProvinceCityFields
+            province={filters.province}
+            city={filters.city}
+            onChange={update}
+            provinceId="f-province"
+            cityId="f-city"
+            provincePlaceholder="Any province"
+            layoutClassName="k-location-fields"
+          />
           <div className="k-field">
             <label className="k-label" htmlFor="f-status">Status</label>
             <select id="f-status" className="k-select" value={filters.status} onChange={(e) => update({ status: e.target.value })}>
@@ -124,9 +123,6 @@ export function WorkersPage() {
             </select>
           </div>
         </div>
-        <datalist id="dl-provinces">{PROVINCES.map((p) => <option key={p} value={p} />)}</datalist>
-        <datalist id="dl-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
-
         {!data && loading && <p className="k-helper" role="status" style={{ padding: 25 }}>Loading…</p>}
 
         {data && data.rows.length === 0 && (

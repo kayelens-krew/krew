@@ -9,7 +9,7 @@ import { RequireRole } from "@/app/RequireAuth";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { friendlyError } from "@/lib/errors";
 import { can } from "@/lib/roles";
-import { CITIES, CITY_PROVINCE, PROVINCES } from "@/lib/places";
+import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import {
   availabilityLabel, draftFromWorker, emptyDraft, findDuplicates, getWorker, listSkills, saveWorker,
   type Availability, type DuplicateHit, type IntakeSource, type SkillRef, type WorkerDraft,
@@ -103,10 +103,6 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, so
     return { ...d, skill_ids, primary_skill_id };
   });
 
-  const onCity = (city: string) => setDraft((d) => ({
-    ...d, city, province: d.province || CITY_PROVINCE[city] || d.province,
-  }));
-
   const checklist = [
     { label: "Name entered", done: Boolean(draft.full_name.trim()) },
     { label: "At least one skill", done: draft.skill_ids.length > 0 },
@@ -175,23 +171,22 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, so
             <label className="k-label" htmlFor="w-email">Email {note("email")}</label>
             <input id="w-email" className="k-input" type="email" value={draft.email} maxLength={254} onChange={(e) => set("email", e.target.value)} />
           </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="w-city">City or town {note("city")}</label>
-            <input id="w-city" className="k-input" list="dl-w-cities" value={draft.city} maxLength={80} onChange={(e) => onCity(e.target.value)} />
-          </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="w-province">Province {note("province")}</label>
-            <input id="w-province" className="k-input" list="dl-w-provinces" value={draft.province} maxLength={80} onChange={(e) => set("province", e.target.value)} />
-          </div>
+          <ProvinceCityFields
+            province={draft.province}
+            city={draft.city}
+            onChange={(place) => setDraft((d) => ({ ...d, ...place }))}
+            provinceId="w-province"
+            cityId="w-city"
+            provinceNote={note("province")}
+            cityNote={note("city")}
+            layoutClassName="k-location-fields"
+          />
           <div className="k-field">
             <label className="k-label" htmlFor="w-exp">Experience in years {note("experience_years")}</label>
             <input id="w-exp" className="k-input" type="number" inputMode="decimal" min={0} max={70} step={0.5}
               value={draft.experience_years} onChange={(e) => set("experience_years", e.target.value)} />
           </div>
         </div>
-        <datalist id="dl-w-provinces">{PROVINCES.map((p) => <option key={p} value={p} />)}</datalist>
-        <datalist id="dl-w-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
-
         <p className="k-step-label" style={{ margin: "12px 0 0" }}>Skills (at least one) {note("skill_ids")}</p>
         <div className="k-skill-pick" role="group" aria-label="Skills">
           {skills.map((s) => (
@@ -242,17 +237,15 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, so
           {draft.areas.length === 0 && <p className="k-helper" style={{ margin: 0 }}>No preferred areas yet. Add places where they’re happy to work.</p>}
           {draft.areas.map((a, i) => (
             <div key={i} className="k-grid" style={{ alignItems: "end" }}>
-              <div className="k-field">
-                <label className="k-label" htmlFor={`a-p-${i}`}>Province</label>
-                <input id={`a-p-${i}`} className="k-input" list="dl-w-provinces" value={a.province}
-                  onChange={(e) => set("areas", draft.areas.map((x, j) => j === i ? { ...x, province: e.target.value } : x))} />
-              </div>
-              <div className="k-field">
-                <label className="k-label" htmlFor={`a-c-${i}`}>City or town (optional)</label>
-                <input id={`a-c-${i}`} className="k-input" list="dl-w-cities" value={a.city}
-                  onChange={(e) => set("areas", draft.areas.map((x, j) => j === i
-                    ? { city: e.target.value, province: x.province || CITY_PROVINCE[e.target.value] || "" } : x))} />
-              </div>
+              <ProvinceCityFields
+                province={a.province}
+                city={a.city}
+                onChange={(place) => setDraft((d) => ({ ...d, areas: d.areas.map((x, j) => j === i ? place : x) }))}
+                provinceId={`a-p-${i}`}
+                cityId={`a-c-${i}`}
+                cityLabel="City or town (optional)"
+                layoutClassName="k-location-fields"
+              />
               <div>
                 <button type="button" className="k-btn k-btn-danger-outline" onClick={() => set("areas", draft.areas.filter((_, j) => j !== i))}>
                   <Trash2 size={16} aria-hidden="true" />Remove area

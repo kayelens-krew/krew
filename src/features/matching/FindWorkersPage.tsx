@@ -7,9 +7,9 @@ import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
 import { EmptyState } from "@/components/kova/EmptyState";
 import { StepIndicator, StickyActionBar } from "@/components/kova/Steps";
+import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useRole } from "@/lib/auth";
-import { CITIES, CITY_PROVINCE, PROVINCES } from "@/lib/places";
 import { daysAgoText, formatDay, manilaDate } from "@/lib/time";
 import { listSkills, placeText, type SkillRef } from "@/features/workers/api";
 import { SkillBadges } from "@/features/workers/SkillBadges";
@@ -82,16 +82,15 @@ function JobForm({ initial, onSubmit }: { initial: JobQuery; onSubmit: (q: JobQu
           </div>
           <p className="k-step-label" style={{ margin: "12px 0 0" }}>Site and date</p>
           <div className="k-grid k-grid-4">
-            <div className="k-field">
-              <label className="k-label" htmlFor="j-city">City or town</label>
-              <input id="j-city" className="k-input" list="dl-j-cities" value={q.city}
-                onChange={(e) => { const city = e.target.value; setQ((x) => ({ ...x, city, province: x.province || CITY_PROVINCE[city] || "" })); }} />
-            </div>
-            <div className="k-field">
-              <label className="k-label" htmlFor="j-province">Province</label>
-              <input id="j-province" className="k-input" list="dl-j-provinces" value={q.province}
-                onChange={(e) => setQ((x) => ({ ...x, province: e.target.value }))} />
-            </div>
+            <ProvinceCityFields
+              province={q.province}
+              city={q.city}
+              onChange={(place) => setQ((x) => ({ ...x, ...place }))}
+              provinceId="j-province"
+              cityId="j-city"
+              provincePlaceholder="Any province"
+              layoutClassName="k-location-fields"
+            />
             <div className="k-field">
               <label className="k-label" htmlFor="j-start">Start date (required)</label>
               <input id="j-start" className="k-input" type="date" required value={q.start}
@@ -103,8 +102,6 @@ function JobForm({ initial, onSubmit }: { initial: JobQuery; onSubmit: (q: JobQu
                 onChange={(e) => setQ((x) => ({ ...x, headcount: Math.max(1, Number(e.target.value) || 1) }))} />
             </div>
           </div>
-          <datalist id="dl-j-provinces">{PROVINCES.map((p) => <option key={p} value={p} />)}</datalist>
-          <datalist id="dl-j-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
         </div>
         <StickyActionBar
           summary={<>

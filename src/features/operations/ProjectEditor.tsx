@@ -7,7 +7,7 @@ import { RequireRole } from "@/app/RequireAuth";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { friendlyError } from "@/lib/errors";
 import { can } from "@/lib/roles";
-import { CITIES, CITY_PROVINCE, PROVINCES } from "@/lib/places";
+import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import { emptyProject, getProject, projectStatusLabel, saveProject, type ProjectDraft, type ProjectStatus } from "./api";
 
 export function ProjectEditorPage() {
@@ -70,15 +70,16 @@ function ProjectEditor() {
               <label className="k-label" htmlFor="pr-name">Project name (required)</label>
               <input id="pr-name" className="k-input" value={draft.name} maxLength={160} onChange={(e) => set("name", e.target.value)} />
             </div>
-            <div className="k-field">
-              <label className="k-label" htmlFor="pr-city">Site city or town</label>
-              <input id="pr-city" className="k-input" list="dl-pr-cities" value={draft.site_city} maxLength={80}
-                onChange={(e) => setDraft((d) => ({ ...d, site_city: e.target.value, site_province: d.site_province || CITY_PROVINCE[e.target.value] || "" }))} />
-            </div>
-            <div className="k-field">
-              <label className="k-label" htmlFor="pr-province">Site province</label>
-              <input id="pr-province" className="k-input" list="dl-pr-provinces" value={draft.site_province} maxLength={80} onChange={(e) => set("site_province", e.target.value)} />
-            </div>
+            <ProvinceCityFields
+              province={draft.site_province}
+              city={draft.site_city}
+              onChange={(place) => setDraft((d) => ({ ...d, site_province: place.province, site_city: place.city }))}
+              provinceId="pr-province"
+              cityId="pr-city"
+              provinceLabel="Site province"
+              cityLabel="Site city or town"
+              layoutClassName="k-location-fields"
+            />
             <div className="k-field">
               <label className="k-label" htmlFor="pr-status">Status</label>
               <select id="pr-status" className="k-select" value={draft.status} onChange={(e) => set("status", e.target.value as ProjectStatus)}>
@@ -99,8 +100,6 @@ function ProjectEditor() {
               {datesBad && <span className="k-field-error">The end date is before the start date.</span>}
             </div>
           </div>
-          <datalist id="dl-pr-provinces">{PROVINCES.map((p) => <option key={p} value={p} />)}</datalist>
-          <datalist id="dl-pr-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
           <div className="k-field">
             <label className="k-label" htmlFor="pr-notes">Notes</label>
             <textarea id="pr-notes" className="k-textarea" value={draft.notes} maxLength={4000} onChange={(e) => set("notes", e.target.value)} />

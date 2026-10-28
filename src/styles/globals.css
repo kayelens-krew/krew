@@ -213,6 +213,7 @@ a { color: var(--primary); }
 .k-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .k-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .k-span-all { grid-column: 1 / -1; }
+.k-location-fields { display: contents; }
 .k-field { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 .k-label { font-size: 14px; color: var(--muted-foreground); }
 .k-input, .k-select, .k-textarea {

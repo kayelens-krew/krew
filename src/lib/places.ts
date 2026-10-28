@@ -44,7 +44,7 @@ export const CITY_PROVINCE: Record<string, string> = {
   // Bataan, Zambales, Aurora, Pangasinan
   "Balanga": "Bataan", "Mariveles": "Bataan", "Dinalupihan": "Bataan", "Olongapo": "Zambales", "Subic": "Zambales",
   "Iba": "Zambales", "Baler": "Aurora", "Dagupan": "Pangasinan", "San Carlos": "Pangasinan", "Urdaneta": "Pangasinan",
-  "Alaminos": "Pangasinan", "Lingayen": "Pangasinan",
+  "Alaminos": "Pangasinan", "Lingayen": "Pangasinan", "San Fabian": "Pangasinan",
   // CALABARZON and other large cities
   "Antipolo": "Rizal", "Cainta": "Rizal", "Taytay": "Rizal", "Binangonan": "Rizal", "Rodriguez": "Rizal",
   "Bacoor": "Cavite", "Dasmariñas": "Cavite", "Imus": "Cavite", "General Trias": "Cavite", "Tagaytay": "Cavite",
@@ -56,3 +56,7 @@ export const CITY_PROVINCE: Record<string, string> = {
 };
 
 export const CITIES = Object.keys(CITY_PROVINCE).sort((a, b) => a.localeCompare(b));
+
+export function citiesForProvince(province: string): string[] {
+  return CITIES.filter((city) => CITY_PROVINCE[city] === province);
+}
