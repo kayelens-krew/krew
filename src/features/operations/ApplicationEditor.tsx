@@ -9,7 +9,7 @@ import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { friendlyError } from "@/lib/errors";
 import { can } from "@/lib/roles";
 import { manilaDate } from "@/lib/time";
-import { CITIES, CITY_PROVINCE, PROVINCES } from "@/lib/places";
+import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import { listSkillAliases, listSkills, type SkillRef } from "@/features/workers/api";
 import { ParsedSource } from "@/features/parser/ParsePage";
 import { parseMessage, type ParseResult } from "@/features/parser/parse";
@@ -111,23 +111,21 @@ function ApplicationForm({ initial, aside, notes, parsed, text }: {
             <label className="k-label" htmlFor="ap-email">Email {note("email")}</label>
             <input id="ap-email" className="k-input" type="email" value={draft.email} maxLength={254} onChange={(e) => set("email", e.target.value)} />
           </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="ap-city">City or town {note("city")}</label>
-            <input id="ap-city" className="k-input" list="dl-ap-cities" value={draft.city} maxLength={80}
-              onChange={(e) => setDraft((d) => ({ ...d, city: e.target.value, province: d.province || CITY_PROVINCE[e.target.value] || "" }))} />
-          </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="ap-province">Province {note("province")}</label>
-            <input id="ap-province" className="k-input" list="dl-ap-provinces" value={draft.province} maxLength={80} onChange={(e) => set("province", e.target.value)} />
-          </div>
+          <ProvinceCityFields
+            province={draft.province}
+            city={draft.city}
+            onChange={(place) => setDraft((d) => ({ ...d, ...place }))}
+            provinceId="ap-province"
+            cityId="ap-city"
+            provinceNote={note("province")}
+            cityNote={note("city")}
+            layoutClassName="k-location-fields"
+          />
           <div className="k-field">
             <label className="k-label" htmlFor="ap-exp">Experience in years {note("experience_years")}</label>
             <input id="ap-exp" className="k-input" type="number" min={0} max={70} step={0.5} value={draft.experience_years} onChange={(e) => set("experience_years", e.target.value)} />
           </div>
         </div>
-        <datalist id="dl-ap-provinces">{PROVINCES.map((p) => <option key={p} value={p} />)}</datalist>
-        <datalist id="dl-ap-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
-
         <p className="k-step-label" style={{ margin: "12px 0 0" }}>Requested skills {note("skill_ids")}</p>
         <div className="k-skill-pick" role="group" aria-label="Requested skills">
           {skills.map((s) => (

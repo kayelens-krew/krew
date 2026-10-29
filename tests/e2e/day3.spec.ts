@@ -52,8 +52,8 @@ test("Admin staffs a project: need → find → propose → confirm → deploy �
   await page.getByRole("link", { name: "Add project" }).first().click();
   const project = uniqName("Capas Warehouse");
   await page.getByLabel("Project name (required)").fill(project);
+  await page.getByLabel("Site province").selectOption("Tarlac");
   await page.getByLabel("Site city or town").fill("Capas");
-  await expect(page.getByLabel("Site province")).toHaveValue("Tarlac");
   await page.getByLabel("Status").selectOption("active");
   await page.getByRole("button", { name: "Save project" }).click();
   await expect(status(page, "Project added.")).toBeVisible();
@@ -117,7 +117,7 @@ test("Admin shortlists from results and records a contact outcome", async ({ pag
   await fixtureWorker(workerName, "Driver", "Tarlac City");
   await signIn(page, admin, "/find");
   await page.getByRole("button", { name: "Driver" }).click();
-  await page.getByLabel("Province").fill("Tarlac");
+  await page.getByLabel("Province").selectOption("Tarlac");
   await page.getByRole("button", { name: "Find workers" }).last().click();
   const row = page.getByRole("row", { name: new RegExp(workerName) });
   await row.getByRole("button", { name: "Shortlist" }).click();

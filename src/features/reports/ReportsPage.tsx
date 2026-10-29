@@ -54,7 +54,10 @@ export function ReportsPage() {
         ["skills", "Skills"], ["primary_skill", "Primary skill"], ["experience_years", "Experience (years)"],
         ["willing_to_travel", "Willing to travel"], ["availability", "Availability"], ["available_from", "Available from"],
         ["availability_confirmed_at", "Availability confirmed"], ["needs_confirmation", "Needs confirmation"],
-        ["current_assignment", "Current assignment"], ["archived", "Archived"], ["added_at", "Added"],
+        ["current_assignment", "Current assignment"], ["daily_rate", "Expected daily rate"], ["has_own_tools", "Own tools / PPE"],
+        ["languages", "Languages"], ["certifications", "Certifications"],
+        ["emergency_contact_name", "Emergency contact"], ["emergency_contact_phone", "Emergency contact phone"],
+        ["archived", "Archived"], ["added_at", "Added"],
       ];
       downloadCsv(`kayelens-workers-${manilaDate()}.csv`, toCsv(cols.map((c) => c[1]), rows.map((r) => cols.map(([k]) => r[k]))));
       setExportMsg({ tone: "success", text: `Exported ${rows.length} worker${rows.length === 1 ? "" : "s"}. The file contains personal contact details — store it securely and don’t commit it anywhere.` });

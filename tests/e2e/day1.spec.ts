@@ -46,9 +46,9 @@ test("Contributor adds a worker, it persists after reload, and the directory loa
   await expect(page.getByText("Still needed: at least one skill")).toBeVisible();
   await page.getByRole("button", { name: "Welder" }).click();
   await page.getByRole("button", { name: "Steelman" }).click();
-  await page.getByLabel("Phone").fill("0918 765 4321");
+  await page.getByLabel("Phone", { exact: true }).fill("0918 765 4321");
+  await page.getByLabel("Province").first().selectOption("Tarlac");
   await page.getByLabel("City or town").first().fill("Capas");
-  await expect(page.getByLabel("Province").first()).toHaveValue("Tarlac");
   await page.getByLabel("I confirmed this with the worker today").check();
   await expect(page.getByText("Ready to submit")).toBeVisible();
   await page.getByRole("button", { name: "Save worker" }).click();

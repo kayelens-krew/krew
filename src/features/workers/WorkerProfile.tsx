@@ -13,7 +13,7 @@ import { useFreshDays } from "@/hooks/useSettings";
 import { useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { can } from "@/lib/roles";
-import { formatDate, formatDateTime, formatDay } from "@/lib/time";
+import { formatDate, formatDateTime, formatDay, manilaDate } from "@/lib/time";
 import { archiveWorker, getWorker, placeText, restoreWorker } from "./api";
 import { SkillBadges } from "./SkillBadges";
 import { WorkerAssignmentsPanel } from "./WorkerAssignmentsPanel";
@@ -88,6 +88,23 @@ export function WorkerProfilePage() {
               <div><dt>Experience</dt><dd>{w.experience_years != null ? `${w.experience_years} years` : "Not recorded"}</dd></div>
               <div><dt>Location</dt><dd>{placeText(w)}</dd></div>
               <div><dt>Willing to travel</dt><dd>{w.willing_to_travel ? "Yes" : "No"}</dd></div>
+              <div><dt>Expected daily rate</dt><dd>{w.daily_rate != null ? `₱${Number(w.daily_rate).toLocaleString("en-PH")}` : "Not recorded"}</dd></div>
+              <div><dt>Own tools / PPE</dt><dd>{w.has_own_tools ? "Yes" : "No"}</dd></div>
+              <div><dt>Languages</dt><dd>{w.languages.length ? w.languages.join(", ") : "Not recorded"}</dd></div>
+              <div><dt>Certifications</dt><dd>{w.certifications.length ? (
+                <ul style={{ margin: 0, paddingLeft: 18 }}>
+                  {w.certifications.map((c, i) => {
+                    const expired = c.expires_on != null && c.expires_on < manilaDate();
+                    return (
+                      <li key={i}>
+                        {c.name}
+                        {c.expires_on && <span className="k-cell-sub">{expired ? "Expired" : "Expires"} {formatDay(c.expires_on)}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : "None recorded"}</dd></div>
+              <div><dt>Emergency contact</dt><dd>{[w.emergency_contact_name, w.emergency_contact_phone].filter(Boolean).join(" · ") || "Not recorded"}</dd></div>
               <div><dt>Added</dt><dd>{formatDate(new Date(w.created_at))}</dd></div>
             </dl>
             {!w.phone && !w.email && (

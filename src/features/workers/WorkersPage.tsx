@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type InputHTMLAttributes } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { MessageSquareText, Plus, SearchX, Users } from "lucide-react";
+import { MessageSquareText, Plus, SearchX, Users, X } from "lucide-react";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
@@ -11,8 +11,8 @@ import { useFreshDays } from "@/hooks/useSettings";
 import { useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { can } from "@/lib/roles";
-import { CITIES, PROVINCES } from "@/lib/places";
-import { listSkills, listWorkers, PAGE_SIZE, placeText, type DirectoryFilters } from "./api";
+import { ProvinceCityFields } from "@/components/ProvinceCityFields";
+import { COMMON_LANGUAGES, listSkills, listWorkers, PAGE_SIZE, placeText, type DirectoryFilters, type DirectorySort } from "./api";
 import { SkillBadges } from "./SkillBadges";
 
 const STATUS_OPTIONS: { value: DirectoryFilters["status"]; label: string }[] = [
@@ -23,6 +23,28 @@ const STATUS_OPTIONS: { value: DirectoryFilters["status"]; label: string }[] = [
   { value: "inactive", label: "Inactive" },
   { value: "archived", label: "Archived" },
 ];
+
+const SORT_OPTIONS: { value: DirectorySort; label: string }[] = [
+  { value: "", label: "Name" },
+  { value: "experience", label: "Most experience" },
+  { value: "confirmed", label: "Recently confirmed" },
+  { value: "rate", label: "Lowest daily rate" },
+];
+
+// Filters kept under "More filters"; used to count how many are active.
+const MORE_KEYS = ["exp", "by", "assigned", "rate", "cert", "lang", "travel", "contact", "tools"] as const;
+
+/** Text filter that updates the URL after typing pauses, so each keystroke doesn't query. */
+function DebouncedInput({ value, onCommit, ...props }: { value: string; onCommit: (v: string) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+  useEffect(() => {
+    const t = setTimeout(() => { if (text !== value) onCommit(text); }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+  return <input {...props} value={text} onChange={(e) => setText(e.target.value)} />;
+}
 
 export function WorkersPage() {
   const role = useRole();
@@ -35,9 +57,22 @@ export function WorkersPage() {
     skill: params.get("skill") ?? "",
     province: params.get("province") ?? "",
     city: params.get("city") ?? "",
+    areas: params.get("areas") ?? "",
     status: (params.get("status") ?? "") as DirectoryFilters["status"],
+    exp: params.get("exp") ?? "",
+    travel: params.get("travel") ?? "",
+    by: params.get("by") ?? "",
+    contact: params.get("contact") ?? "",
+    assigned: (params.get("assigned") ?? "") as DirectoryFilters["assigned"],
+    rate: params.get("rate") ?? "",
+    tools: params.get("tools") ?? "",
+    cert: params.get("cert") ?? "",
+    lang: params.get("lang") ?? "",
+    sort: (params.get("sort") ?? "") as DirectorySort,
     page: Math.max(0, Number(params.get("page") ?? 0) || 0),
   };
+  const selectedSkills = filters.skill.split(",").filter(Boolean);
+  const moreCount = MORE_KEYS.filter((k) => filters[k]).length;
 
   // Debounce name typing so each keystroke doesn't hit the database.
   const [qInput, setQInput] = useState(filters.q);
@@ -65,7 +100,7 @@ export function WorkersPage() {
     return { skills, ...page };
   }, [key]);
 
-  const filtered = Boolean(filters.q || filters.skill || filters.province || filters.city || filters.status);
+  const filtered = Boolean(filters.q || filters.skill || filters.province || filters.city || filters.status || moreCount);
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
   const skills = useMemo(() => data?.skills ?? [], [data]);
 
@@ -101,32 +136,108 @@ export function WorkersPage() {
             <input id="f-q" className="k-input" type="search" value={qInput} onChange={(e) => setQInput(e.target.value)} placeholder="Search by name" />
           </div>
           <div className="k-field">
-            <label className="k-label" htmlFor="f-skill">Skill</label>
-            <select id="f-skill" className="k-select" value={filters.skill} onChange={(e) => update({ skill: e.target.value })}>
-              <option value="">Any skill</option>
-              {skills.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
+            <label className="k-label" htmlFor="f-skill">{selectedSkills.length ? "Add another skill" : "Skill"}</label>
+            <select id="f-skill" className="k-select" value=""
+              onChange={(e) => e.target.value && update({ skill: [...selectedSkills, e.target.value].join(",") })}>
+              <option value="">{selectedSkills.length ? "Choose a skill" : "Any skill"}</option>
+              {skills.filter((s) => !selectedSkills.includes(s.id)).map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
             </select>
           </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="f-province">Province</label>
-            <input id="f-province" className="k-input" list="dl-provinces" value={filters.province}
-              onChange={(e) => update({ province: e.target.value })} />
-          </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="f-city">City or town</label>
-            <input id="f-city" className="k-input" list="dl-cities" value={filters.city}
-              onChange={(e) => update({ city: e.target.value })} />
-          </div>
+          <ProvinceCityFields
+            province={filters.province}
+            city={filters.city}
+            onChange={(place) => update({ ...place, ...(place.province ? {} : { areas: "" }) })}
+            provinceId="f-province"
+            cityId="f-city"
+            provincePlaceholder="Any province"
+            layoutClassName="k-location-fields"
+          />
           <div className="k-field">
             <label className="k-label" htmlFor="f-status">Status</label>
             <select id="f-status" className="k-select" value={filters.status} onChange={(e) => update({ status: e.target.value })}>
               {STATUS_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
           </div>
+          <div className="k-field">
+            <label className="k-label" htmlFor="f-sort">Sort by</label>
+            <select id="f-sort" className="k-select" value={filters.sort} onChange={(e) => update({ sort: e.target.value })}>
+              {SORT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+          {(selectedSkills.length > 0 || filters.province) && (
+            <div className="k-span-all k-filter-extras">
+              {selectedSkills.length > 0 && (
+                <div className="k-skill-pick" role="group" aria-label="Selected skills (workers must have all)">
+                  {selectedSkills.map((id) => (
+                    <button key={id} type="button" className="k-skill-chip" aria-pressed="true"
+                      onClick={() => update({ skill: selectedSkills.filter((x) => x !== id).join(",") })}>
+                      {skills.find((s) => s.id === id)?.label ?? "Skill"} <X size={14} aria-label="remove" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {filters.province && (
+                <label className="k-check">
+                  <input type="checkbox" checked={Boolean(filters.areas)} onChange={(e) => update({ areas: e.target.checked ? "1" : "" })} />
+                  Also include workers who prefer to work in {filters.province}
+                </label>
+              )}
+            </div>
+          )}
+          <details className="k-span-all k-more-filters" open={moreCount > 0 || undefined}>
+            <summary>More filters{moreCount > 0 && ` (${moreCount})`}</summary>
+            <div className="k-filters k-filters-inner">
+              <div className="k-field">
+                <label className="k-label" htmlFor="f-exp">Minimum experience (years)</label>
+                <DebouncedInput id="f-exp" className="k-input" type="number" min={0} max={70} step={0.5} inputMode="decimal"
+                  value={filters.exp} onCommit={(exp) => update({ exp })} />
+              </div>
+              <div className="k-field">
+                <label className="k-label" htmlFor="f-by">Available by</label>
+                <input id="f-by" className="k-input" type="date" value={filters.by} onChange={(e) => update({ by: e.target.value })} />
+              </div>
+              <div className="k-field">
+                <label className="k-label" htmlFor="f-assigned">Assignment</label>
+                <select id="f-assigned" className="k-select" value={filters.assigned} onChange={(e) => update({ assigned: e.target.value })}>
+                  <option value="">Any</option>
+                  <option value="free">Not assigned</option>
+                  <option value="assigned">Currently assigned</option>
+                </select>
+              </div>
+              <div className="k-field">
+                <label className="k-label" htmlFor="f-rate">Maximum daily rate (₱)</label>
+                <DebouncedInput id="f-rate" className="k-input" type="number" min={0} step={50} inputMode="numeric"
+                  value={filters.rate} onCommit={(rate) => update({ rate })} />
+              </div>
+              <div className="k-field">
+                <label className="k-label" htmlFor="f-cert">Valid certification</label>
+                <DebouncedInput id="f-cert" className="k-input" type="search" placeholder="e.g. NC II"
+                  value={filters.cert} onCommit={(cert) => update({ cert })} />
+              </div>
+              <div className="k-field">
+                <label className="k-label" htmlFor="f-lang">Speaks</label>
+                <select id="f-lang" className="k-select" value={filters.lang} onChange={(e) => update({ lang: e.target.value })}>
+                  <option value="">Any language</option>
+                  {COMMON_LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}
+                </select>
+              </div>
+              <div className="k-span-all k-filter-checks">
+                <label className="k-check">
+                  <input type="checkbox" checked={Boolean(filters.travel)} onChange={(e) => update({ travel: e.target.checked ? "1" : "" })} />
+                  Willing to travel
+                </label>
+                <label className="k-check">
+                  <input type="checkbox" checked={Boolean(filters.contact)} onChange={(e) => update({ contact: e.target.checked ? "1" : "" })} />
+                  Has a phone or email
+                </label>
+                <label className="k-check">
+                  <input type="checkbox" checked={Boolean(filters.tools)} onChange={(e) => update({ tools: e.target.checked ? "1" : "" })} />
+                  Has own tools / PPE
+                </label>
+              </div>
+            </div>
+          </details>
         </div>
-        <datalist id="dl-provinces">{PROVINCES.map((p) => <option key={p} value={p} />)}</datalist>
-        <datalist id="dl-cities">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
-
         {!data && loading && <p className="k-helper" role="status" style={{ padding: 25 }}>Loading…</p>}
 
         {data && data.rows.length === 0 && (
@@ -162,7 +273,12 @@ export function WorkersPage() {
                       </td>
                       <td data-label="Skills"><SkillBadges skills={w.skills} /></td>
                       <td data-label="Location">{placeText(w)}</td>
-                      <td data-label="Experience">{w.experience_years != null ? `${w.experience_years} ${Number(w.experience_years) === 1 ? "yr" : "yrs"}` : "—"}</td>
+                      <td data-label="Experience">
+                        <span>
+                          {w.experience_years != null ? `${w.experience_years} ${Number(w.experience_years) === 1 ? "yr" : "yrs"}` : "—"}
+                          {w.daily_rate != null && <span className="k-cell-sub">₱{Number(w.daily_rate).toLocaleString("en-PH")}/day</span>}
+                        </span>
+                      </td>
                       <td data-label="Availability">
                         {w.active_assignment ? (
                           <span>

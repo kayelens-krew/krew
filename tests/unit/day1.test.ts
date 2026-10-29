@@ -3,6 +3,7 @@ import { safeNext } from "@/lib/nav";
 import { availabilityView } from "@/lib/availability";
 import { isPrivilegedKey } from "@/lib/supabase";
 import { daysAgoText, manilaDate } from "@/lib/time";
+import { citiesForProvince } from "@/lib/places";
 
 describe("safeNext (post sign-in redirect)", () => {
   it.each([
@@ -59,5 +60,13 @@ describe("browser key guard", () => {
   it("accepts publishable and anon keys", () => {
     expect(isPrivilegedKey("sb_publishable_abc")).toBe(false);
     expect(isPrivilegedKey(jwt("anon"))).toBe(false);
+  });
+});
+
+describe("province-specific city suggestions", () => {
+  it("offers Pangasinan cities and towns only for Pangasinan", () => {
+    const towns = citiesForProvince("Pangasinan");
+    expect(towns).toContain("San Fabian");
+    expect(towns).not.toContain("Capas");
   });
 });
