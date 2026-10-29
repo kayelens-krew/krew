@@ -4,7 +4,14 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
-Nothing yet.
+Migration `0010` is already applied to the cloud project `kayelens-workforce`.
+
+### Added
+- Workers have an expected daily rate, own tools/PPE, languages, certifications (with optional expiry dates) and an emergency contact. They show on the worker profile and are included in the CSV export.
+- The worker directory has more filters: several skills at once (a worker must have all of them), sorting, an option to include preferred work areas, and a **More filters** section (experience, available by, assignment, max daily rate, certification, language, willing to travel, has contact details, own tools). Expired certifications don't count for the certification filter.
+
+### Changed
+- Location fields everywhere ask for the province first; city suggestions are then limited to that province.
 
 ## v0.5.0 — 2026-10-06
 
