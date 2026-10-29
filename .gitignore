@@ -19,3 +19,6 @@ playwright-report/
 test-screens/
 .env*
 !.env.example
+
+# Local slides and screenshots, not part of the app
+presentation/
