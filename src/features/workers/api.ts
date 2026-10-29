@@ -22,6 +22,12 @@ export interface WorkerRow {
   available_from: string | null;
   availability_confirmed_at: string | null;
   notes: string | null;
+  daily_rate: number | null;
+  has_own_tools: boolean;
+  languages: string[];
+  certifications: Certification[];
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
   archived_at: string | null;
   archived_reason: string | null;
   source_application_id: string | null;
@@ -32,6 +38,16 @@ export interface WorkerRow {
   needs_confirmation: boolean;
   active_assignment: { id: string; status: "proposed" | "confirmed" | "deployed"; project_id: string; project_name: string; start_date: string } | null;
 }
+
+export interface Certification {
+  name: string;
+  expires_on: string | null;
+}
+
+/** Languages offered as quick picks; any other language can be typed. */
+export const COMMON_LANGUAGES = [
+  "Tagalog", "English", "Cebuano", "Ilocano", "Hiligaynon", "Bikol", "Waray", "Kapampangan", "Pangasinan",
+];
 
 export interface WorkArea {
   id?: string;
@@ -68,20 +84,49 @@ export async function listSkills(): Promise<SkillRef[]> {
   return must(await db().from("skills").select("id, label").eq("active", true).order("label"));
 }
 
+export type DirectorySort = "" | "experience" | "confirmed" | "rate";
+
 export interface DirectoryFilters {
   q: string;
+  /** Comma-separated skill ids; a worker must have all of them. */
   skill: string;
   province: string;
   city: string;
+  /** "1" also matches workers whose preferred work areas include the province. */
+  areas: string;
   status: "" | Availability | "archived" | "needs_confirmation";
+  /** Minimum years of experience. */
+  exp: string;
+  travel: string;
+  /** Available on or before this date (YYYY-MM-DD). */
+  by: string;
+  contact: string;
+  assigned: "" | "free" | "assigned";
+  /** Maximum expected daily rate. */
+  rate: string;
+  tools: string;
+  cert: string;
+  lang: string;
+  sort: DirectorySort;
   page: number;
 }
+
+export const noFilters: DirectoryFilters = {
+  q: "", skill: "", province: "", city: "", areas: "", status: "", exp: "", travel: "", by: "", contact: "",
+  assigned: "", rate: "", tools: "", cert: "", lang: "", sort: "", page: 0,
+};
+
+/** Strip characters PostgREST treats as syntax inside or() filters. */
+const orValue = (s: string) => s.replace(/["\\,(){}]/g, "").trim().toLowerCase();
 
 export async function listWorkers(f: DirectoryFilters) {
   let query = db().from("worker_directory").select("*", { count: "exact" });
   if (f.q.trim()) query = query.ilike("name_norm", `%${likeEscape(f.q.trim().toLowerCase())}%`);
-  if (f.skill) query = query.contains("skill_ids", [f.skill]);
-  if (f.province.trim()) query = query.ilike("province", likeEscape(f.province.trim()));
+  const skillIds = f.skill.split(",").filter(Boolean);
+  if (skillIds.length) query = query.contains("skill_ids", skillIds);
+  const province = orValue(f.province);
+  if (province && f.areas) query = query.or(`province_norm.eq."${province}",area_provinces.cs.{"${province}"}`);
+  else if (f.province.trim()) query = query.ilike("province", likeEscape(f.province.trim()));
   if (f.city.trim()) query = query.ilike("city", likeEscape(f.city.trim()));
   if (f.status === "archived") query = query.not("archived_at", "is", null);
   else {
@@ -89,6 +134,21 @@ export async function listWorkers(f: DirectoryFilters) {
     if (f.status === "needs_confirmation") query = query.eq("needs_confirmation", true);
     else if (f.status) query = query.eq("availability", f.status);
   }
+  const exp = Number(f.exp);
+  if (f.exp && Number.isFinite(exp)) query = query.gte("experience_years", exp);
+  if (f.travel) query = query.eq("willing_to_travel", true);
+  if (f.by) query = query.eq("availability", "available").lte("ready_date", f.by);
+  if (f.contact) query = query.eq("has_contact", true);
+  if (f.assigned) query = query.eq("is_assigned", f.assigned === "assigned");
+  const rate = Number(f.rate);
+  if (f.rate && Number.isFinite(rate)) query = query.lte("daily_rate", rate);
+  if (f.tools) query = query.eq("has_own_tools", true);
+  if (f.cert.trim()) query = query.ilike("valid_certifications", `%${likeEscape(f.cert.trim().toLowerCase())}%`);
+  if (f.lang) query = query.contains("languages", [f.lang]);
+
+  if (f.sort === "experience") query = query.order("experience_years", { ascending: false, nullsFirst: false });
+  else if (f.sort === "confirmed") query = query.order("availability_confirmed_at", { ascending: false, nullsFirst: false });
+  else if (f.sort === "rate") query = query.order("daily_rate", { ascending: true, nullsFirst: false });
   const from = f.page * PAGE_SIZE;
   const { data, count, error } = await query.order("full_name").range(from, from + PAGE_SIZE - 1);
   if (error) throw error;
@@ -128,12 +188,19 @@ export interface WorkerDraft {
   skill_ids: string[];
   primary_skill_id: string;
   areas: { province: string; city: string }[];
+  daily_rate: string;
+  has_own_tools: boolean;
+  languages: string[];
+  certifications: { name: string; expires_on: string }[];
+  emergency_contact_name: string;
+  emergency_contact_phone: string;
 }
 
 export const emptyDraft = (): WorkerDraft => ({
   full_name: "", phone: "", email: "", province: "", city: "", willing_to_travel: false, experience_years: "",
   availability: "available", available_from: "", confirm_availability: false, notes: "",
   skill_ids: [], primary_skill_id: "", areas: [],
+  daily_rate: "", has_own_tools: false, languages: [], certifications: [], emergency_contact_name: "", emergency_contact_phone: "",
 });
 
 export function draftFromWorker(w: WorkerRow, areas: WorkArea[]): WorkerDraft {
@@ -144,6 +211,9 @@ export function draftFromWorker(w: WorkerRow, areas: WorkArea[]): WorkerDraft {
     notes: w.notes ?? "", skill_ids: w.skills.map((s) => s.id),
     primary_skill_id: w.skills.find((s) => s.primary)?.id ?? "",
     areas: areas.map((a) => ({ province: a.province, city: a.city ?? "" })),
+    daily_rate: w.daily_rate?.toString() ?? "", has_own_tools: w.has_own_tools, languages: w.languages ?? [],
+    certifications: (w.certifications ?? []).map((c) => ({ name: c.name, expires_on: c.expires_on ?? "" })),
+    emergency_contact_name: w.emergency_contact_name ?? "", emergency_contact_phone: w.emergency_contact_phone ?? "",
   };
 }
 
@@ -163,6 +233,9 @@ export async function saveWorker(d: WorkerDraft, id?: string, expectedUpdatedAt?
       willing_to_travel: d.willing_to_travel, experience_years: d.experience_years.trim() || null,
       availability: d.availability, available_from: d.available_from || null,
       confirm_availability: d.confirm_availability, notes: d.notes,
+      daily_rate: d.daily_rate.trim() || null, has_own_tools: d.has_own_tools, languages: d.languages,
+      certifications: d.certifications.filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), expires_on: c.expires_on || null })),
+      emergency_contact_name: d.emergency_contact_name, emergency_contact_phone: d.emergency_contact_phone,
     },
     p_skill_ids: d.skill_ids,
     p_primary_skill_id: d.primary_skill_id || d.skill_ids[0] || null,

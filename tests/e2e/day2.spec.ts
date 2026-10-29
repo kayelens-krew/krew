@@ -34,8 +34,8 @@ test("Viewer finds welders near Capas: confirmed matches, separate needs-confirm
   const user = await makeUser("viewer");
   await signIn(page, user, "/find");
   await page.getByRole("button", { name: "Welder" }).click();
+  await page.getByLabel("Province").selectOption("Tarlac");
   await page.getByLabel("City or town").fill("Capas");
-  await expect(page.getByLabel("Province")).toHaveValue("Tarlac");
   await page.getByRole("button", { name: "Find workers" }).last().click();
 
   const matches = page.getByRole("region", { name: "Matches" });

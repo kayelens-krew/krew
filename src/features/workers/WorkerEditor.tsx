@@ -11,7 +11,7 @@ import { friendlyError } from "@/lib/errors";
 import { can } from "@/lib/roles";
 import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import {
-  availabilityLabel, draftFromWorker, emptyDraft, findDuplicates, getWorker, listSkills, saveWorker,
+  availabilityLabel, COMMON_LANGUAGES, draftFromWorker, emptyDraft, findDuplicates, getWorker, listSkills, saveWorker,
   type Availability, type DuplicateHit, type IntakeSource, type SkillRef, type WorkerDraft,
 } from "./api";
 
@@ -95,6 +95,14 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, so
   }, [draft.full_name, draft.phone, draft.email, editing, id]);
 
   const set = <K extends keyof WorkerDraft>(k: K, v: WorkerDraft[K]) => setDraft((d) => ({ ...d, [k]: v }));
+
+  const [langInput, setLangInput] = useState("");
+  const addLanguage = () => {
+    const l = langInput.trim();
+    if (!l) return;
+    setDraft((d) => d.languages.some((x) => x.toLowerCase() === l.toLowerCase()) ? d : { ...d, languages: [...d.languages, l] });
+    setLangInput("");
+  };
 
   const toggleSkill = (sid: string) => setDraft((d) => {
     const has = d.skill_ids.includes(sid);
@@ -253,6 +261,84 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, so
               </div>
             </div>
           ))}
+        </div>
+
+        <p className="k-step-label" style={{ margin: "12px 0 0" }}>Work details</p>
+        <div className="k-grid">
+          <div className="k-field">
+            <label className="k-label" htmlFor="w-rate">Expected daily rate (₱)</label>
+            <input id="w-rate" className="k-input" type="number" inputMode="numeric" min={0} max={100000} step={50}
+              value={draft.daily_rate} onChange={(e) => set("daily_rate", e.target.value)} />
+          </div>
+          <div className="k-field" style={{ justifyContent: "flex-end" }}>
+            <label className="k-check">
+              <input type="checkbox" checked={draft.has_own_tools} onChange={(e) => set("has_own_tools", e.target.checked)} />
+              Has own tools / PPE
+            </label>
+          </div>
+        </div>
+
+        <p className="k-step-label" style={{ margin: "12px 0 0" }}>Languages spoken</p>
+        <div className="k-skill-pick" role="group" aria-label="Languages spoken">
+          {[...COMMON_LANGUAGES, ...draft.languages.filter((l) => !COMMON_LANGUAGES.includes(l))].map((l) => (
+            <button key={l} type="button" className="k-skill-chip" aria-pressed={draft.languages.includes(l)}
+              onClick={() => setDraft((d) => ({ ...d, languages: d.languages.includes(l) ? d.languages.filter((x) => x !== l) : [...d.languages, l] }))}>{l}</button>
+          ))}
+        </div>
+        <div className="k-entry-row" style={{ gridTemplateColumns: "minmax(0, 320px) auto" }}>
+          <div className="k-field">
+            <label className="k-label" htmlFor="w-lang-other">Another language</label>
+            <input id="w-lang-other" className="k-input" value={langInput} maxLength={40} onChange={(e) => setLangInput(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addLanguage(); } }} />
+          </div>
+          <div>
+            <button type="button" className="k-btn k-btn-outline" disabled={!langInput.trim()} onClick={addLanguage}>
+              <Plus size={16} aria-hidden="true" />Add language
+            </button>
+          </div>
+        </div>
+
+        <div className="k-subcard">
+          <div className="k-subcard-head">
+            <p className="k-step-label" style={{ margin: 0 }}>Certifications</p>
+            <button type="button" className="k-btn k-btn-outline" onClick={() => set("certifications", [...draft.certifications, { name: "", expires_on: "" }])}>
+              <Plus size={16} aria-hidden="true" />Add certification
+            </button>
+          </div>
+          {draft.certifications.length === 0 && <p className="k-helper" style={{ margin: 0 }}>No certifications yet. Add TESDA NCs, safety trainings or licences.</p>}
+          {draft.certifications.map((c, i) => (
+            <div key={i} className="k-entry-row">
+              <div className="k-field">
+                <label className="k-label" htmlFor={`c-n-${i}`}>Certification</label>
+                <input id={`c-n-${i}`} className="k-input" value={c.name} maxLength={120} placeholder="e.g. TESDA NC II Shielded Metal Arc Welding"
+                  onChange={(e) => setDraft((d) => ({ ...d, certifications: d.certifications.map((x, j) => j === i ? { ...x, name: e.target.value } : x) }))} />
+              </div>
+              <div className="k-field">
+                <label className="k-label" htmlFor={`c-e-${i}`}>Expires (optional)</label>
+                <input id={`c-e-${i}`} className="k-input" type="date" value={c.expires_on}
+                  onChange={(e) => setDraft((d) => ({ ...d, certifications: d.certifications.map((x, j) => j === i ? { ...x, expires_on: e.target.value } : x) }))} />
+              </div>
+              <div>
+                <button type="button" className="k-btn k-btn-danger-outline" onClick={() => set("certifications", draft.certifications.filter((_, j) => j !== i))}>
+                  <Trash2 size={16} aria-hidden="true" />Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <p className="k-step-label" style={{ margin: "12px 0 0" }}>Emergency contact</p>
+        <div className="k-grid">
+          <div className="k-field">
+            <label className="k-label" htmlFor="w-ec-name">Name and relationship</label>
+            <input id="w-ec-name" className="k-input" value={draft.emergency_contact_name} maxLength={160} placeholder="e.g. Maria Cruz (wife)"
+              onChange={(e) => set("emergency_contact_name", e.target.value)} />
+          </div>
+          <div className="k-field">
+            <label className="k-label" htmlFor="w-ec-phone">Emergency contact phone</label>
+            <input id="w-ec-phone" className="k-input" type="tel" value={draft.emergency_contact_phone} maxLength={40}
+              onChange={(e) => set("emergency_contact_phone", e.target.value)} />
+          </div>
         </div>
 
         <div className="k-field">

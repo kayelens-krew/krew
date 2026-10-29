@@ -139,7 +139,10 @@ to review workforce information and status without changing records.
 #### Search workers
 
 1. Open **Find workers** or **Workers**.
-2. Filter by skill, location or other available criteria.
+2. Filter by skill, location or other available criteria. In **Workers**, you
+   can pick several skills (workers must have all of them), sort the list, and
+   open **More filters** for experience, availability date, assignment,
+   daily rate, certification, language, travel, contact details and own tools.
 3. Review worker details and availability for planning purposes.
 
 #### Review work in progress

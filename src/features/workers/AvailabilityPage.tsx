@@ -13,7 +13,7 @@ import { useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { friendlyError } from "@/lib/errors";
 import { can } from "@/lib/roles";
-import { confirmAvailability, listWorkers, PAGE_SIZE, placeText, type WorkerRow } from "./api";
+import { confirmAvailability, listWorkers, noFilters, PAGE_SIZE, placeText, type WorkerRow } from "./api";
 import { SkillBadges } from "./SkillBadges";
 
 export function AvailabilityPage() {
@@ -40,7 +40,7 @@ function UpdateAvailability() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const { data, error, loading, reload } = useScreenData(
-    () => listWorkers({ q, skill: "", province: "", city: "", status: "needs_confirmation", page }),
+    () => listWorkers({ ...noFilters, q, status: "needs_confirmation", page }),
     [page, q, freshDays],
   );
 
