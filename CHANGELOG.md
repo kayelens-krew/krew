@@ -4,7 +4,7 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
-Migration `0010` is already applied to the cloud project `kayelens-workforce`. Migration `0011` is not applied yet.
+Migrations `0010` and `0011` are already applied to the cloud project `kayelens-workforce`.
 
 ### Added
 - The notification bell updates live: a new notification, or one read in another tab, shows within a moment without a refresh (Supabase Realtime, migration `0011`). Realtime applies the existing RLS, so each person only receives their own notifications.
