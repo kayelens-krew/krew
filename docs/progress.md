@@ -88,12 +88,15 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
 - 2026-10-29 — Migration `0010` applied to the cloud project by the user (the CLI account had no access to it, so not via `db push`). Marked applied in the cloud migration history with `supabase migration repair --status applied 0010`.
 - 2026-11-16 — **Rename to KREW and live notification bell** (PR #5). Migration `0011` adds `public.notifications` to the `supabase_realtime` publication; the bell subscribes to INSERT/UPDATE on the user's rows (not DELETE: Realtime can't filter or apply RLS to those). Local gate: typecheck ✓, lint ✓, unit 47/47, DB 67/67. Run vitest from `D:\` (uppercase): a lowercase `d:\` working directory makes vitest load its runner twice and every test file fails.
 - 2026-11-16 — Migration `0011` applied to the cloud project by the user in the SQL Editor (the CLI account still has no access) and recorded in `supabase_migrations.schema_migrations`. The project had been paused and was restored first.
+- 2026-11-16 — **Loading card after sign-in** (PR #6): a fix from 2026-10-06 that was committed locally but never pushed, rebased onto master and given the KREW branding.
+- 2026-11-16 — **Audit refinements.** Docs renamed to KREW; stale statements fixed (live notifications, account provisioning, cloud setup); README → Backups added; new e2e test for the live bell. Edge Function CORS left at `*`: the functions require an Admin's bearer token, so another site can't use them, and the origin list would change with the planned host move. Local gate after `supabase db reset`: typecheck ✓, lint ✓, unit 47/47, DB 67/67, e2e 34/34.
 
 ## Handoff to Day 5
 
-- Start from `docs/requirements-checklist.md`. Rows marked Manual still need someone to check them by hand, and its blockers list covers email password reset, cloud setup and non-live notifications.
-- Account provisioning: create users in the Supabase dashboard, then give access in User access. A seed Admin must exist before anyone else can be activated.
-- Before enabling password recovery or invitations, verify free-tier email sending on the cloud project.
+- Start from `docs/requirements-checklist.md`: its blockers list covers username-only accounts (no email), password changes and live notifications.
+- Account provisioning: the first Admin is created with `npm run create:admin`; everyone else is added by an Admin in **User access → Add account**. There is no email, so there are no invitations or reset links by design.
+- Still open for `v1.0.0`: the signed-in end-to-end scenario on the live site (Day 5 tasks 3 and 9), and the supervisor's testing.
+- Before real worker data goes in: disable the legacy JWT API keys (see the 2026-10-06 incident), and take a first backup (README → Backups).
 
 ## Handoff to Day 4 (archived)
 
@@ -116,6 +119,8 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
 
 ## Known limitations
 
-- Cloud Supabase/Vercel not set up — Day 5, needs your accounts.
+- The free Supabase project pauses after about a week without activity (it happened before 2026-11-16); restore it from the dashboard.
+- The Supabase CLI on this machine is signed in to the kc-kova account and can't reach `kayelens-workforce`; cloud migrations are applied in the SQL Editor and recorded by hand until the CLI is signed in to the right account.
+- Vercel deploys are manual (the project isn't connected to GitHub). Moving to a free host that allows commercial use (Cloudflare Pages suggested) is planned.
 - Main JS bundle is ~716 kB (build warning). Route-level code splitting can come later; not a correctness issue.
 - Test runs leave throwaway test accounts and records in the local database; `supabase db reset` clears them.

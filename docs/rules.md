@@ -1,4 +1,4 @@
-# Implementation rules — Kayelen’s Construction Workforce System
+# Implementation rules — KREW (Kayelen’s Records & Employee Workspace)
 
 Updated: 2026-10-05. These rules apply to future implementation of this project. They do not override platform security, user instructions or permissions.
 

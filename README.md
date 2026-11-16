@@ -59,6 +59,22 @@ Sign-up is off. People sign in with a **username only**; the sign-in page refuse
 1. **First Admin** (once, in a terminal signed in with `supabase login`): `npm run create:admin`. It asks for a username, name and password; the password is never shown.
 2. **Everyone else:** an Admin opens **User access → Add account** in the app, enters the full name, username, role and a starting password, and shares the username and password with the person. The account works straight away. This runs through the `create-account` Supabase Edge Function (`supabase/functions/create-account`), which holds the secret key server-side and only acts for an active Admin. Deploy it with `supabase functions deploy create-account --project-ref wuzutyxmpxkjurkxtreo`.
 
+## Backups
+
+Don't rely on Supabase for backups on the free plan (check **Database → Backups** in the dashboard to see what's offered), and Git is not a backup of worker data. Before real worker data goes in, and then weekly and before every migration, take a manual dump. This follows Supabase's "Backup and restore using the CLI" guide.
+
+1. In the Supabase dashboard, open **Connect** and copy the **Session pooler** connection string. Put it in an environment variable rather than pasting it into a command, for example `$env:KREW_DB_URL = "<connection string>"` in PowerShell.
+2. Create a folder **outside this repository**, for example `D:\Backups\krew\2026-11-16`, and run from there:
+   ```
+   npx supabase db dump --db-url "$env:KREW_DB_URL" -f roles.sql --role-only
+   npx supabase db dump --db-url "$env:KREW_DB_URL" -f schema.sql
+   npx supabase db dump --db-url "$env:KREW_DB_URL" -f data.sql --use-copy --data-only
+   ```
+3. Keep at least the last four dumps somewhere private (an encrypted drive or private cloud folder). They contain personal data and account records.
+4. **Check that a dump restores** at least once: restore it into the local stack (`supabase db reset`, then load `data.sql` with `psql`) and open the app against it. A backup that has never been restored is unverified.
+
+Recovery: prefer a forward-fix migration. Restoring an older app version doesn't undo database migrations (see `docs/architecture.md`).
+
 ## Next step
 
 See `docs/progress.md` → Handoff for the next phase.
