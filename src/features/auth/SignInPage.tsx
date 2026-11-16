@@ -46,11 +46,11 @@ export function SignInPage() {
   return (
     <main className="signin-shell">
       <form className="k-signin-card" onSubmit={(e) => void submit(e)} noValidate>
-        <div className="k-signin-brand" aria-label="Kayelen’s Construction Workforce System">
+        <div className="k-signin-brand" aria-label="KREW — Kayelen’s Records & Employee Workspace">
           <img className="k-signin-logo" src="/images/kayelens-construction-logo.png" alt="Kayelen’s Construction" />
           <div className="k-signin-lockup">
-            <strong>WORKFORCE</strong>
-            <span>Kayelen’s Construction Workforce System</span>
+            <strong>KREW</strong>
+            <span>Kayelen’s Records &amp; Employee Workspace</span>
           </div>
         </div>
         <h1 className="k-signin-title">Sign in<span className="title-dot" aria-hidden="true">.</span></h1>

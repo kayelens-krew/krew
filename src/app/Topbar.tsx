@@ -24,7 +24,7 @@ export function Topbar({ menuOpen, onMenu, menuRef }: {
         aria-expanded={menuOpen} aria-controls="k-sidebar" onClick={onMenu}>
         <Menu size={20} aria-hidden="true" />
       </button>
-      <Link to="/" className="k-topbar-brand" aria-label="Kayelen’s home">
+      <Link to="/" className="k-topbar-brand" aria-label="KREW home">
         <img src="/images/kayelens-construction-logo.png" alt="" />
       </Link>
       <span className="k-topbar-date">{todayText()}</span>

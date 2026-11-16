@@ -8,7 +8,7 @@ import { EmptyState } from "@/components/kova/EmptyState";
 export function NotFound() {
   return (
     <>
-      <PageHeader eyebrow="Workforce system" title="Page not found" back="/" />
+      <PageHeader eyebrow="KREW" title="Page not found" back="/" />
       <Panel title="This address" padded={false}>
         <EmptyState
           icon={SearchX}

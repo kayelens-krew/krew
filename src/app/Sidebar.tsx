@@ -39,8 +39,8 @@ export function Sidebar({ open, onClose, onHelp, onSignOut, signingOut }: {
         <div className="k-sidebar-brand">
           <img className="k-sidebar-logo" src="/images/kayelens-construction-logo.png" alt="Kayelen’s Construction" />
           <div className="k-sidebar-lockup">
-            <strong>WORKFORCE</strong>
-            <span>Kayelen’s Construction Workforce System</span>
+            <strong>KREW</strong>
+            <span>Kayelen’s Records &amp; Employee Workspace</span>
           </div>
           <button ref={closeRef} type="button" className="k-sidebar-close" aria-label="Close menu" onClick={onClose}>
             <X size={18} aria-hidden="true" />

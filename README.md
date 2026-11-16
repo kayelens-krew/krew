@@ -1,4 +1,4 @@
-# Kayelen’s Construction Workforce System
+# KREW — Kayelen’s Records & Employee Workspace
 
 Worker directory, matching and workforce operations for Kayelen’s Construction. Built in phases — see `docs/progress.md` for what is done and verified.
 

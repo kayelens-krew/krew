@@ -54,8 +54,8 @@ export function AppShell() {
         <Outlet />
       </main>
       <footer className="k-footer">
-        <span>Kayelen’s</span>
-        <span>Kayelen’s Construction Workforce System</span>
+        <span>KREW</span>
+        <span>Kayelen’s Records &amp; Employee Workspace</span>
       </footer>
     </div>
   );
