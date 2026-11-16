@@ -41,7 +41,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
           </Notice>
         ) : (
           <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void signOut()}>Sign out</button>}>
-            This account isn’t set up in the Workforce System. Ask an Admin to check User access.
+            This account isn’t set up in KREW. Ask an Admin to check User access.
           </Notice>
         )}
       </div>
