@@ -3,7 +3,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { Bell, Menu, RefreshCw } from "lucide-react";
 import { useRefresh } from "@/hooks/useRefresh";
 import { useScreenData } from "@/hooks/useScreenData";
+import { useAuth } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
+import { supabase } from "@/lib/supabase";
 import { badgeCount, formatClock, relativeTime } from "@/lib/time";
 import { loadNotifications, markRead, notificationHref, type NotificationItem } from "@/features/notifications/api";
 
@@ -52,9 +54,32 @@ function Notifications() {
   const [error, setError] = useState<string | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  // Loads with the screen, on tab return and on Refresh, like other data.
+  // Loads with the screen, on tab return and on Refresh, like other data, and live (below).
   const { data, reload, setData } = useScreenData(loadNotifications, []);
   const unread = data?.unread ?? 0;
+  const userId = useAuth().session?.user.id;
+
+  // Live: a new notification (or one read in another tab) reloads only the bell. Short
+  // debounce so a burst of rows loads once. If Realtime is down, the reloads above still apply.
+  useEffect(() => {
+    const db = supabase;
+    if (!db || !userId) return;
+    let timer: number | undefined;
+    const reloadSoon = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void loadNotifications().then(setData, () => undefined), 300);
+    };
+    // INSERT and UPDATE only: Realtime can't filter DELETE events or apply RLS to them.
+    const filter = `recipient_id=eq.${userId}`;
+    const channel = db.channel(`notifications:${userId}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter }, reloadSoon)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "notifications", filter }, reloadSoon)
+      .subscribe();
+    return () => {
+      window.clearTimeout(timer);
+      void db.removeChannel(channel);
+    };
+  }, [userId, setData]);
 
   useEffect(() => {
     if (!open) return;
