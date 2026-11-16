@@ -1,4 +1,4 @@
-/* Kayelen’s Construction Workforce System — KOVA styles.
+/* KREW — Kayelen’s Records & Employee Workspace — KOVA styles.
    Source of truth: docs/design.md. Keep the two in sync.
    Light mode only. No web fonts. Only two shadows exist (see --shadow-*). */
 @import "tailwindcss";
