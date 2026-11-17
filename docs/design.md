@@ -1,4 +1,4 @@
-# Design specification — Kayelen’s Construction Workforce System
+# Design specification — KREW (Kayelen’s Records & Employee Workspace)
 
 Updated: 2026-10-05 (revision 2). Based on the user-supplied KOVA UI/UX specification, revised version supplied 2026-10-05.
 Companion files: `prd.md`, `architecture.md`, `memory.md`, `rules.md`.
@@ -86,7 +86,7 @@ Width: content maxes out at 1320px, centred, with 5% side padding and 30px top p
 
 **Revised 2026-10-06 to match KOVA (user request).** The shell, sign-in page and Home copy kc-kova's layout.
 
-**Sidebar:** 256px, fixed, gradient in the role's colors (Admin blue #22398a→#1b2e6e, Contributor teal #136f7c→#0b4650, Viewer purple #5b3fb0→#33236e; View as uses the previewed role). Top: the Kayelen's Construction logo on a white rounded tile, “WORKFORCE” and the subtitle. Then the role's screens in sections (Overview: Dashboard, Reports; Workforce: Find workers, Workers, Update availability, Applications; Projects: Projects & sites, Assignments; Admin: User access, Skills), each under a small uppercase heading; a section with no screens for the role is hidden, and a “Viewing as …” chip sits above them during View as. The current screen is a white pill. Bottom: Help, then an account card (initial, name, role; links to Your profile) with an icon Sign out button. Below 1024px it's a drawer opened from a menu button, closed by Escape, the close button or the scrim, and not focusable while closed.
+**Sidebar:** 256px, fixed, gradient in the role's colors (Admin blue #22398a→#1b2e6e, Contributor teal #136f7c→#0b4650, Viewer purple #5b3fb0→#33236e; View as uses the previewed role). Top: the Kayelen's Construction logo on a white rounded tile, “KREW” and the subtitle (“Kayelen’s Records & Employee Workspace”). Then the role's screens in sections (Overview: Dashboard, Reports; Workforce: Find workers, Workers, Update availability, Applications; Projects: Projects & sites, Assignments; Admin: User access, Skills), each under a small uppercase heading; a section with no screens for the role is hidden, and a “Viewing as …” chip sits above them during View as. The current screen is a white pill. Bottom: Help, then an account card (initial, name, role; links to Your profile) with an icon Sign out button. Below 1024px it's a drawer opened from a menu button, closed by Escape, the close button or the scrim, and not focusable while closed.
 
 **Topbar:** 64px, sticky, translucent white, bottom border. Left: today's date (Manila); below 1024px the menu button and logo instead. Right: Refresh and Notifications.
 
@@ -103,7 +103,7 @@ Superseded topbar spec (before 2026-10-06), kept for reference: 88px tall, white
 
 **Page header pattern:** a ghost “← Back” button (omitted on Home), the eyebrow, the h1 with its blue period, an optional one-line muted description, and primary actions aligned right.
 
-**Footer:** one row with a top border, 12px gray text; brand name (“Kayelen’s”) left and full name (“Kayelen’s Construction Workforce System”) right.
+**Footer:** one row with a top border, 12px gray text; brand name (“KREW”) left and full name (“Kayelen’s Records & Employee Workspace”) right.
 
 ## Home
 

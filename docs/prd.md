@@ -1,4 +1,4 @@
-# Product requirements — Kayelen’s Construction Workforce System
+# Product requirements — KREW (Kayelen’s Records & Employee Workspace)
 
 Status: ready for implementation planning. Updated: 2026-10-05.
 

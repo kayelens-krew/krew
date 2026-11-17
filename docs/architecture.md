@@ -1,4 +1,4 @@
-# Architecture — Kayelen’s Construction Workforce System
+# Architecture — KREW (Kayelen’s Records & Employee Workspace)
 
 Status: implementation specification; no application built or deployed.
 Updated: 2026-10-05. Timezone: Asia/Manila.

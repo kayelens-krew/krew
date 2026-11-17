@@ -28,6 +28,7 @@ Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day
 | Roles matrix | Admin manages the skill dictionary (add, rename, turn off/on, parser words); case-insensitive names; one skill per word; audited | `/skills` | db skills "skill dictionary" (4 tests); e2e skills (2 tests) | Auto. Missed in the Day 4 checklist; added 2026-10-06 |
 | FR-09 | View as changes UI only; audit stays with real Admin | `/profile` → View as; blue banner + Return | e2e day4 "View as…"; database rights unchanged because the role is never sent to the server | Auto (UI); by design (DB) |
 | FR-10 | Notifications from transaction events; per-user read state; bell, popover, Mark all read | Top bar bell | db day4 "notifications"; e2e day4 "notifications…" | Auto |
+| FR-10 | Bell updates live; each person receives only their own notifications | Top bar bell | db live-notifications "pushes a new notification to its recipient only" | Auto |
 | FR-10 | Inline notices, last updated time, loading/empty states, retry | All screens | e2e day4 "a failed refresh keeps the data on screen" | Auto (directory); Manual, reviewed 2026-10-06 (other screens) |
 | FR-10 | Help explains each role's workflow | Sidebar → Help | — | Manual, reviewed 2026-10-06 (all three roles) |
 
@@ -73,6 +74,7 @@ Nothing is left to check by hand on the local build. The cloud deployment still 
 - **No email at all.** Accounts are username-only (`<username>@accounts.kayelens.internal`), so there are no email invitations or reset links. An Admin adds accounts and sets new passwords in User access. Server-side work runs in the `create-account` and `set-password` Edge Functions, which hold the secret key and only act for an active Admin. The browser never holds an admin key.
 - **Setting a new password doesn't sign the person out elsewhere.** A device that is already signed in isn't signed out; the old password stops working for new sign-ins at once. To cut someone off immediately, suspend their access.
 - **Cloud testing environment is live** (Supabase `kayelens-workforce`, Vercel https://kc-workforce.vercel.app, Vercel Hobby by the user's choice). Signed-in flows on the live site still need the supervisor's check before `v1.0.0`.
-- **Notifications are not live.** The bell updates when a screen loads, on Refresh, on returning to the tab and when the bell is opened. It does not push.
+- **Live notifications depend on Supabase Realtime** (migration `0011`, 2026-11-16). A new or read notification reaches the bell within a moment. If Realtime is unavailable, the bell still updates when a screen loads, on Refresh, on returning to the tab and when the bell is opened.
+- **The free Supabase project pauses when idle.** After about a week without activity the database stops until someone clicks **Restore project** in the dashboard; until then the site can't load data.
 - **A failed refresh takes about 7 s to show.** The Supabase client retries failed reads three times (1 s, 2 s, 4 s) before the inline error appears.
 - **Legacy API keys stay enabled** by the user's choice (accepted risk; see progress.md).

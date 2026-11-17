@@ -14,6 +14,10 @@ Migrations `0010` and `0011` are already applied to the cloud project `kayelens-
 ### Changed
 - Renamed to **KREW — Kayelen’s Records & Employee Workspace**, with the same brand lockup and favicon as KOVA.
 - Location fields everywhere ask for the province first; city suggestions are then limited to that province.
+- The README has a manual backup procedure, and the docs use the KREW name.
+
+### Fixed
+- Right after signing in, a loading card shows instead of a brief "Couldn't load your account". An account with no profile now says it isn't set up in KREW and offers Sign out.
 
 ## v0.5.0 — 2026-10-06
 

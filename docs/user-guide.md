@@ -1,7 +1,7 @@
-# Workforce system user guide
+# KREW user guide
 
 This guide explains the permissions and common workflows for each role in the
-Kayelen’s Construction Workforce System. Use the section for the role assigned
+KREW (Kayelen’s Records & Employee Workspace). Use the section for the role assigned
 to your account.
 
 ## Roles at a glance

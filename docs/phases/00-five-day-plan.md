@@ -1,6 +1,6 @@
 # Five-day implementation plan for Claude
 
-Project: Kayelen’s Construction Workforce System.
+Project: KREW — Kayelen’s Records & Employee Workspace (originally “Kayelen’s Construction Workforce System”).
 Target: complete agreed scope as a testing build in five working days.
 Planning date: 2026-10-05, Asia/Manila. Day labels are relative; no start date is assumed.
 

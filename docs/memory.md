@@ -1,4 +1,4 @@
-# Project memory — Kayelen’s Construction Workforce System
+# Project memory — KREW (Kayelen’s Records & Employee Workspace)
 
 Updated: 2026-10-05 (Asia/Manila).
 Purpose: preserve decisions and context for future work. This file is project documentation, not an instruction to bypass user approval or access controls.
