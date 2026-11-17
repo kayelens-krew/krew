@@ -733,3 +733,21 @@ a { color: var(--primary); }
 }
 .k-badge-remove:hover { background: color-mix(in srgb, currentColor 15%, transparent); }
 .k-badge-remove:disabled { cursor: default; opacity: .5; }
+
+/* ---------- Worker photos ---------- */
+.k-avatar {
+  flex: none; display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover;
+  background: var(--neutral-bg); border: 1px solid var(--border);
+}
+.k-avatar-empty { background: var(--accent); color: var(--primary); font-weight: 700; line-height: 1; }
+.k-person { display: inline-flex; align-items: center; gap: 12px; min-width: 0; text-align: left; }
+.k-worker-photo { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
+/* The file input is visually hidden; its label is the button, so show focus there. */
+.k-worker-photo input[type="file"]:focus-visible + label { outline: 2px solid var(--ring); outline-offset: 2px; }
+.k-worker-photo label[aria-disabled="true"] { opacity: .55; cursor: not-allowed; pointer-events: none; }
+@media (max-width: 700px) {
+  .k-table td .k-person { justify-content: flex-end; }
+}
+@media print {
+  .k-avatar { border-color: #bbb; }
+}

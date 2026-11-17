@@ -14,6 +14,8 @@ import { can } from "@/lib/roles";
 import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import { COMMON_LANGUAGES, listSkills, listWorkers, PAGE_SIZE, placeText, type DirectoryFilters, type DirectorySort } from "./api";
 import { SkillBadges } from "./SkillBadges";
+import { useWorkerPhotos } from "./photos";
+import { WorkerAvatar } from "@/components/kova/WorkerAvatar";
 
 const STATUS_OPTIONS: { value: DirectoryFilters["status"]; label: string }[] = [
   { value: "", label: "All current workers" },
@@ -100,6 +102,7 @@ export function WorkersPage() {
     const [skills, page] = await Promise.all([listSkills(), listWorkers(filters)]);
     return { skills, ...page };
   }, [key]);
+  const photos = useWorkerPhotos(data?.rows.map((w) => w.id) ?? []);
 
   const filtered = Boolean(filters.q || filters.skill || filters.province || filters.city || filters.status || moreCount);
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
@@ -267,9 +270,12 @@ export function WorkersPage() {
                   return (
                     <tr key={w.id}>
                       <td data-label="Name">
-                        <span>
-                          <Link className="k-row-link" to={`/workers/${w.id}`}>{w.full_name}</Link>
-                          <span className="k-cell-sub">{w.phone ?? w.email ?? "No contact recorded"}</span>
+                        <span className="k-person">
+                          <WorkerAvatar name={w.full_name} url={photos[w.id]} />
+                          <span>
+                            <Link className="k-row-link" to={`/workers/${w.id}`}>{w.full_name}</Link>
+                            <span className="k-cell-sub">{w.phone ?? w.email ?? "No contact recorded"}</span>
+                          </span>
                         </span>
                       </td>
                       <td data-label="Skills"><SkillBadges skills={w.skills} /></td>

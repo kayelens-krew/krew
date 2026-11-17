@@ -33,7 +33,9 @@ Use UUID primary keys, foreign keys, created_at/updated_at timestamps, and actor
 | profiles | auth user ID, display name, role (admin/contributor/owner/deployer/viewer), active flag, can_contribute ("Can also edit workers", owner/Deployer only) |
 | project_deployers | project ID, Deployer's user ID, who added them and when (Admin-managed; `projects.owner_id` holds the one Project owner) |
 | applications | name, contact, location, requested trade, experience, availability, original message, parser version, review status, decision details |
-| workers | identity/contact, province/city, experience, availability, available_from, availability_confirmed_at, notes, archived_at, optional unique source_application_id |
+| workers | identity/contact, province/city, experience, availability, available_from, availability_confirmed_at, notes, archived_at, optional unique source_application_id, photo_path (set only through `set_worker_photo`) |
+| worker_past_jobs | work before KREW: worker, site/project (required), company, site province/city, role, start/end dates, notes; editable by anyone who can edit the worker; changes logged on the worker |
+| storage `worker-photos` | private bucket, 2 MB, JPEG/PNG/WebP; files at `<worker id>/<uuid>.<ext>`; read: any active user (signed URLs); add/remove: `can_edit_worker` of that worker; no updates (a new photo is a new file) |
 | skills | canonical skill label and active flag |
 | skill_aliases | alias to canonical skill mapping |
 | worker_skills | worker/skill relationship; unique pair |

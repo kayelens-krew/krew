@@ -14,6 +14,8 @@ import { friendlyError } from "@/lib/errors";
 import { formatDay, relativeTime } from "@/lib/time";
 import { SkillBadges } from "@/features/workers/SkillBadges";
 import { placeText } from "@/features/workers/api";
+import { useWorkerPhotos } from "@/features/workers/photos";
+import { WorkerAvatar } from "@/components/kova/WorkerAvatar";
 import {
   assignmentStatusLabel, contactOutcomeLabel, createAssignment, getShortlist, recordContact, removeFromShortlist,
   type ContactOutcome, type ShortlistWorker,
@@ -39,6 +41,7 @@ export function ShortlistView({ id }: { id: string }) {
   const [contactFor, setContactFor] = useState<ShortlistWorker | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { data, error, loading, reload } = useScreenData(() => getShortlist(id), [id]);
+  const photos = useWorkerPhotos(data?.items.map((i) => i.worker_id) ?? []);
 
   if (!data && loading) return <p className="k-helper" role="status">Loading…</p>;
   if (!data) return <Notice tone="error">{error}</Notice>;
@@ -73,7 +76,7 @@ export function ShortlistView({ id }: { id: string }) {
                   const c = latest(w.id);
                   return (
                     <tr key={item.id}>
-                      <td data-label="Worker"><span><Link className="k-row-link" to={`/workers/${w.id}`}>{w.full_name}</Link><span className="k-cell-sub">{w.phone ?? w.email ?? "No contact details"} · {placeText(w)}</span></span></td>
+                      <td data-label="Worker"><span className="k-person"><WorkerAvatar name={w.full_name} url={photos[w.id]} /><span><Link className="k-row-link" to={`/workers/${w.id}`}>{w.full_name}</Link><span className="k-cell-sub">{w.phone ?? w.email ?? "No contact details"} · {placeText(w)}</span></span></span></td>
                       <td data-label="Skills"><SkillBadges skills={w.skills} highlight={s.skill_ids} /></td>
                       <td data-label="Availability">
                         <span>

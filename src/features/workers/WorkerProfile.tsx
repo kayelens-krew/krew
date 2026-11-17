@@ -17,6 +17,8 @@ import { formatDate, formatDateTime, formatDay, manilaDate } from "@/lib/time";
 import { archiveWorker, getWorker, placeText, restoreWorker } from "./api";
 import { SkillBadges } from "./SkillBadges";
 import { WorkerAssignmentsPanel } from "./WorkerAssignmentsPanel";
+import { PastJobsPanel } from "./PastJobsPanel";
+import { WorkerPhoto } from "./WorkerPhoto";
 
 export function WorkerProfilePage() {
   const { id = "" } = useParams();
@@ -27,6 +29,7 @@ export function WorkerProfilePage() {
   const [notice, setNotice] = useState<string | null>((location.state as { notice?: string } | null)?.notice ?? null);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const { data, error, loading, reload } = useScreenData(() => getWorker(id), [id]);
 
   if (!data && loading) return <p className="k-helper" role="status">Loading…</p>;
@@ -72,6 +75,7 @@ export function WorkerProfilePage() {
 
       <div className="k-stack" style={{ marginBottom: 20 }}>
         {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
+        {actionError && <Notice tone="error">{actionError}</Notice>}
         {error && <Notice tone="error">{`Couldn’t refresh. Showing older data. ${error}`}</Notice>}
         {w.archived_at && (
           <Notice tone="warning">
@@ -83,6 +87,8 @@ export function WorkerProfilePage() {
       <div className="k-detail-grid">
         <div className="k-col">
           <Panel icon={UserRound} title={w.full_name}>
+            <WorkerPhoto worker={w} editable={editable && !w.archived_at} onError={setActionError}
+              onChanged={async (m) => { setNotice(m); setActionError(null); await reload(); }} />
             <dl className="k-dl">
               <div><dt>Phone</dt><dd>{w.phone ?? "Not recorded"}</dd></div>
               <div><dt>Email</dt><dd>{w.email ?? "Not recorded"}</dd></div>
@@ -123,6 +129,7 @@ export function WorkerProfilePage() {
 
 
           <WorkerAssignmentsPanel worker={w} />
+          <PastJobsPanel worker={w} editable={editable && !w.archived_at} />
 
           {data.sources.length > 0 && (
             <Panel title="Original message">

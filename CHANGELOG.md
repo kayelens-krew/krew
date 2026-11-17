@@ -4,9 +4,11 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
-Migrations `0010` and `0011` are already applied to the cloud project `kayelens-workforce`. **Migrations `0012` and `0013` are not applied yet**, and the `create-account` Edge Function needs redeploying with them.
+Migrations `0010` and `0011` are already applied to the cloud project `kayelens-workforce`. **Migrations `0012`, `0013` and `0014` are not applied yet**, and the `create-account` Edge Function needs redeploying with them.
 
 ### Added
+- **Worker photos.** Add, change or remove a worker's photo on their profile; it shows there and next to their name in Workers, Find workers and shortlists (their initial when there's none). Photos are shrunk before upload and kept private to signed-in users. Migration `0014`.
+- **Past jobs.** Record sites or projects a worker did before KREW (company, location, role, dates, notes) on their profile. The KREW work history now also shows each assignment's site, dates and days on site.
 - Two new roles. A **Project owner** requests workers for the projects an Admin gives them by adding or changing staffing needs. A **Deployer** finds, shortlists and assigns workers on the projects an Admin gives them (propose, confirm, deploy, complete, cancel). Both can see everything, like a Viewer. An Admin picks each project's owner and Deployers in its new Team panel. A request notifies that project's Deployers and the Admins right away. Migrations `0012` and `0013`.
 - **Can also edit workers**: a checkbox in User access that lets a Project owner or Deployer add and update workers like a Contributor.
 - The notification bell updates live: a new notification, or one read in another tab, shows within a moment without a refresh (Supabase Realtime, migration `0011`). Realtime applies the existing RLS, so each person only receives their own notifications.

@@ -171,6 +171,10 @@ Tabs: a secondary-colored track with 12px radius and 4px padding; the selected t
 
 Form area max 1000px. Three-column field grid with 24px gaps (four-column grids allowed for short fields). Field label 9px above the input. Inputs 44px tall, 15px text, 6px radius, `--input` (#8592a8) outline, `--shadow-xs`; on focus a ring-colored border plus a 3px ring at 50%; read-only fill #f3f5f9. Form cards: white, 1px border, 16px radius, 30px padding. Repeated sub-cards (work areas, skills): 8px radius, 22px padding, a step-label-style heading, actions right.
 
+### Worker photos
+
+Circular avatar (`WorkerAvatar`): the photo with `object-fit: cover`, or the first initial in primary on the accent tint, with a 1px border. 40px beside names in lists (decorative, empty alt), 96px on the profile (alt "Photo of …"). On the profile, people who can edit the worker get Add/Change photo (an outline button wrapping a hidden file input that keeps the focus ring) and a ghost Remove photo.
+
 ### Badges, notices and empty states
 
 A pill is a state: inline-flex, 999px radius, 3px 10px 3px 8px padding, 12px/650, a 6px `currentColor` dot before the text, no border, status `-bg` and `-fg`. A badge is an attribute (skill names, aliases): a pill with a 1px status border, info by default.
