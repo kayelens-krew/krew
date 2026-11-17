@@ -102,4 +102,8 @@ Told that Vercel Hobby is limited to non-commercial personal use and that this i
 
 ## KOVA look — 2026-10-06
 
-The user asked to sign in with a username only (no email) and to copy kc-kova's sign-in page and app shell (sidebar, header, dashboard). Accounts are stored as `<username>@accounts.kayelens.internal`. design.md → Shell holds the revised spec. Arial and sentence case were kept from rules.md/design.md rather than KOVA's Inter and title case; switch them if the user prefers.
+The user asked to sign in with a username only (no email) and to copy kc-kova's sign-in page and app shell (sidebar, header, dashboard). Accounts are stored as `<username>@accounts.kayelens.internal`. design.md → Shell holds the revised spec. Arial and sentence case were kept from rules.md/design.md rather than KOVA's Inter and title case; switch them if the user prefers. (Superseded for the font on 2026-11-17, see below.)
+
+## Standard UI — 2026-11-17
+
+The user asked to bring every screen up to the newer KOVA look that the shell already used. The reference was their KOVA UI System Audit, Parts A and B. Decisions: Inter, self-hosted from `@fontsource-variable/inter` 5.3.0 (the latin woff2 plus its OFL license are in `src/assets/fonts`; there's no npm dependency and no Google Fonts link); one blue, `#2b47a8` with hover `#22398a`; the KOVA five-tone status palette, with Pending folded into warning and Approved/active into success; KOVA shadows and radii; KOVA's 2px focus outline. `--input` is `#8592a8`, darker than KOVA's `#d6dce8`, so empty fields reach 3:1 on white. Sentence case is kept. Look only: no feature, copy or layout changes; `src/components/ui` untouched. The branch is `feat/standard-ui`, with one commit per step.

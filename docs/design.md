@@ -1,12 +1,12 @@
 # Design specification — KREW (Kayelen’s Records & Employee Workspace)
 
-Updated: 2026-10-05 (revision 2). Based on the user-supplied KOVA UI/UX specification, revised version supplied 2026-10-05.
+Updated: 2026-11-17 (revision 3: standard UI). Revision 2: 2026-10-05. Based on the user-supplied KOVA UI/UX specification, revised version supplied 2026-10-05.
 Companion files: `prd.md`, `architecture.md`, `memory.md`, `rules.md`.
 Starter implementation: `src/styles/globals.css` holds these tokens and patterns; keep the two in sync.
 
 ## Feel
 
-Light, flat and businesslike. The page is cool gray, content sits on white panels with thin borders, and one strong blue marks everything a person can act on. Shadows are almost absent. There is no dark mode. The tone is calm and direct: each screen does one job, labels say exactly what will happen, and there are no sidebars or deep menus. The visual language is KOVA; the organization shown is Kayelen’s Construction. A final logo and short product label have not been supplied, so use a simple text wordmark rather than inventing a brand asset.
+Light, calm and businesslike. The page is cool gray, content sits on white panels with thin borders and soft navy-tinted shadows, and one strong blue marks everything a person can act on. There is no dark mode. The tone is calm and direct: each screen does one job, labels say exactly what will happen, and there are no sidebars or deep menus. The visual language is KOVA; the organization shown is Kayelen’s Construction. A final logo and short product label have not been supplied, so use a simple text wordmark rather than inventing a brand asset.
 
 ## Implementation conventions
 
@@ -14,71 +14,87 @@ Tailwind CSS 4, shadcn/ui new-york style with Radix primitives, lucide-react ico
 
 ## Color tokens
 
+The screens and the shell share one KOVA token set (`src/styles/globals.css`, `:root`). There is one blue everywhere: `#2b47a8`, hover `#22398a`.
+
 ```css
 :root {
-  --background: #f4f6f9;          /* page */
-  --foreground: #16243a;          /* main text, headings */
+  --background: #f4f6fa;          /* page */
+  --foreground: #111827;          /* main text, headings */
   --card: #ffffff;                /* panels, dialogs, menus */
   --popover: #ffffff;
-  --primary: #2357d9;             /* buttons, links, active, focus ring, eyebrows */
+  --primary: #2b47a8;             /* buttons, links, active, focus ring, eyebrows */
+  --primary-hover: #22398a;
   --primary-foreground: #ffffff;
-  --secondary: #edf1f7;           /* quiet surfaces, count chips */
-  --secondary-foreground: #263750;
-  --muted: #edf1f7;
-  --muted-foreground: #56647a;    /* body copy, helper text, labels */
-  --accent: #eaf0ff;              /* hover and selected backgrounds */
-  --accent-foreground: #2357d9;
-  --destructive: #bd3131;         /* errors, destructive text */
-  --border: #dfe5ed;              /* panels, cards */
-  --input: #d7dfea;               /* field outlines */
-  --ring: #2357d9;
+  --secondary: #eef1f8;           /* tabs track, quiet surfaces */
+  --secondary-foreground: #1f2a44;
+  --muted: #eef1f8;
+  --muted-foreground: #5b6475;    /* helper text, labels, table headers (5.96:1 on white) */
+  --accent: #eaeefb;              /* hover and selected backgrounds, count chips */
+  --accent-foreground: #2b47a8;
+  --destructive: var(--error);
+  --border: #e1e6ef;              /* panels, cards, outline buttons */
+  --input: #8592a8;               /* field outlines; darker than KOVA on purpose (3:1 on white) */
+  --ring: #2b47a8;
+  --text-body: #56647a;           /* body copy */
   --wordmark: #173f9f;            /* logo text only */
   --unread: #f5f8ff;              /* unread list items */
   --radius: .5rem;
 }
 ```
 
-### Status pills and notices
+Supporting surfaces: table header and panel footer `#f8f9fc`; row hover `#f5f7fd`; read-only field fill `#f3f5f9`. Role accents (`--role-from/-to/-accent/-accent-bg`, set on `.k-app[data-role]`) only tint the sidebar, welcome banner, card-hover borders and home-card icon chips. Buttons, links and status colors are the same for every role.
 
-| Purpose | Background | Text | Border |
-| --- | --- | --- | --- |
-| Info | #edf3ff | #456aaa | #e0e9fc |
-| Success | #edf8f2 | #247053 | #d6edde |
-| Pending | #fff3d6 | #8a6300 | none |
-| Approved / active | #e3f3ec | #0f6e55 | none |
-| Error / urgent | #fbe4e4 | #a3312b | #f3c9c9 |
-| Neutral / cancelled | #eef1f6 | #55647d | none |
-| Warning | #fff2ea | #8e431c | #f4d6bf |
-| Danger button | #c0392b (hover #a5301f) | #ffffff | none |
+### Status colors
 
-Supporting surfaces: table header and panel footer #fafbfd; row hover #f8faff; read-only field fill #f3f5f9.
+Every status has a solid (dots, edges, solid buttons), a `-bg` tint, a `-border` and a `-fg` text color. Always use `var(--{status}-{part})`, never a typed hex.
 
-Status mapping for this product: Pending — application New/Under review, availability Needs confirmation, assignment Proposed. Approved/active — application Approved, worker Available, assignment Confirmed/Deployed. Neutral — Cancelled, Completed, Archived, Inactive. Error/urgent — Rejected, staffing gap, Dismissed. Pill text always names the status; color is never the only cue.
+| Status | Solid | `-bg` | `-border` | `-fg` |
+| --- | --- | --- | --- | --- |
+| success | #2e8b4e | #eaf5ee | #bfe3cb | #1e6b3a |
+| warning | #e0a100 | #fff6db | #f5d98a | #8a5a00 |
+| error | #c62f2f | #fdecec | #f3c2c2 | #a12c2c |
+| info | #2f6fe0 | #eaf1ff | #c3d5fa | #1f4fa8 |
+| neutral | #6b7280 | #f1f3f6 | #dde2e8 | #4b5563 |
+
+The warning solid is never a text color. The danger button is the error solid (`#c62f2f`, hover `#a12c2c`).
+
+Status mapping for this product: **warning**: application New/Under review, availability Needs confirmation, assignment Proposed, worker Unavailable. **success**: application Approved, worker Available, assignment Confirmed/Deployed. **neutral**: Cancelled, Completed, Archived, Inactive. **error**: Rejected, staffing gap, Dismissed. `StatusPill` still accepts the older tone names `pending` (→ warning) and `active` (→ success). Pill text always names the status; color is never the only cue.
 
 ## Typography
 
-Arial, Helvetica, sans-serif (system sans) at a 16px base. No web fonts.
+Inter variable, self-hosted (`src/assets/fonts/inter-latin-wght-normal.woff2`, SIL OFL, `font-display: swap`), falling back to Arial and Helvetica. 16px base. No Google Fonts link.
 
 | Element | Specification |
 | --- | --- |
-| Page title (h1) | 36px, weight 700, letter-spacing −1.4px, line-height 1.15. Always ends in a blue period via `.title-dot` (“Workers.”). 30px under 850px. |
+| Page title (h1) | 30px, weight 700, letter-spacing −0.8px, line-height 1.15. Always ends in a blue period via `.title-dot` (“Workers.”). 25px at 700px and below. |
 | Eyebrow above h1 | 12px, weight 800, uppercase, letter-spacing 1.8px, primary blue. Names the section or role. |
-| Section title (h2) | 18px, weight 650 |
+| Panel title (h2) | 17px, weight 700 |
 | Card title (h3) | 19–20px, weight 650 |
-| Body | 16px, muted color, line-height 1.6 |
-| Table header | 12px, weight 650, letter-spacing 0.5px, #5f6b80 |
+| Body | 16px, `--text-body` (#56647a), line-height 1.6 |
+| Table header | 11.5px, weight 650, letter-spacing 0.8px, UPPERCASE, muted-foreground on #f8f9fc |
 | Table cell | 15px; optional 13px muted second line |
 | Field label | 14px, muted, 9px above the input |
-| Badges | 12px |
+| Pills and badges | 12px, weight 650 (pills) / 600 (badges) |
 | Step labels | 11px, weight 800, uppercase, letter-spacing 1.4px, blue |
 
-Preserve intentional intermediate weights (650, 800, 900).
+Preserve intentional intermediate weights (650, 800, 900); they rely on the variable font. Sentence case throughout. No text lighter than #6b7280 on white; text on its background stays at 4.5:1 or better.
 
 ## Shape, spacing and elevation
 
-Radius steps of 4, 6, 8 and 12px, applied by role: buttons 6px; cards and list items 8px; panels 10px; date tiles 12px; form cards 16px; pills 20px. Borders are 1px solid everywhere.
+Radius by role: inputs 6px · small cards and sub-cards 8px · buttons 10px · notices, checklists, tab track and list panels 12px · stat tiles, home and project cards 14px · panels and dialogs 16px · empty-state icon box 18px · pills, badges and count chips 999px. Borders are 1px solid everywhere.
 
-Only two shadows exist: under the primary button `0 3px 7px rgb(35 87 217 / .10)`, and under hero/sign-in cards `0 18px 45px rgb(22 36 58 / .07)`. Nothing else casts a shadow.
+Shadows are tinted navy, never pure black:
+
+| Token | Value | Used on |
+| --- | --- | --- |
+| `--shadow-xs` | `0 1px 2px rgba(17,24,39,.04)` | stat tiles, home and project cards, outline buttons, fields |
+| `--shadow-card` | `0 1px 2px rgba(17,24,39,.04), 0 6px 20px rgba(27,46,110,.06)` | panels |
+| `--shadow-hover` | `0 8px 24px rgba(27,46,110,.10)` | hovered tiles and cards (with a 1px lift), notifications popover |
+| `--shadow-primary` | `0 4px 12px rgba(43,71,168,.22)` | primary button |
+| `--shadow-dialog` | `0 24px 60px rgba(17,24,39,.25)` | dialogs |
+| `--shadow-hero` | `0 12px 30px rgba(27,46,110,.22)` | welcome banner |
+
+Dialog overlay: `rgba(17,24,39,.5)` with a 2px backdrop blur. Hover lifts are turned off under `prefers-reduced-motion`. Panels print without shadows.
 
 Width: content maxes out at 1320px, centred, with 5% side padding and 30px top padding. Forms max out at 1000px. Spacing is generous: panels 25–30px padding, form grids 24px gaps, table cells 20px × 24px.
 
@@ -92,7 +108,7 @@ Width: content maxes out at 1320px, centred, with 5% side padding and 30px top p
 
 **Home:** a gradient welcome banner (role eyebrow, “Welcome back, <name>”, date, and a white Find workers button so Home still leads with Find workers), four role stat tiles linking to their screens (grey at zero, real counts only), then Recent activity and Staffing gaps side by side. No Quick actions cards (removed at the user's request; the sidebar is the menu).
 
-**Sign-in:** blue gradient page with two soft circles; white 20px-radius card with the logo and lockup, Username and Password, “Show password”, full-width Sign in, and “Forgot your password, or need an account? Ask an Admin.” Arial and sentence case are kept (KOVA uses Inter and title case).
+**Sign-in:** blue gradient page with two soft circles; white 20px-radius card with the logo and lockup, Username and Password, “Show password”, full-width Sign in, and “Forgot your password, or need an account? Ask an Admin.” Inter (since 2026-11-17) and sentence case (KOVA uses title case).
 
 Superseded topbar spec (before 2026-10-06), kept for reference: 88px tall, white, bottom border, 5% horizontal padding.
 - Left: 32px logo mark and wordmark (24px, weight 900, letter-spacing 2.5px, #173f9f) with a 10px gray subtitle (“Workforce system”).
@@ -107,7 +123,7 @@ Superseded topbar spec (before 2026-10-06), kept for reference: 88px tall, white
 
 ## Home
 
-Home leads with Find workers. Dashboard cards are large outlined buttons, at least 145px tall, 25px padding, 8px radius: a 24px blue icon at the top left, a 19px semibold title, and a gray count line summarising waiting work (“3 open · 1 needs confirmation”). Count lines come from real data; when data is unavailable the line is omitted, never invented. On hover: blue border and light blue fill. Three columns on desktop, two at 950px, one on phones.
+Home leads with Find workers. Dashboard cards (`.k-home-card`, currently unused since Quick actions were removed) are large outlined buttons, at least 145px tall, 25px padding, 14px radius, `--shadow-xs`: the icon in a 44px role-accent chip (12px radius) at the top left, a 19px semibold title, and a gray count line summarising waiting work (“3 open · 1 needs confirmation”). Count lines come from real data; when data is unavailable the line is omitted, never invented. On hover: role-accent border and title, `--shadow-hover` and a 1px lift. Project cards on Projects & sites share the shape and hover. Three columns on desktop, two at 950px, one on phones.
 
 Card visibility follows the permission matrix in `prd.md`. Every role sees Find workers, Workers, Applications, Projects & sites, Assignments and Reports, because all roles may read them; screens hide write actions the role cannot use. Admin and Contributor also see Update availability. Only Admin sees User access. Never show an action a role cannot use.
 
@@ -134,42 +150,42 @@ Card visibility follows the permission matrix in `prd.md`. Every role sees Find 
 
 ### Buttons
 
-Every default button is 44px tall so adjacent buttons line up; radius 6px.
-- **Primary:** solid blue, white text, the primary-button shadow.
-- **Outline:** white with a border; accent fill on hover.
+Every default button is 44px tall so adjacent buttons line up; radius 10px.
+- **Primary:** solid `--primary`, white text, `--shadow-primary`, `--primary-hover` on hover.
+- **Outline:** white with a `--border` outline and `--shadow-xs`; accent fill and primary text on hover.
 - **Ghost:** no border; accent fill on hover. Used for “← Back” and topbar actions.
-- **Danger:** solid #c0392b, #a5301f on hover. Only confirms a destructive action inside a dialog.
-- **Danger outline:** red text and border. Opens a destructive flow (Archive, Cancel assignment).
+- **Danger:** solid error (#c62f2f), #a12c2c on hover. Only confirms a destructive action inside a dialog.
+- **Danger outline:** error-fg text, error-border outline, error-bg on hover. Opens a destructive flow (Archive, Cancel assignment).
 
 Buttons say what will happen (“Send back”, “Mark done”, “Approve application”). While working they change text (“Saving…”, “Signing in…”) and are disabled; state resets in `finally`.
 
 ### Panels, tables and tabs
 
-Panels: white, 1px border, 10px radius, overflow hidden. A toolbar row sits on top — 20px icon, h2, count chip (#edf1f7, 12px, 6px radius), filters — with a table, list or form below. Panel body padding 25–30px. Filters use auto-fill columns of at least 180px. Panel footer #fafbfd with 12px metadata.
+Panels: white, 1px border, 16px radius, `--shadow-card`, overflow hidden. A toolbar row sits on top — 20px icon, h2, count chip (pill, accent background, primary text, 12px/700), filters — with a table, list or form below. Panel body padding 25–30px. Filters use auto-fill columns of at least 180px. Panel footer #f8f9fc with 12px metadata.
 
-Tables: header #fafbfd with the table-header type style; cells 20px × 24px, 15px text, optional 13px muted second line, 1px row dividers, #f8faff row hover. Each row exposes a keyboard-reachable link or button to open the record; row click is a convenience only.
+Tables: header #f8f9fc with the table-header type style; cells 20px × 24px, 15px text, optional 13px muted second line, 1px row dividers, #f5f7fd row hover (0.12s). Each row exposes a keyboard-reachable link or button to open the record; row click is a convenience only.
 
-Tabs: pill-style tab bar on a light blue-gray (#edf1f7) background; the selected tab is a white pill with foreground text; tabs use proper tab semantics.
+Tabs: a secondary-colored track with 12px radius and 4px padding; the selected tab is white with primary text and `0 1px 3px rgba(17,24,39,.1)`; tabs use proper tab semantics.
 
 ### Forms
 
-Form area max 1000px. Three-column field grid with 24px gaps (four-column grids allowed for short fields). Field label 9px above the input. Inputs 44px tall, 15px text, 6px radius, #d7dfea outline; read-only fill #f3f5f9. Form cards: white, 1px border, 16px radius, 30px padding. Repeated sub-cards (work areas, skills): 8px radius, 22px padding, a step-label-style heading, actions right.
+Form area max 1000px. Three-column field grid with 24px gaps (four-column grids allowed for short fields). Field label 9px above the input. Inputs 44px tall, 15px text, 6px radius, `--input` (#8592a8) outline, `--shadow-xs`; on focus a ring-colored border plus a 3px ring at 50%; read-only fill #f3f5f9. Form cards: white, 1px border, 16px radius, 30px padding. Repeated sub-cards (work areas, skills): 8px radius, 22px padding, a step-label-style heading, actions right.
 
 ### Badges, notices and empty states
 
-Badges: 12px, 4px radius, semantic tint. Status pills: 20px radius, no border unless the palette defines one, weight 650.
+A pill is a state: inline-flex, 999px radius, 3px 10px 3px 8px padding, 12px/650, a 6px `currentColor` dot before the text, no border, status `-bg` and `-fg`. A badge is an attribute (skill names, aliases): a pill with a 1px status border, info by default.
 
-Notices: 15px × 20px padding, 6px radius, tinted per the palette. Success notices are green and disappear after 8 seconds (pause while hovered or focused, and keep them inline — no toasts). Errors are red text announced to screen readers (`role="alert"`); success uses `role="status"`. The View as notice is Info-blue: “Viewing as Contributor — actions are attributed to you” with a Return button.
+Notices: 15px × 20px padding, 12px radius, status `-bg`, `-border` and `-fg`. Success notices are green and disappear after 8 seconds (pause while hovered or focused, and keep them inline — no toasts). Errors are red text announced to screen readers (`role="alert"`); success uses `role="status"`. The View as notice is Info-blue: “Viewing as Contributor — actions are attributed to you” with a Return button.
 
-Empty states: a short title plus one line of guidance and, if permitted, one action. Distinguish empty database, no search results, no permission and failed loading. Examples: “No workers yet / Add your first worker to start building the directory.” “No assignments for this project / Proposed and confirmed workers will appear here.” “No matches / Try another skill or widen the location.”
+Empty states: the icon in a 64px box (info-bg, info-border, primary icon, 18px radius), a short title plus one line of guidance and, if permitted, one action. Distinguish empty database, no search results, no permission and failed loading. Examples: “No workers yet / Add your first worker to start building the directory.” “No assignments for this project / Proposed and confirmed workers will appear here.” “No matches / Try another skill or widen the location.”
 
 ### Dialogs
 
-Use shadcn Dialog/AlertDialog. Footers are never sticky. The cancel action sits left and is worded specifically (“Keep worker”, “Keep assignment”, “Go back”); the confirm action sits right. When a comment or reason field is open, “Close” becomes “Back”. Destructive confirmations name the affected record and require a reason. Focus is trapped and restored. On phones, buttons fill the width and stack.
+Use shadcn Dialog/AlertDialog: 16px radius, `--shadow-dialog`, overlay `rgba(17,24,39,.5)` with a 2px blur (styled through `[data-slot=…-overlay]`, so the primitives stay untouched). Footers are never sticky. The cancel action sits left and is worded specifically (“Keep worker”, “Keep assignment”, “Go back”); the confirm action sits right. When a comment or reason field is open, “Close” becomes “Back”. Destructive confirmations name the affected record and require a reason. Focus is trapped and restored. On phones, buttons fill the width and stack.
 
 ### Notifications popover
 
-340px wide, constrained to the viewport. Header with a “Mark all read” link. Items show the event and a relative time (“5m ago”); unread items use #f5f8ff. Empty state: “Nothing here yet”. Selecting an item deep-links with `?open=<id>` and only to content the user can see.
+340px wide, constrained to the viewport, 12px radius, `--shadow-hover`. Header with a “Mark all read” link. Items show the event and a relative time (“5m ago”); unread items use #f5f8ff. Empty state: “Nothing here yet”. Selecting an item deep-links with `?open=<id>` and only to content the user can see.
 
 ### Date tiles
 
@@ -189,7 +205,7 @@ If assignment date selection needs them: horizontal 66px tiles, 12px radius, wee
 6. **Nothing gets deleted.** Records become Inactive, Archived or Cancelled; destructive actions require a reason in a confirmation dialog.
 7. **Data freshness.** Data reloads when a screen opens, when the tab regains focus, on Refresh, and after a save. Automatic reloads are at least 15 seconds apart. On failure keep existing data and show the topbar message.
 8. **Deep links.** `?open=<id>` opens a specific record; notifications use this.
-9. **Accessibility.** Visible focus: 3px #89afff outline with 3px offset. Label icon-only buttons. Full keyboard support. Respect `prefers-reduced-motion` (Refresh stops spinning visually but still announces loading).
+9. **Accessibility.** Visible focus: KOVA's 2px `--ring` outline with a 2px offset on custom elements (white on the sidebar and welcome banner); fields use the 3px ring/50 focus ring. Label icon-only buttons. Full keyboard support. Respect `prefers-reduced-motion` (Refresh stops spinning visually but still announces loading).
 10. **Help.** A dialog with numbered workflow steps per role: bold step names, 13px descriptions.
 11. **Print.** A4 worker profiles hide the shell, controls and dialogs.
 
@@ -210,6 +226,9 @@ Before release check: desktop and narrow phone layouts, long names and locations
 
 ## Changes in this revision
 
+- **2026-11-17 — standard UI (revision 3).** The screens now match the KOVA shell. One blue (#2b47a8, hover #22398a) replaces #2357d9. Inter is self-hosted, replacing Arial. The five-tone status palette replaces the seven old tints: Pending → warning, Approved/active → success, and the old orange warning folds into warning. KOVA shadows (`--shadow-xs/-card/-hover/-primary/-dialog/-hero`) replace the two-shadow rule. The radius scale is now 6/8/10/12/14/16px plus pills. Other changes: h1 30px (25px at ≤700px), panel h2 17px/700, uppercase 11.5px table headers, dotted status pills and bordered badges, the darker `--input` (#8592a8), the KOVA 2px focus outline, and dialog overlay blur. Look only: no feature, copy or layout changes.
+
+Revision 2 (2026-10-05):
 - Added wordmark and unread tokens, Approved/active pill, revised Success colors (#247053 / #d6edde) and danger hover #a5301f.
 - Defined radius by role (6/8/10/12/16/20px), the two-shadow rule and 1000px form width.
 - Defined topbar composition, “9+” badge cap, refresh tooltip and refresh-failure message.

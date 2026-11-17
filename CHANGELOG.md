@@ -12,6 +12,7 @@ Migrations `0010` and `0011` are already applied to the cloud project `kayelens-
 - The worker directory has more filters: several skills at once (a worker must have all of them), sorting, an option to include preferred work areas, and a **More filters** section (experience, available by, assignment, max daily rate, certification, language, willing to travel, has contact details, own tools). Expired certifications don't count for the certification filter.
 
 ### Changed
+- Every screen now uses the same look as the sidebar and Home: one blue, the Inter font, rounder panels with soft shadows, dotted status pills, clearer field borders and focus rings, and blurred dialog backdrops. Only the look changed: no features, wording or layouts.
 - Renamed to **KREW — Kayelen’s Records & Employee Workspace**, with the same brand lockup and favicon as KOVA.
 - Location fields everywhere ask for the province first; city suggestions are then limited to that province.
 - The README has a manual backup procedure, and the docs use the KREW name.
