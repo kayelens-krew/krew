@@ -126,5 +126,5 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
 - The free Supabase project pauses after about a week without activity (it happened before 2026-11-16); restore it from the dashboard.
 - The Supabase CLI on this machine is signed in to the kc-kova account and can't reach `kayelens-workforce`; cloud migrations are applied in the SQL Editor and recorded by hand until the CLI is signed in to the right account.
 - Vercel deploys are manual (the project isn't connected to GitHub). Moving to a free host that allows commercial use (Cloudflare Pages suggested) is planned.
-- Main JS bundle is ~716 kB (build warning). Route-level code splitting can come later; not a correctness issue.
+- Bundle (2026-11-17, `perf/code-splitting`): screens other than Sign-in, Home and the shell load on demand (React Router `lazy`), and libraries are split into long-cached files (`react`, `supabase`, `radix`, `icons`, `vendor`). First load ~186 kB gzip (was ~225 kB in one 771 kB file); each other screen is 1–6 kB gzip. After a deploy, a tab that asks for a replaced screen file reloads once (`RouteError`). The two biggest pieces left are React (~78 kB) and supabase-js (~57 kB), which every screen needs.
 - Test runs leave throwaway test accounts and records in the local database; `supabase db reset` clears them.
