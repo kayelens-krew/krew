@@ -67,6 +67,15 @@
   --shadow-hero: 0 12px 30px rgba(27, 46, 110, .22);
   --overlay: rgba(17, 24, 39, .5);
 
+  /* Radius scale (KOVA): inputs · small cards · buttons · notices/list panels · panels/dialogs */
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-tile-lg: 14px;   /* stat tiles, home and project cards */
+
+  /* Older Krew radius names (moved onto the scale step by step) */
   --r-badge: 4px;
   --r-button: 6px;
   --r-card: 8px;
@@ -207,7 +216,7 @@ a { color: var(--primary); }
 .k-btn-block { width: 100%; height: 50px; }
 
 /* ---------- Panels ---------- */
-.k-panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-panel); overflow: hidden; }
+.k-panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--shadow-card); overflow: hidden; }
 .k-panel + .k-panel { margin-top: 24px; }
 .k-panel-toolbar {
   display: flex; align-items: center; gap: 12px; padding: 23px 25px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
@@ -216,7 +225,7 @@ a { color: var(--primary); }
 .k-panel-tools { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
 .k-panel-body { padding: 28px; }
 .k-panel-footer { background: var(--table-head); border-top: 1px solid var(--border); padding: 12px 25px; font-size: 12px; color: var(--muted-foreground); }
-.k-chip { background: var(--secondary); color: var(--secondary-foreground); font-size: 12px; font-weight: 650; padding: 2px 9px; border-radius: var(--r-button); }
+.k-chip { background: var(--accent); color: var(--primary); font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
 .k-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; padding: 20px 25px; border-bottom: 1px solid var(--border); }
 .k-filters-inner { padding: 16px 0 0; border-bottom: 0; }
 .k-filter-extras { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
@@ -234,18 +243,19 @@ a { color: var(--primary); }
 }
 .k-table td { padding: 20px 24px; font-size: 15px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .k-table tbody tr:last-child td { border-bottom: 0; }
+.k-table tbody tr { transition: background-color .12s; }
 .k-table tbody tr:hover { background: var(--row-hover); }
 .k-cell-sub { display: block; font-size: 13px; color: var(--muted-foreground); margin-top: 2px; }
 .k-row-link { color: var(--foreground); font-weight: 650; text-decoration: none; }
 .k-row-link:hover { color: var(--primary); text-decoration: underline; }
 
 /* ---------- Tabs (pill) ---------- */
-.k-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--secondary); border-radius: var(--r-pill); flex-wrap: wrap; }
+.k-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--secondary); border-radius: var(--r-lg); flex-wrap: wrap; }
 .k-tab {
   border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 650; color: var(--muted-foreground);
-  height: 36px; padding: 0 16px; border-radius: var(--r-pill); cursor: pointer;
+  height: 36px; padding: 0 16px; border-radius: var(--r-sm); cursor: pointer;
 }
-.k-tab[aria-selected="true"] { background: var(--card); color: var(--foreground); }
+.k-tab[aria-selected="true"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(17, 24, 39, .1); }
 .k-tab:hover:not([aria-selected="true"]) { color: var(--primary); }
 
 /* ---------- Forms ---------- */
@@ -403,7 +413,7 @@ a { color: var(--primary); }
   body { background: #fff; }
   .k-topbar, .k-footer, .k-page-actions, .k-back, .k-sticky-bar, .k-no-print, [role="dialog"] { display: none !important; }
   .k-main { max-width: none; padding: 0; }
-  .k-panel { border-color: #bbb; break-inside: avoid; }
+  .k-panel { border-color: #bbb; box-shadow: none; break-inside: avoid; }
 }
 
 /* ---------- Dialogs (shadcn composed with KOVA styling) ---------- */
