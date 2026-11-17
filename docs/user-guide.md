@@ -158,8 +158,10 @@ what each project needs; Deployers find and assign the workers.
 
 #### Request workers for your project
 
-1. Open **Projects & sites** and select your project. Your projects show you in
-   the **Team** panel as the Project owner.
+1. Open **Projects & sites**. It opens on **My projects**, which lists only the
+   projects you own (use **All current** to see every project). Select your
+   project. Your Home page also shows your projects and which are short of
+   workers.
 2. In **Staffing needs**, choose the **Skill**, enter how many **Workers
    needed**, and select **Add need**.
 3. To change a number, edit it in the box beside the need and click outside
@@ -191,8 +193,9 @@ Deployers find workers and assign them to the projects an Admin gave them.
 
 #### See what's needed
 
-1. Open **Projects & sites** and select a project. Your projects list you in the
-   **Team** panel under Deployers.
+1. Open **Projects & sites**. It opens on **My projects**, which lists only the
+   projects you deploy to (use **All current** to see every project). Your Home
+   page also shows which of your projects are short of workers.
 2. **Staffing needs** shows each skill and how many workers are still missing
    ("2 short"). The bell tells you when the owner adds or changes a need.
 

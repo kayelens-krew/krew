@@ -11,6 +11,7 @@ export interface HomeCounts {
   staffingGaps: number | null;
   activeAssignments: number | null;
   recent: EventLite[];
+  /** Every open requirement short of workers (most short first). */
   gaps: { requirement_id: string; project_id: string; project_name: string; skill_label: string; gap: number }[];
 }
 
@@ -25,7 +26,7 @@ export async function loadHomeCounts(): Promise<HomeCounts> {
     supabase.from("applications").select("id", head).in("status", ["new", "under_review"]),
     supabase.from("projects").select("id", head).is("archived_at", null).in("status", ["planned", "active", "on_hold"]),
     supabase.from("project_staffing").select("requirement_id, project_id, skill_label, gap, projects!inner(name, archived_at, status)")
-      .gt("gap", 0).is("projects.archived_at", null).neq("projects.status", "completed").order("gap", { ascending: false }).limit(20),
+      .gt("gap", 0).is("projects.archived_at", null).neq("projects.status", "completed").order("gap", { ascending: false }).limit(1000),
     supabase.from("assignments").select("id", head).in("status", ["proposed", "confirmed", "deployed"]),
     supabase.from("events").select("id, occurred_at, actor_name, action, summary, details").order("occurred_at", { ascending: false }).limit(8),
   ]);

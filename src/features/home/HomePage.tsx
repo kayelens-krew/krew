@@ -8,9 +8,13 @@ import { useScreenData } from "@/hooks/useScreenData";
 import { useAuth, useRole } from "@/lib/auth";
 import { roleLabel, type Role } from "@/lib/roles";
 import { loadHomeCounts, type HomeCounts } from "./api";
+import { useProjectRights } from "@/features/operations/rights";
 
 type Tone = "info" | "success" | "warning" | "error";
-interface Stat { label: string; to: string; tone: Tone; value: (c: HomeCounts) => number | null }
+/** `mine` holds an owner's or Deployer's projects (empty for other roles). */
+interface Stat { label: string; to: string; tone: Tone; value: (c: HomeCounts, mine: Set<string>) => number | null }
+
+const myProjectsShort = (c: HomeCounts, mine: Set<string>) => new Set(c.gaps.filter((g) => mine.has(g.project_id)).map((g) => g.project_id)).size;
 
 const TONE_ICON = { info: Info, success: CircleCheck, warning: TriangleAlert, error: CircleAlert };
 
@@ -29,16 +33,17 @@ const stats: Record<Role, Stat[]> = {
     { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
   ],
   owner: [
-    { label: "Projects short of workers", to: "/projects", tone: "error", value: (c) => c.staffingGaps },
+    { label: "My projects short of workers", to: "/projects", tone: "error", value: myProjectsShort },
+    { label: "My projects", to: "/projects", tone: "info", value: (_c, mine) => mine.size },
     { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
     { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
     { label: "Workers", to: "/workers", tone: "info", value: (c) => c.workers },
   ],
   deployer: [
-    { label: "Projects short of workers", to: "/projects", tone: "error", value: (c) => c.staffingGaps },
+    { label: "My projects short of workers", to: "/projects", tone: "error", value: myProjectsShort },
+    { label: "My projects", to: "/projects", tone: "info", value: (_c, mine) => mine.size },
     { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
     { label: "Need availability check", to: "/workers", tone: "warning", value: (c) => c.needsConfirmation },
-    { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
   ],
   viewer: [
     { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
@@ -56,7 +61,10 @@ export function HomePage() {
   const role = useRole();
   const { profile } = useAuth();
   const { data, error } = useScreenData(loadHomeCounts, []);
+  const rights = useProjectRights();
   const name = profile?.display_name?.trim();
+  // Owners and Deployers see only their own projects' gaps; others see the 20 biggest.
+  const gaps = data ? (rights.scoped ? data.gaps.filter((g) => rights.myIds.has(g.project_id)) : data.gaps).slice(0, 20) : [];
 
   return (
     <div className="home-shell">
@@ -72,7 +80,7 @@ export function HomePage() {
 
       <div className="k-stat-grid">
         {stats[role].map(({ label, to, tone, value }) => {
-          const n = data ? value(data) : null;
+          const n = data && rights.loaded ? value(data, rights.myIds) : null;
           const Icon = TONE_ICON[tone];
           return (
             <Link key={label} to={to} className={`k-stat-tile tone-${n ? tone : "neutral"}`}>
@@ -89,10 +97,14 @@ export function HomePage() {
           <Panel title="Recent activity" count={data.recent.length}>
             <ActivityList events={data.recent} empty="Nothing has happened yet." />
           </Panel>
-          <Panel title="Staffing gaps" count={data.gaps.length}>
-            {data.gaps.length === 0 ? <p className="k-helper" style={{ margin: 0 }}>No open project is short of workers.</p> : (
+          <Panel title={rights.scoped ? "Gaps on my projects" : "Staffing gaps"} count={gaps.length}>
+            {gaps.length === 0 ? (
+              <p className="k-helper" style={{ margin: 0 }}>
+                {rights.scoped ? "None of your projects is short of workers." : "No open project is short of workers."}
+              </p>
+            ) : (
               <ul className="k-activity">
-                {data.gaps.map((g) => (
+                {gaps.map((g) => (
                   <li key={g.requirement_id} className="k-staffing">
                     <span><Link to={`/projects/${g.project_id}`}>{g.project_name}</Link> · {g.skill_label}</span>
                     <StatusPill status={`${g.gap} short`} tone="error" />

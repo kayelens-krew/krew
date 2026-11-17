@@ -4,6 +4,12 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
+### Added
+- **My projects** for Project owners and Deployers. Projects & sites opens on a "My projects" tab showing only the projects they own or deploy to, with "All current" one click away. Their Home shows "My projects" and "My projects short of workers" tiles, and a gaps panel limited to their projects.
+
+### Fixed
+- Home's "Projects short of workers" count and gaps list no longer stop at the 20 biggest gaps when counting projects.
+
 ## v0.6.0 — 2026-11-17
 
 Refinement release on the way to `v1.0.0`, which still waits on the supervisor's live testing. Deployed from `master` after PR #10. Migrations `0010`–`0014` are applied to the cloud project `kayelens-workforce`, and the `create-account` Edge Function is redeployed with the new roles.

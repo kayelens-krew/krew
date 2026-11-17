@@ -11,6 +11,7 @@ import { useRole } from "@/lib/auth";
 import { can } from "@/lib/roles";
 import { formatDay } from "@/lib/time";
 import { listProjects, projectStatusLabel, type Staffing } from "./api";
+import { useProjectRights } from "./rights";
 
 export function StaffingLine({ s }: { s: Staffing }) {
   const filled = s.confirmed + s.deployed;
@@ -24,25 +25,49 @@ export function StaffingLine({ s }: { s: Staffing }) {
   );
 }
 
+type View = "mine" | "current" | "archived";
+
 export function ProjectsPage() {
   const role = useRole();
+  const rights = useProjectRights();
   const [params, setParams] = useSearchParams();
-  const archived = params.get("view") === "archived";
+  // Owners and Deployers start on their own projects; everyone else on all current projects.
+  const asked = params.get("view");
+  const view: View = asked === "archived" ? "archived"
+    : asked === "current" || !rights.scoped ? "current"
+    : "mine";
+  const archived = view === "archived";
   const open = params.get("open");
-  const { data, error, loading, reload } = useScreenData(() => listProjects(archived), [archived]);
+  const { data: all, error, loading, reload } = useScreenData(() => listProjects(archived), [archived]);
   if (open) return <Navigate to={`/projects/${encodeURIComponent(open)}`} replace />;
+  const mine = view === "mine";
+  const data = all && mine ? (rights.loaded ? all.filter((p) => rights.myIds.has(p.id)) : null) : all;
+  const tabs: { id: View; label: string; count?: number }[] = rights.scoped
+    ? [{ id: "mine", label: "My projects", count: !archived && rights.loaded && all ? all.filter((p) => rights.myIds.has(p.id)).length : undefined },
+       { id: "current", label: "All current" }, { id: "archived", label: "Archived" }]
+    : [{ id: "current", label: "Current" }, { id: "archived", label: "Archived" }];
 
   return (
     <div className="projects-shell">
       <PageHeader eyebrow="Operations" title="Projects & sites" description="See where workers are needed." back="/"
         actions={can.manageProjects(role) && <Link to="/projects/new" className="k-btn k-btn-primary"><Plus size={18} aria-hidden="true" />Add project</Link>} />
       <div className="k-toolbar-row" style={{ marginBottom: 20 }}>
-        <PillTabs label="Project list" value={archived ? "archived" : "current"} onChange={(v) => setParams(v === "archived" ? { view: "archived" } : {})}
-          tabs={[{ id: "current", label: "Current" }, { id: "archived", label: "Archived" }]} />
+        <PillTabs label="Project list" value={view} tabs={tabs}
+          onChange={(v) => setParams(v === "archived" ? { view: "archived" } : v === "current" && rights.scoped ? { view: "current" } : {})} />
       </div>
       {error && <div style={{ marginBottom: 20 }}><Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reload()}>Try again</button>}>{error}</Notice></div>}
-      {!data && loading && <p className="k-helper" role="status">Loading…</p>}
-      {data && data.length === 0 && (
+      {!data && (loading || mine) && <p className="k-helper" role="status">Loading…</p>}
+      {data && data.length === 0 && mine && (
+        <Panel title="My projects" padded={false}>
+          <EmptyState icon={Briefcase} title="No projects of yours yet"
+            action={<button type="button" className="k-btn k-btn-outline" onClick={() => setParams({ view: "current" })}>See all current projects</button>}>
+            {role === "owner"
+              ? "Projects you own will appear here once an Admin makes you their Project owner."
+              : "Projects you deploy to will appear here once an Admin adds you to their team."}
+          </EmptyState>
+        </Panel>
+      )}
+      {data && data.length === 0 && !mine && (
         <Panel title={archived ? "Archived projects" : "Projects"} padded={false}>
           <EmptyState icon={Briefcase} title={archived ? "No archived projects" : "No projects yet"}
             action={!archived && can.manageProjects(role) && <Link to="/projects/new" className="k-btn k-btn-outline">Add project</Link>}>
