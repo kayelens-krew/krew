@@ -35,6 +35,12 @@ export function useProjectRights() {
   const owns = data?.owns ?? new Set<string>();
   const deploys = data?.deploys ?? new Set<string>();
   return {
+    /** True for a Project owner or Deployer (not an Admin's View as preview): they have "my projects". */
+    scoped,
+    /** False until the person's projects have loaded. */
+    loaded: !scoped || Boolean(data),
+    /** Projects the person owns or deploys to. */
+    myIds: new Set([...owns, ...deploys]),
     /** Add or change a project's staffing needs. */
     canRequest: (projectId: string) => role === "admin" || (role === "owner" && owns.has(projectId)),
     /** Shortlist, record contact and run the assignment workflow on a project. */
