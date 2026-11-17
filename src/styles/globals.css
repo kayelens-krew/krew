@@ -4,39 +4,56 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f6f9;
-  --foreground: #16243a;
+  /* Core (KOVA newer spec) */
+  --background: #f4f6fa;
+  --foreground: #111827;
   --card: #ffffff;
-  --card-foreground: #16243a;
+  --card-foreground: #111827;
   --popover: #ffffff;
-  --popover-foreground: #16243a;
-  --primary: #2357d9;
+  --popover-foreground: #111827;
+  --primary: #2b47a8;
+  --primary-hover: #22398a;
   --primary-foreground: #ffffff;
-  --secondary: #edf1f7;
-  --secondary-foreground: #263750;
-  --muted: #edf1f7;
-  --muted-foreground: #56647a;
-  --accent: #eaf0ff;
-  --accent-foreground: #2357d9;
-  --destructive: #bd3131;
-  --border: #dfe5ed;
-  --input: #d7dfea;
-  --ring: #2357d9;
+  --secondary: #eef1f8;
+  --secondary-foreground: #1f2a44;
+  --muted: #eef1f8;
+  --muted-foreground: #5b6475;
+  --accent: #eaeefb;
+  --accent-foreground: #2b47a8;
+  --border: #e1e6ef;
+  --input: #8592a8;               /* darker than KOVA on purpose: 3:1 on white */
+  --ring: #2b47a8;
+  --text-body: #56647a;
   --radius: 0.5rem;
 
+  /* Status: solid / -bg / -border / -fg */
+  --success: #2e8b4e; --success-bg: #eaf5ee; --success-border: #bfe3cb; --success-fg: #1e6b3a;
+  --warning: #e0a100; --warning-bg: #fff6db; --warning-border: #f5d98a; --warning-fg: #8a5a00;
+  --error: #c62f2f;   --error-bg: #fdecec;   --error-border: #f3c2c2;   --error-fg: #a12c2c;
+  --info: #2f6fe0;    --info-bg: #eaf1ff;    --info-border: #c3d5fa;    --info-fg: #1f4fa8;
+  --neutral: #6b7280; --neutral-bg: #f1f3f6; --neutral-border: #dde2e8; --neutral-fg: #4b5563;
+  --destructive: var(--error);
+
+  /* Older Krew names, pointed at the tokens above */
   --wordmark: #173f9f;
   --unread: #f5f8ff;
-  --table-head: #fafbfd;
-  --row-hover: #f8faff;
+  --table-head: #f8f9fc;
+  --row-hover: #f5f7fd;
   --readonly: #f3f5f9;
-  --table-head-text: #5f6b80;
+  --table-head-text: var(--muted-foreground);
   --focus: #89afff;
 
-  --danger: #c0392b;
-  --danger-hover: #a5301f;
+  --danger: var(--error);
+  --danger-hover: var(--error-fg);
 
-  --shadow-primary: 0 3px 7px rgb(35 87 217 / 0.1);
-  --shadow-hero: 0 18px 45px rgb(22 36 58 / 0.07);
+  /* Elevation (tinted navy, never pure black) */
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, .04);
+  --shadow-card: 0 1px 2px rgba(17, 24, 39, .04), 0 6px 20px rgba(27, 46, 110, .06);
+  --shadow-hover: 0 8px 24px rgba(27, 46, 110, .10);
+  --shadow-primary: 0 4px 12px rgba(43, 71, 168, .22);
+  --shadow-dialog: 0 24px 60px rgba(17, 24, 39, .25);
+  --shadow-hero: 0 12px 30px rgba(27, 46, 110, .22);
+  --overlay: rgba(17, 24, 39, .5);
 
   --r-badge: 4px;
   --r-button: 6px;
@@ -71,6 +88,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-success: var(--success); --color-success-bg: var(--success-bg); --color-success-fg: var(--success-fg);
+  --color-warning: var(--warning); --color-warning-bg: var(--warning-bg); --color-warning-fg: var(--warning-fg);
+  --color-error: var(--error);     --color-error-bg: var(--error-bg);     --color-error-fg: var(--error-fg);
+  --color-info: var(--info);       --color-info-bg: var(--info-bg);       --color-info-fg: var(--info-fg);
+  --color-neutral: var(--neutral); --color-neutral-bg: var(--neutral-bg); --color-neutral-fg: var(--neutral-fg);
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
@@ -106,7 +128,7 @@ a { color: var(--primary); }
 .title-dot { color: var(--primary); }
 .k-h2 { margin: 0; font-size: 18px; font-weight: 650; line-height: 1.35; }
 .k-h3 { margin: 0; font-size: 19px; font-weight: 650; line-height: 1.3; }
-.k-body, .k-description { color: var(--muted-foreground); font-size: 16px; line-height: 1.6; margin: 0; }
+.k-body, .k-description { color: var(--text-body); font-size: 16px; line-height: 1.6; margin: 0; }
 .k-description { margin-top: 8px; }
 .k-helper { color: var(--muted-foreground); font-size: 13px; }
 .k-step-label {
@@ -161,7 +183,7 @@ a { color: var(--primary); }
 }
 .k-btn:disabled, .k-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .k-btn-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-primary); }
-.k-btn-primary:hover:not(:disabled) { background: #1d4cc4; }
+.k-btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
 .k-btn-outline { background: var(--card); color: var(--foreground); border-color: var(--input); }
 .k-btn-outline:hover:not(:disabled) { background: var(--accent); }
 .k-btn-ghost { background: transparent; color: var(--secondary-foreground); }
@@ -396,7 +418,7 @@ a { color: var(--primary); }
   background:
     radial-gradient(circle at 15% 20%, rgb(255 255 255 / .08) 0 180px, transparent 181px),
     radial-gradient(circle at 88% 85%, rgb(255 255 255 / .06) 0 240px, transparent 241px),
-    linear-gradient(135deg, #2b47a8 0%, #1b2e6e 100%);
+    linear-gradient(135deg, var(--primary) 0%, #1b2e6e 100%);
 }
 .k-signin-card {
   width: min(100%, 440px); background: #fff; border: 0; border-radius: 20px; padding: 38px;
@@ -408,20 +430,19 @@ a { color: var(--primary); }
 .k-signin-lockup strong { color: #173f9f; font-size: 23px; font-weight: 900; letter-spacing: 2px; }
 .k-signin-lockup span { color: #65748b; font-size: 12px; font-weight: 650; letter-spacing: .25px; line-height: 1.4; margin-top: 7px; }
 .k-signin-title { font-size: 28px; font-weight: 700; letter-spacing: -.6px; line-height: 1.15; margin: 0; }
-.k-signin-title .title-dot { color: #2b47a8; }
+.k-signin-title .title-dot { color: var(--primary); }
 .k-signin-fields { display: grid; gap: 18px; margin: 26px 0; }
-.k-signin-fields .k-input { border-radius: 8px; border-color: #d6dce8; }
+.k-signin-fields .k-input { border-radius: 8px; }
 .k-signin-show {
   justify-self: start; border: 0; background: none; padding: 0; min-height: 44px; font: inherit;
-  font-size: 13px; font-weight: 500; color: #2b47a8; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--primary); cursor: pointer;
 }
 .k-signin-show:hover { text-decoration: underline; }
-.k-signin-submit { margin-top: 5px; border-radius: 10px; background: #2b47a8; box-shadow: 0 4px 12px rgb(43 71 168 / .22); }
-.k-signin-submit:hover:not(:disabled) { background: #233b8f; }
-.k-signin-error { color: #a42c2c; font-size: 14px; margin: 14px 0 0; text-align: center; }
+.k-signin-submit { margin-top: 5px; border-radius: 10px; }
+.k-signin-error { color: var(--error-fg); font-size: 14px; margin: 14px 0 0; text-align: center; }
 .k-loading-card .k-signin-brand { margin-bottom: 26px; }
-.k-loading-text { color: #56647a; font-size: 16px; margin: 0; text-align: center; }
-.k-signin-help { color: #56647a; font-size: 13px; line-height: 1.6; margin: 26px 0 0; text-align: center; }
+.k-loading-text { color: var(--text-body); font-size: 16px; margin: 0; text-align: center; }
+.k-signin-help { color: var(--text-body); font-size: 13px; line-height: 1.6; margin: 26px 0 0; text-align: center; }
 
 /* ---------- Shared bits ---------- */
 .k-stack { display: grid; gap: 16px; }
@@ -510,7 +531,7 @@ a { color: var(--primary); }
 /* ---------- App shell (matches KOVA): sidebar + slim header ----------
    The sidebar and Home banner take a per-role tint, like KOVA; View as uses the previewed role. */
 .k-app {
-  --role-from: #22398a; --role-to: #1b2e6e; --role-accent: #2b47a8; --role-accent-bg: #eaeefb;
+  --role-from: #22398a; --role-to: #1b2e6e; --role-accent: var(--primary); --role-accent-bg: var(--accent);
   min-height: 100vh; display: flex; flex-direction: column; padding-left: 256px;
 }
 .k-app[data-role="contributor"] { --role-from: #136f7c; --role-to: #0b4650; --role-accent: #11697a; --role-accent-bg: #e6f4f6; }
@@ -590,7 +611,7 @@ a { color: var(--primary); }
 .k-welcome {
   position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
   margin-bottom: 20px; padding: 30px 32px; border-radius: 18px; color: #fff;
-  background: linear-gradient(135deg, var(--role-from) 0%, var(--role-to) 100%); box-shadow: 0 12px 30px rgb(27 46 110 / .22);
+  background: linear-gradient(135deg, var(--role-from) 0%, var(--role-to) 100%); box-shadow: var(--shadow-hero);
 }
 .k-welcome::after {
   content: ""; position: absolute; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 50%;
@@ -608,20 +629,20 @@ a { color: var(--primary); }
 .k-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 30px; }
 .k-stat-tile {
   display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 18px;
-  border-radius: 14px; background: var(--card); border: 1px solid var(--border); box-shadow: 0 1px 2px rgb(17 24 39 / .04);
+  border-radius: 14px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-xs);
   color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s;
 }
 .k-stat-tile strong { font-size: 28px; line-height: 1.1; color: var(--foreground); }
 .k-stat-tile > span:last-child { grid-column: 2; font-size: 13px; color: var(--muted-foreground); }
 .k-stat-icon { grid-row: 1 / 3; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
-.k-stat-tile.tone-info .k-stat-icon { background: #eaf1ff; color: #1f4fa8; }
-.k-stat-tile.tone-success .k-stat-icon { background: #eaf5ee; color: #1e6b3a; }
-.k-stat-tile.tone-warning .k-stat-icon { background: #fff6db; color: #8a5a00; }
-.k-stat-tile.tone-error .k-stat-icon { background: #fdecec; color: #a12c2c; }
-.k-stat-tile.tone-neutral .k-stat-icon { background: #f1f3f6; color: #4b5563; }
-.k-stat-tile.tone-warning { border-color: #f5d98a; }
-.k-stat-tile.tone-error { border-color: #f3c2c2; }
-.k-stat-tile:hover { border-color: var(--role-accent); box-shadow: 0 8px 24px rgb(27 46 110 / .1); transform: translateY(-1px); }
+.k-stat-tile.tone-info .k-stat-icon { background: var(--info-bg); color: var(--info-fg); }
+.k-stat-tile.tone-success .k-stat-icon { background: var(--success-bg); color: var(--success-fg); }
+.k-stat-tile.tone-warning .k-stat-icon { background: var(--warning-bg); color: var(--warning-fg); }
+.k-stat-tile.tone-error .k-stat-icon { background: var(--error-bg); color: var(--error-fg); }
+.k-stat-tile.tone-neutral .k-stat-icon { background: var(--neutral-bg); color: var(--neutral-fg); }
+.k-stat-tile.tone-warning { border-color: var(--warning-border); }
+.k-stat-tile.tone-error { border-color: var(--error-border); }
+.k-stat-tile:hover { border-color: var(--role-accent); box-shadow: var(--shadow-hover); transform: translateY(-1px); }
 .k-stat-tile:hover strong { color: var(--role-accent); }
 @media (max-width: 700px) {
   .k-welcome { padding: 22px 20px; border-radius: 14px; }
