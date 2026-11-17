@@ -7,9 +7,9 @@ import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { accountLabel } from "@/lib/accounts";
-import { useAuth, useRole } from "@/lib/auth";
+import { useAuth, useExtras, useRole } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import type { Role } from "@/lib/roles";
+import type { Extras, Role } from "@/lib/roles";
 
 /**
  * Sends signed-out users to sign-in and holds inactive accounts on an "access pending"
@@ -64,9 +64,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 }
 
 /** Hides a route from roles that can't use it. The database still enforces the rule. */
-export function RequireRole({ allow, children }: { allow: (r: Role) => boolean; children: ReactNode }) {
+export function RequireRole({ allow, children }: { allow: (r: Role, x: Extras) => boolean; children: ReactNode }) {
   const role = useRole();
-  if (!allow(role)) {
+  const extras = useExtras();
+  if (!allow(role, extras)) {
     return (
       <Panel title="Not available" padded={false}>
         <EmptyState icon={ShieldAlert} title="You don’t have permission to open this page">

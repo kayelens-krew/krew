@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import type { Role } from "@/lib/roles";
+import type { Extras, Role } from "@/lib/roles";
 
 export interface Profile {
   id: string;
@@ -9,6 +9,8 @@ export interface Profile {
   display_name: string;
   role: Role;
   active: boolean;
+  /** "Can also edit workers" (owner and Deployer only). */
+  can_contribute: boolean;
 }
 
 interface AuthState {
@@ -30,7 +32,7 @@ const PREVIEW_KEY = "kayelens.viewAs";
 function readPreview(): Role | null {
   try {
     const v = sessionStorage.getItem(PREVIEW_KEY);
-    return v === "contributor" || v === "viewer" ? v : null;
+    return v === "contributor" || v === "viewer" || v === "owner" || v === "deployer" ? v : null;
   } catch {
     return null;
   }
@@ -66,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     const { data, error } = await supabase
-      .from("profiles").select("id, email, display_name, role, active").eq("id", s.user.id).maybeSingle();
+      .from("profiles").select("id, email, display_name, role, active, can_contribute").eq("id", s.user.id).maybeSingle();
     if (error) {
       // Keep the last known profile; the screen shows the error.
       setProfileError("Couldn't load your account. Check your connection and try again.");
@@ -144,6 +146,16 @@ export function useRole(): Role {
   const { profile, previewRole } = useAuth();
   if (profile?.role === "admin" && previewRole) return previewRole;
   return profile?.role ?? "viewer";
+}
+
+/**
+ * What the UI should allow beyond the role. A View as preview never carries the
+ * previewed person's extras. Grants nothing: the database checks the real account.
+ */
+export function useExtras(): Extras {
+  const { profile, previewRole } = useAuth();
+  if (profile?.role === "admin" && previewRole) return {};
+  return { contribute: Boolean(profile?.can_contribute) };
 }
 
 /** The signed-in user's real role, ignoring View as. */

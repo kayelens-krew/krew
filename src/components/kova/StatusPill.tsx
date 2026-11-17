@@ -19,7 +19,18 @@ export const statusTone: Record<string, Tone> = {
   Dismissed: "error",
 };
 
+/** The five KOVA status colors. "pending" and "active" are older Krew names kept for callers. */
+const toneClass: Record<Tone, string> = {
+  info: "info",
+  success: "success",
+  active: "success",
+  pending: "warning",
+  warning: "warning",
+  error: "error",
+  neutral: "neutral",
+};
+
 export function StatusPill({ status, tone }: { status: string; tone?: Tone }) {
   const t = tone ?? statusTone[status] ?? "neutral";
-  return <span className={`k-pill k-pill-${t}`}>{status}</span>;
+  return <span className={`k-pill k-pill-${toneClass[t]}`}>{status}</span>;
 }

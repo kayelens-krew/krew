@@ -19,11 +19,14 @@ import {
 } from "./api";
 import { ActivityList, AssignmentActions } from "./shared";
 import { StaffingLine } from "./ProjectsPage";
+import { ProjectTeam } from "./ProjectTeam";
+import { useProjectRights } from "./rights";
 
 export function ProjectDetailPage() {
   const { id = "" } = useParams();
   const role = useRole();
   const admin = can.manageProjects(role);
+  const rights = useProjectRights();
   const location = useLocation();
   const [notice, setNotice] = useState<string | null>((location.state as { notice?: string } | null)?.notice ?? null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -54,6 +57,9 @@ export function ProjectDetailPage() {
     );
   }
   const editable = admin && !p.archived_at;
+  // Staffing needs: Admin or the project's owner. Finding and assigning workers: Admin or its Deployers.
+  const canRequest = rights.canRequest(p.id) && !p.archived_at;
+  const canDeploy = rights.canDeploy(p.id);
   const active = data.assignments.filter((a) => ACTIVE.includes(a.status));
   const past = data.assignments.filter((a) => !ACTIVE.includes(a.status));
   const unusedSkills = data.skills.filter((s) => !data.staffing.some((r) => r.skill_id === s.id));
@@ -93,9 +99,10 @@ export function ProjectDetailPage() {
                 {data.staffing.map((s) => (
                   <li key={s.requirement_id} className="k-staffing-row">
                     <ul className="k-activity" style={{ flex: 1 }}><StaffingLine s={s} /></ul>
-                    {editable && (
+                    {(canRequest || (canDeploy && !p.archived_at && s.gap > 0)) && (
                       <div className="k-toolbar-row">
-                        {s.gap > 0 && <Link className="k-btn k-btn-primary" to={findLink(s.skill_id)}><UserPlus size={16} aria-hidden="true" />Find {s.skill_label.toLowerCase()}s</Link>}
+                        {canDeploy && !p.archived_at && s.gap > 0 && <Link className="k-btn k-btn-primary" to={findLink(s.skill_id)}><UserPlus size={16} aria-hidden="true" />Find {s.skill_label.toLowerCase()}s</Link>}
+                        {canRequest && <>
                         <label className="sr-only" htmlFor={`hc-${s.requirement_id}`}>Workers needed for {s.skill_label}</label>
                         <input id={`hc-${s.requirement_id}`} className="k-input" style={{ width: 90 }} type="number" min={1} max={500} defaultValue={s.headcount}
                           onBlur={async (e) => {
@@ -104,7 +111,8 @@ export function ProjectDetailPage() {
                             try { await setRequirement(p.id, s.skill_id, n, s.requirement_id); await done(`${s.skill_label}: now ${n} needed.`); }
                             catch (err) { setActionError(friendlyError(err)); }
                           }} />
-                        {s.proposed + s.confirmed + s.deployed === 0 && (
+                        </>}
+                        {canRequest && s.proposed + s.confirmed + s.deployed === 0 && (
                           <button type="button" className="k-btn k-btn-danger-outline" aria-label={`Remove ${s.skill_label} need`}
                             onClick={async () => { try { await removeRequirement(s.requirement_id); await done(`Removed the ${s.skill_label} need.`); } catch (err) { setActionError(friendlyError(err)); } }}>
                             <Trash2 size={16} aria-hidden="true" />
@@ -115,7 +123,7 @@ export function ProjectDetailPage() {
                   </li>
                 ))}
               </ul>
-              {editable && unusedSkills.length > 0 && (
+              {canRequest && unusedSkills.length > 0 && (
                 <form className="k-toolbar-row" style={{ alignItems: "flex-end" }} onSubmit={async (e) => {
                   e.preventDefault();
                   const n = Number(newCount);
@@ -148,7 +156,7 @@ export function ProjectDetailPage() {
               : (
                 <div className="k-table-wrap">
                   <table className="k-table">
-                    <thead><tr><th scope="col">Worker</th><th scope="col">Role</th><th scope="col">Start</th><th scope="col">Status</th>{admin && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
+                    <thead><tr><th scope="col">Worker</th><th scope="col">Role</th><th scope="col">Start</th><th scope="col">Status</th>{canDeploy && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
                     <tbody>
                       {active.map((a) => (
                         <tr key={a.id}>
@@ -156,7 +164,7 @@ export function ProjectDetailPage() {
                           <td data-label="Role">{a.skill_label}</td>
                           <td data-label="Start">{formatDay(a.start_date)}</td>
                           <td data-label="Status"><StatusPill status={assignmentStatusLabel[a.status]} /></td>
-                          {admin && <td data-label="Actions"><AssignmentActions a={a} onDone={done} onError={setActionError} /></td>}
+                          {canDeploy && <td data-label="Actions"><AssignmentActions a={a} onDone={done} onError={setActionError} /></td>}
                         </tr>
                       ))}
                     </tbody>
@@ -189,6 +197,7 @@ export function ProjectDetailPage() {
         </div>
 
         <div className="k-col">
+          <ProjectTeam project={p} admin={admin} onDone={done} onError={setActionError} />
           {data.shortlists.length > 0 && (
             <Panel title="Shortlists" count={data.shortlists.length}>
               <ul className="k-activity">{data.shortlists.map((s) => <li key={s.id}><Link to={`/shortlists/${s.id}`}>{s.name}</Link></li>)}</ul>

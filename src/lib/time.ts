@@ -59,3 +59,13 @@ export function formatDateTime(iso: string) {
     month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: TZ,
   }).format(new Date(iso));
 }
+
+/**
+ * Days a worker was on site for an assignment: from the Manila day they were deployed to the
+ * day it ended (or today, while still deployed), counting both days. Null if never deployed.
+ */
+export function onSiteDays(a: { deployed_at: string | null; completed_at: string | null; cancelled_at: string | null }, now = new Date()) {
+  if (!a.deployed_at) return null;
+  const end = a.completed_at ?? a.cancelled_at;
+  return Math.max(1, dayDiff(manilaDate(new Date(a.deployed_at)), manilaDate(end ? new Date(end) : now)) + 1);
+}

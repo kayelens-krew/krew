@@ -28,6 +28,18 @@ const stats: Record<Role, Stat[]> = {
     { label: "Workers", to: "/workers", tone: "info", value: (c) => c.workers },
     { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
   ],
+  owner: [
+    { label: "Projects short of workers", to: "/projects", tone: "error", value: (c) => c.staffingGaps },
+    { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
+    { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
+    { label: "Workers", to: "/workers", tone: "info", value: (c) => c.workers },
+  ],
+  deployer: [
+    { label: "Projects short of workers", to: "/projects", tone: "error", value: (c) => c.staffingGaps },
+    { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
+    { label: "Need availability check", to: "/workers", tone: "warning", value: (c) => c.needsConfirmation },
+    { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
+  ],
   viewer: [
     { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
     { label: "Need availability check", to: "/workers", tone: "warning", value: (c) => c.needsConfirmation },

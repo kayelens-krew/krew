@@ -30,9 +30,12 @@ Use UUID primary keys, foreign keys, created_at/updated_at timestamps, and actor
 
 | Table | Main fields / relationships |
 | --- | --- |
-| profiles | auth user ID, display name, role (admin/contributor/viewer), active flag |
+| profiles | auth user ID, display name, role (admin/contributor/owner/deployer/viewer), active flag, can_contribute ("Can also edit workers", owner/Deployer only) |
+| project_deployers | project ID, Deployer's user ID, who added them and when (Admin-managed; `projects.owner_id` holds the one Project owner) |
 | applications | name, contact, location, requested trade, experience, availability, original message, parser version, review status, decision details |
-| workers | identity/contact, province/city, experience, availability, available_from, availability_confirmed_at, notes, archived_at, optional unique source_application_id |
+| workers | identity/contact, province/city, experience, availability, available_from, availability_confirmed_at, notes, archived_at, optional unique source_application_id, photo_path (set only through `set_worker_photo`) |
+| worker_past_jobs | work before KREW: worker, site/project (required), company, site province/city, role, start/end dates, notes; editable by anyone who can edit the worker; changes logged on the worker |
+| storage `worker-photos` | private bucket, 2 MB, JPEG/PNG/WebP; files at `<worker id>/<uuid>.<ext>`; read: any active user (signed URLs); add/remove: `can_edit_worker` of that worker; no updates (a new photo is a new file) |
 | skills | canonical skill label and active flag |
 | skill_aliases | alias to canonical skill mapping |
 | worker_skills | worker/skill relationship; unique pair |
@@ -49,7 +52,7 @@ Shortlists, contact outcomes, structured work areas and availability confirmatio
 
 ## Access model
 
-Admin manages all operational entities and access. Contributor may add/edit worker information only, including skills, contact/location and availability; cannot archive, approve applications, modify projects, make shortlists/contact records, or operate assignments. Viewer reads authorized operational records only. Non-admins do not manage accounts or inspect authentication metadata. Users may update their own permitted profile fields and notification read state.
+Admin manages all operational entities and access. Contributor may add/edit worker information only, including skills, contact/location and availability; cannot archive, approve applications, modify projects, make shortlists/contact records, or operate assignments. Viewer reads authorized operational records only. Project owner (migration 0013) reads like a Viewer and adds, changes or removes staffing needs only on projects whose `owner_id` is them (`private.can_request_for`); each change logs `staffing.requested`/`staffing.changed`, which notifies the project's Deployers, its owner and Admins. Deployer reads like a Viewer and, only on projects listed for them in `project_deployers`, creates shortlists, adds or removes shortlist items, records contact and runs `create_assignment`/`transition_assignment` (`private.can_deploy_for` / `require_deploy`). Contact without a project stays Admin-only. Only an Admin sets `owner_id` (which must be a Project owner account) and the Deployer list (which must hold Deployer accounts); both checks run in triggers. Project rights also check the person's current role, so a role change removes them without deleting the links. `profiles.can_contribute`, set only through `set_user_can_contribute` (Admin, never on yourself), gives a Project owner or Deployer the Contributor's worker rights through `private.can_edit_workers()`; it has no effect for other roles. `project_team(project_id)` exposes only the owner's and Deployers' names, because profiles otherwise stay private to their owner and Admins. Non-admins do not manage accounts or inspect authentication metadata. Users may update their own permitted profile fields and notification read state.
 
 Implement a protected active-profile lookup for policies. Role and active status are never writable through a general self-profile update. Suspended/unapproved users must fail database access even if their session token remains valid. Avoid recursive profiles policies. Read-only views must preserve caller authorization. Any privileged SQL function must check auth.uid(), active status and role, use a fixed safe search_path, restrict execution grants and validate inputs. A client-selected role or View as setting never confers database rights.
 

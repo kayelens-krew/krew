@@ -6,7 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const DOMAIN = "accounts.kayelens.internal"; // same as src/lib/accounts.ts
 const USERNAME = /^[a-z0-9._-]{2,40}$/;
-const ROLES = ["admin", "contributor", "viewer"];
+const ROLES = ["admin", "contributor", "viewer", "owner", "deployer"];
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
   if (!name || name.length > 120) return reply(400, { error: "Enter a name of up to 120 characters." });
   if (password.length < 8) return reply(400, { error: "Use a password of at least 8 characters." });
   if (password.toLowerCase().includes(username)) return reply(400, { error: "The password can't contain the username." });
-  if (!ROLES.includes(role)) return reply(400, { error: "Choose Admin, Contributor or Viewer." });
+  if (!ROLES.includes(role)) return reply(400, { error: "Choose Admin, Contributor, Project owner, Deployer or Viewer." });
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: created, error: createError } = await admin.auth.admin.createUser({

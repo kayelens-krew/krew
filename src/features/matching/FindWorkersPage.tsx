@@ -13,6 +13,8 @@ import { useRole } from "@/lib/auth";
 import { daysAgoText, formatDay, manilaDate } from "@/lib/time";
 import { listSkills, placeText, type SkillRef } from "@/features/workers/api";
 import { SkillBadges } from "@/features/workers/SkillBadges";
+import { useWorkerPhotos } from "@/features/workers/photos";
+import { WorkerAvatar } from "@/components/kova/WorkerAvatar";
 import { matchWorkers, type JobQuery, type MatchHit } from "./api";
 
 function readQuery(p: URLSearchParams): JobQuery {
@@ -193,6 +195,7 @@ function ResultGroup({ icon, title, rows, required, query, empty, note, pending,
   icon: typeof Search; title: string; rows: MatchHit[]; required: SkillRef[]; query: JobQuery;
   empty?: ReactNode; note?: string; pending?: boolean; rowActions?: RowActions;
 }) {
+  const photos = useWorkerPhotos(rows.map((h) => h.id));
   return (
     <Panel icon={icon} title={title} count={rows.length} padded={false} footer={note}>
       {rows.length === 0 ? empty : (
@@ -205,9 +208,12 @@ function ResultGroup({ icon, title, rows, required, query, empty, note, pending,
               {rows.map((h) => (
                 <tr key={h.id}>
                   <td data-label="Worker">
-                    <span>
-                      <Link className="k-row-link" to={`/workers/${h.id}`}>{h.full_name}</Link>
-                      <span className="k-cell-sub k-reasons">{reasonLine(h, required)}</span>
+                    <span className="k-person">
+                      <WorkerAvatar name={h.full_name} url={photos[h.id]} />
+                      <span>
+                        <Link className="k-row-link" to={`/workers/${h.id}`}>{h.full_name}</Link>
+                        <span className="k-cell-sub k-reasons">{reasonLine(h, required)}</span>
+                      </span>
                     </span>
                   </td>
                   <td data-label="Skills"><SkillBadges skills={h.skills} highlight={query.skills} /></td>

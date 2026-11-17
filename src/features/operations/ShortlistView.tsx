@@ -9,17 +9,18 @@ import { EmptyState } from "@/components/kova/EmptyState";
 import { InfoDialog } from "@/components/kova/Dialogs";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useFreshDays } from "@/hooks/useSettings";
-import { useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { friendlyError } from "@/lib/errors";
-import { can } from "@/lib/roles";
 import { formatDay, relativeTime } from "@/lib/time";
 import { SkillBadges } from "@/features/workers/SkillBadges";
 import { placeText } from "@/features/workers/api";
+import { useWorkerPhotos } from "@/features/workers/photos";
+import { WorkerAvatar } from "@/components/kova/WorkerAvatar";
 import {
   assignmentStatusLabel, contactOutcomeLabel, createAssignment, getShortlist, recordContact, removeFromShortlist,
   type ContactOutcome, type ShortlistWorker,
 } from "./api";
+import { useProjectRights } from "./rights";
 
 export function ShortlistPage() {
   const { id = "" } = useParams();
@@ -33,20 +34,21 @@ export function ShortlistPage() {
 
 /** Saved candidates with manual contact outcomes. Shortlisting never reserves anyone. */
 export function ShortlistView({ id }: { id: string }) {
-  const role = useRole();
-  const admin = can.manageAssignments(role);
+  const rights = useProjectRights();
   const freshDays = useFreshDays();
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [contactFor, setContactFor] = useState<ShortlistWorker | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { data, error, loading, reload } = useScreenData(() => getShortlist(id), [id]);
+  const photos = useWorkerPhotos(data?.items.map((i) => i.worker_id) ?? []);
 
   if (!data && loading) return <p className="k-helper" role="status">Loading…</p>;
   if (!data) return <Notice tone="error">{error}</Notice>;
   const s = data.shortlist;
   if (!s) return <EmptyState icon={ListChecks} title="Shortlist not found">It doesn’t exist or you don’t have access to it.</EmptyState>;
 
+  const canAct = rights.canDeploy(s.project_id);
   const latest = (workerId: string) => data.contacts.find((c) => c.worker_id === workerId);
   const done = async (m: string) => { setNotice(m); setActionError(null); await reload(); };
 
@@ -65,7 +67,7 @@ export function ShortlistView({ id }: { id: string }) {
         ) : (
           <div className="k-table-wrap">
             <table className="k-table">
-              <thead><tr><th scope="col">Worker</th><th scope="col">Skills</th><th scope="col">Availability</th><th scope="col">Last contact</th>{admin && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
+              <thead><tr><th scope="col">Worker</th><th scope="col">Skills</th><th scope="col">Availability</th><th scope="col">Last contact</th>{canAct && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
               <tbody>
                 {data.items.map((item) => {
                   const w = data.workers.find((x) => x.id === item.worker_id);
@@ -74,7 +76,7 @@ export function ShortlistView({ id }: { id: string }) {
                   const c = latest(w.id);
                   return (
                     <tr key={item.id}>
-                      <td data-label="Worker"><span><Link className="k-row-link" to={`/workers/${w.id}`}>{w.full_name}</Link><span className="k-cell-sub">{w.phone ?? w.email ?? "No contact details"} · {placeText(w)}</span></span></td>
+                      <td data-label="Worker"><span className="k-person"><WorkerAvatar name={w.full_name} url={photos[w.id]} /><span><Link className="k-row-link" to={`/workers/${w.id}`}>{w.full_name}</Link><span className="k-cell-sub">{w.phone ?? w.email ?? "No contact details"} · {placeText(w)}</span></span></span></td>
                       <td data-label="Skills"><SkillBadges skills={w.skills} highlight={s.skill_ids} /></td>
                       <td data-label="Availability">
                         <span>
@@ -87,7 +89,7 @@ export function ShortlistView({ id }: { id: string }) {
                       <td data-label="Last contact">
                         {c ? <span>{contactOutcomeLabel[c.outcome]}<span className="k-cell-sub">{relativeTime(new Date(c.contacted_at))}{c.notes ? ` · ${c.notes}` : ""}</span></span> : "Not contacted"}
                       </td>
-                      {admin && (
+                      {canAct && (
                         <td data-label="Actions">
                           <div className="k-toolbar-row">
                             <button type="button" className="k-btn k-btn-outline" onClick={() => setContactFor(w)}><PhoneCall size={16} aria-hidden="true" />Record contact</button>

@@ -8,12 +8,14 @@ import { StatusPill } from "@/components/kova/StatusPill";
 import { EmptyState } from "@/components/kova/EmptyState";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useFreshDays } from "@/hooks/useSettings";
-import { useRole } from "@/lib/auth";
+import { useExtras, useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { can } from "@/lib/roles";
 import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import { COMMON_LANGUAGES, listSkills, listWorkers, PAGE_SIZE, placeText, type DirectoryFilters, type DirectorySort } from "./api";
 import { SkillBadges } from "./SkillBadges";
+import { useWorkerPhotos } from "./photos";
+import { WorkerAvatar } from "@/components/kova/WorkerAvatar";
 
 const STATUS_OPTIONS: { value: DirectoryFilters["status"]; label: string }[] = [
   { value: "", label: "All current workers" },
@@ -48,6 +50,7 @@ function DebouncedInput({ value, onCommit, ...props }: { value: string; onCommit
 
 export function WorkersPage() {
   const role = useRole();
+  const extras = useExtras();
   const freshDays = useFreshDays();
   const [params, setParams] = useSearchParams();
   const open = params.get("open");
@@ -99,6 +102,7 @@ export function WorkersPage() {
     const [skills, page] = await Promise.all([listSkills(), listWorkers(filters)]);
     return { skills, ...page };
   }, [key]);
+  const photos = useWorkerPhotos(data?.rows.map((w) => w.id) ?? []);
 
   const filtered = Boolean(filters.q || filters.skill || filters.province || filters.city || filters.status || moreCount);
   const pages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1;
@@ -113,7 +117,7 @@ export function WorkersPage() {
         title="Workers"
         description="Keep your worker information up to date."
         back="/"
-        actions={can.editWorkers(role) && (<>
+        actions={can.editWorkers(role, extras) && (<>
           {can.export(role) && <Link to="/reports" className="k-btn k-btn-outline">Export CSV</Link>}
           <Link to="/workers/parse" className="k-btn k-btn-outline"><MessageSquareText size={18} aria-hidden="true" />Parse a message</Link>
           <Link to="/workers/new" className="k-btn k-btn-primary"><Plus size={18} aria-hidden="true" />Add worker</Link>
@@ -248,8 +252,8 @@ export function WorkersPage() {
             </EmptyState>
           ) : (
             <EmptyState icon={Users} title="No workers yet"
-              action={can.editWorkers(role) && <Link to="/workers/new" className="k-btn k-btn-outline">Add worker</Link>}>
-              {can.editWorkers(role) ? "Add your first worker to start building the directory." : "Workers will appear here once they’re added."}
+              action={can.editWorkers(role, extras) && <Link to="/workers/new" className="k-btn k-btn-outline">Add worker</Link>}>
+              {can.editWorkers(role, extras) ? "Add your first worker to start building the directory." : "Workers will appear here once they’re added."}
             </EmptyState>
           )
         )}
@@ -266,9 +270,12 @@ export function WorkersPage() {
                   return (
                     <tr key={w.id}>
                       <td data-label="Name">
-                        <span>
-                          <Link className="k-row-link" to={`/workers/${w.id}`}>{w.full_name}</Link>
-                          <span className="k-cell-sub">{w.phone ?? w.email ?? "No contact recorded"}</span>
+                        <span className="k-person">
+                          <WorkerAvatar name={w.full_name} url={photos[w.id]} />
+                          <span>
+                            <Link className="k-row-link" to={`/workers/${w.id}`}>{w.full_name}</Link>
+                            <span className="k-cell-sub">{w.phone ?? w.email ?? "No contact recorded"}</span>
+                          </span>
                         </span>
                       </td>
                       <td data-label="Skills"><SkillBadges skills={w.skills} /></td>

@@ -16,27 +16,30 @@ Success measures to collect during testing: time from job requirement to usable 
 
 - Supabase backend; Vercel testing deployment.
 - All services must remain free; no paid AI, APIs, upgrades or required paid tooling.
-- Three roles: Admin, Contributor and Viewer. Contributor adds/edits workers only.
+- Five roles: Admin, Contributor, Project owner, Deployer and Viewer (Project owner and Deployer added 2026-11-17). Contributor adds/edits workers only.
 - Retain the full attached briefing’s workflow, not just a directory MVP.
 - Follow the supplied KOVA UI/UX specification; no dark mode.
 - Current authorization covers these planning files. Building/deploying the application awaits a subsequent request.
 
 ## Users and permissions
 
-| Capability | Admin | Contributor | Viewer |
-| --- | --- | --- | --- |
-| Read operational dashboard, workers, projects, applications, assignments and reports | Yes | Yes | Yes |
-| Add/edit workers, skills on worker, contact/location, availability | Yes | Yes | No |
-| Parse messages into worker drafts | Yes | Yes | No |
-| Create/edit/review applications; parse application drafts | Yes | No | No |
-| Approve/reject applications | Yes | No | No |
-| Create/edit projects and staffing requirements | Yes | No | No |
-| Create shortlists and record contact outcomes | Yes | No | No |
-| Create or transition assignments | Yes | No | No |
-| Archive records or export bulk worker data | Yes | No | No |
-| Manage access, roles, settings, skill dictionary | Yes | No | No |
-| View as another role | Yes | No | No |
-| Update own permitted profile fields / notification read state | Yes | Yes | Yes |
+| Capability | Admin | Contributor | Project owner | Deployer | Viewer |
+| --- | --- | --- | --- | --- | --- |
+| Read operational dashboard, workers, projects, applications, assignments and reports | Yes | Yes | Yes | Yes | Yes |
+| Add/edit workers, skills on worker, contact/location, availability | Yes | Yes | Switch | Switch | No |
+| Parse messages into worker drafts | Yes | Yes | Switch | Switch | No |
+| Create/edit/review applications; parse application drafts | Yes | No | No | No | No |
+| Approve/reject applications | Yes | No | No | No | No |
+| Create/edit/archive projects; set a project's owner and Deployers | Yes | No | No | No | No |
+| Add/change/remove staffing needs (request workers) | Yes | No | Own projects | No | No |
+| Create shortlists and record contact outcomes | Yes | No | No | Own projects | No |
+| Create or transition assignments | Yes | No | No | Own projects | No |
+| Export bulk worker data | Yes | No | No | No | No |
+| Manage access, roles, settings, skill dictionary | Yes | No | No | No | No |
+| View as another role | Yes | No | No | No | No |
+| Update own permitted profile fields / notification read state | Yes | Yes | Yes | Yes | Yes |
+
+**Project owner and Deployer (added 2026-11-17).** An Admin creates each project and sets its owner, an account with the Project owner role. The owner requests workers by adding or changing the project's staffing needs. There's no approval step: the request goes straight to the project's Deployers, its owner and the Admins as a notification. An Admin also gives each Deployer specific projects; there the Deployer shortlists, records contact and proposes, confirms, deploys, completes or cancels assignments. "Own projects" means the projects an Admin gave that person. Both roles read everything, like a Viewer. **Switch** means "Can also edit workers": a per-account checkbox an Admin sets in User access. It gives a Project owner or Deployer the Contributor's worker rights, and does nothing for other roles.
 
 Contributor parsing writes a worker draft only; it does not grant application permissions. Sensitive account-management information remains Admin-only. Read access to worker contact details is part of this internal-tool baseline; any later field-level privacy change must update the matrix and database policies together.
 
@@ -45,6 +48,8 @@ Contributor parsing writes a worker draft only; it does not grant application pe
 ### FR-01 Worker directory
 
 Provide manual worker creation/editing, name/skill/location/availability filters, pagination, readable profiles, current assignment and work history. Capture name, contact, primary/additional skills, province/city, preferred work areas, travel willingness, experience, availability, available-from date and last availability confirmation. Permit incomplete intake with visible missing-data warnings; require at least a name and one skill to save the initial worker record. A reachable contact is required before treating a candidate as ready to contact. Flag duplicate normalized phone/email or similar names for human review; never auto-merge.
+
+**Photos and past jobs (added 2026-11-17).** A worker can have one photo, which shows on their profile, in the directory, in Find workers results and on shortlists, falling back to their initial. Anyone who can edit the worker adds, changes or removes it. Photos are resized in the browser to 512px JPEG (which also strips EXIF location data) and stored in a private bucket readable only by signed-in, active users. Past jobs record work done before KREW (site or project, company, location, role, dates, notes); only the site or project is required, and anyone who can edit the worker manages them. The KREW work history shows each assignment's site location, start and end dates, and days on site (from deployment to completion or cancellation, counting both Manila days).
 
 ### FR-02 Find workers
 

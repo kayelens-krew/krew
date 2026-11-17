@@ -8,7 +8,7 @@ import { execSync } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-type Role = "admin" | "contributor" | "viewer";
+type Role = "admin" | "contributor" | "viewer" | "owner" | "deployer";
 
 function localEnv() {
   const out = execSync("supabase status -o env", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });

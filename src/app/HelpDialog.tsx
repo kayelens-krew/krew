@@ -10,13 +10,24 @@ const steps: Record<Role, { name: string; text: string }[]> = {
     { name: "Manage access", text: "In User access, use Add account to give someone a username and password, then share them yourself. Change roles or suspend access there too. You can’t suspend or demote yourself." },
     { name: "Keep skills up to date", text: "In Skills, add new trades, rename them, or turn off ones you no longer use. Add the words people write for each skill (English or Filipino) so the message parser recognizes them." },
     { name: "Report and export", text: "Reports show current figures. Export the worker list as CSV from Reports — it holds contact details, so store it securely." },
-    { name: "Check other roles", text: "Use View as on Your profile to see the screens a Contributor or Viewer gets. You stay signed in as yourself." },
+    { name: "Check other roles", text: "Use View as on Your profile to see the screens another role gets. You stay signed in as yourself." },
+    { name: "Set up project teams", text: "On each project, choose its Project owner and add its Deployers. Owners request workers; Deployers assign them. In User access, tick Can also edit workers to let an owner or Deployer update workers too." },
   ],
   contributor: [
     { name: "Find workers", text: "Search by skill, location and start date to see who fits and who needs a call." },
     { name: "Add and update workers", text: "Add workers by hand or paste a message into the parser, review the fields, then save." },
     { name: "Keep availability fresh", text: "Use Update availability to confirm workers you’ve spoken to recently." },
     { name: "Stay informed", text: "The bell lists changes made by others. Reports show current figures for skills, availability and staffing." },
+  ],
+  owner: [
+    { name: "Request workers", text: "Open one of your projects and add a staffing need: the skill and how many workers. Change the number any time; the project’s Deployers are told right away." },
+    { name: "Follow progress", text: "The project shows who is proposed, confirmed and deployed for each need. The bell tells you when workers are assigned." },
+    { name: "Need a change?", text: "Ask an Admin to edit the project’s details or its Deployers." },
+  ],
+  deployer: [
+    { name: "See what’s needed", text: "Open one of your projects. Each staffing need shows how many workers are still missing; the bell tells you when the owner asks for more." },
+    { name: "Find and assign workers", text: "Use Find workers on a need, shortlist and call candidates, then propose the ones who agree. Move them through Confirmed, Deployed and Completed." },
+    { name: "Only your projects", text: "You can assign workers on the projects an Admin gave you. Everything else is read-only." },
   ],
   viewer: [
     { name: "Find workers", text: "Search by skill, location and start date. You can view results but not change records." },

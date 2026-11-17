@@ -4,19 +4,21 @@ import { ListPlus, UserPlus } from "lucide-react";
 import { Notice } from "@/components/kova/Notice";
 import { useRole } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
-import { can } from "@/lib/roles";
 import { formatDay } from "@/lib/time";
 import { FindWorkersPage, type RowActions } from "@/features/matching/FindWorkersPage";
 import { addToShortlist, createAssignment, createShortlist, getProject, getShortlist, type Project } from "./api";
 import { ShortlistView } from "./ShortlistView";
+import { useProjectRights } from "./rights";
 
-/** Find workers with Admin actions: shortlist any result; propose when searching for a project. */
+/** Find workers with Admin or Deployer actions: shortlist results; propose when searching for a project.
+ * A Deployer acts only when searching for one of their projects. */
 export function FindWorkersRoute() {
   const role = useRole();
   const [params, setParams] = useSearchParams();
-  const admin = can.manageAssignments(role);
+  const rights = useProjectRights();
   const projectId = params.get("project");
   const shortlistId = params.get("shortlist");
+  const canAct = projectId ? rights.canDeploy(projectId) : role === "admin";
   const [project, setProject] = useState<Project | null>(null);
   const [onList, setOnList] = useState<Set<string>>(new Set());
   const [proposed, setProposed] = useState<Set<string>>(new Set());
@@ -24,16 +26,16 @@ export function FindWorkersRoute() {
   const [notice, setNotice] = useState<{ tone: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
-    if (!admin || !projectId) { setProject(null); return; }
+    if (!canAct || !projectId) { setProject(null); return; }
     getProject(projectId).then((d) => setProject(d.project)).catch(() => setProject(null));
-  }, [admin, projectId]);
+  }, [canAct, projectId]);
 
   useEffect(() => {
-    if (!admin || !shortlistId) { setOnList(new Set()); return; }
+    if (!canAct || !shortlistId) { setOnList(new Set()); return; }
     getShortlist(shortlistId).then((d) => setOnList(new Set(d.items.map((i) => i.worker_id)))).catch(() => undefined);
-  }, [admin, shortlistId]);
+  }, [canAct, shortlistId]);
 
-  if (!admin) return <FindWorkersPage />;
+  if (!canAct) return <FindWorkersPage />;
 
   const rowActions: RowActions = (hit, q) => (
     <div className="k-toolbar-row">

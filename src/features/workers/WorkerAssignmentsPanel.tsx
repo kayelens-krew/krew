@@ -8,7 +8,7 @@ import { When } from "@/components/kova/When";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useRole } from "@/lib/auth";
 import { can } from "@/lib/roles";
-import { formatDay } from "@/lib/time";
+import { formatDay, manilaDate, onSiteDays } from "@/lib/time";
 import { ACTIVE, assignmentStatusLabel, contactOutcomeLabel, recordContact, workerAssignments } from "@/features/operations/api";
 import { ContactDialog } from "@/features/operations/ShortlistView";
 
@@ -30,13 +30,24 @@ export function WorkerAssignmentsPanel({ worker }: { worker: { id: string; full_
             : <p className="k-helper" style={{ margin: 0 }}>Not currently assigned.</p>}
           {data.assignments.length > 0 && (
             <ul className="k-activity">
-              {data.assignments.map((a) => (
-                <li key={a.id}>
-                  <Link to={`/projects/${a.project_id}`}>{a.project_name}</Link> · {a.skill_label} · from {formatDay(a.start_date)}{" "}
-                  <StatusPill status={a.dismissed ? "Dismissed" : assignmentStatusLabel[a.status]} />
-                  {a.cancel_reason && <span className="k-cell-sub">{a.cancel_reason}</span>}
-                </li>
-              ))}
+              {data.assignments.map((a) => {
+                const where = [a.site_city, a.site_province].filter(Boolean).join(", ");
+                const endedAt = a.completed_at ?? a.cancelled_at;
+                const ended = endedAt ? manilaDate(new Date(endedAt)) : a.end_date;
+                const days = onSiteDays(a);
+                const span = `${formatDay(a.start_date)}${ended ? ` – ${formatDay(ended)}` : endedAt === null && ACTIVE.includes(a.status) ? " – now" : ""}`;
+                return (
+                  <li key={a.id}>
+                    <Link to={`/projects/${a.project_id}`}>{a.project_name}</Link> · {a.skill_label}{" "}
+                    <StatusPill status={a.dismissed ? "Dismissed" : assignmentStatusLabel[a.status]} />
+                    <span className="k-cell-sub">
+                      {[where, span, days != null && `${days} ${days === 1 ? "day" : "days"} on site${a.status === "deployed" ? " so far" : ""}`]
+                        .filter(Boolean).join(" · ")}
+                    </span>
+                    {a.cancel_reason && <span className="k-cell-sub">{a.cancel_reason}</span>}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

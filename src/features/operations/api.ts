@@ -134,6 +134,8 @@ export interface Project {
   notes: string | null;
   archived_at: string | null;
   archived_reason: string | null;
+  /** The Project owner account, if one is set. */
+  owner_id: string | null;
   updated_at: string;
 }
 
@@ -208,6 +210,39 @@ export async function setRequirement(projectId: string, skillId: string, headcou
 
 export async function removeRequirement(id: string) {
   must(await db().from("project_requirements").delete().eq("id", id));
+}
+
+// ---------------------------------------------------------------------------
+// Project team: one owner and any number of Deployers (Admin-managed)
+// ---------------------------------------------------------------------------
+export interface TeamMember {
+  user_id: string;
+  display_name: string;
+  part: "owner" | "deployer";
+}
+
+export async function getProjectTeam(projectId: string) {
+  return must(await db().rpc("project_team", { p_project_id: projectId })) as TeamMember[];
+}
+
+/** Active accounts that can be given a project (Admin only: profiles are private to Admins). */
+export async function listTeamCandidates() {
+  const res = await db().from("profiles").select("id, display_name, email, role")
+    .in("role", ["owner", "deployer"]).eq("active", true).order("display_name");
+  return must(res) as { id: string; display_name: string; email: string; role: "owner" | "deployer" }[];
+}
+
+export async function setProjectOwner(projectId: string, ownerId: string | null) {
+  must(await db().from("projects").update({ owner_id: ownerId }).eq("id", projectId));
+}
+
+export async function addProjectDeployer(projectId: string, userId: string) {
+  const res = await db().from("project_deployers").insert({ project_id: projectId, user_id: userId });
+  if (res.error && (res.error as { code?: string }).code !== "23505") throw res.error;
+}
+
+export async function removeProjectDeployer(projectId: string, userId: string) {
+  must(await db().from("project_deployers").delete().eq("project_id", projectId).eq("user_id", userId));
 }
 
 export async function archiveProject(id: string, reason: string) {

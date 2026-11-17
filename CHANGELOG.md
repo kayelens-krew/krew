@@ -4,14 +4,21 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
-Migrations `0010` and `0011` are already applied to the cloud project `kayelens-workforce`.
+## v0.6.0 — 2026-11-17
+
+Refinement release on the way to `v1.0.0`, which still waits on the supervisor's live testing. Deployed from `master` after PR #10. Migrations `0010`–`0014` are applied to the cloud project `kayelens-workforce`, and the `create-account` Edge Function is redeployed with the new roles.
 
 ### Added
+- **Worker photos.** Add, change or remove a worker's photo on their profile; it shows there and next to their name in Workers, Find workers and shortlists (their initial when there's none). Photos are shrunk before upload and kept private to signed-in users. Migration `0014`.
+- **Past jobs.** Record sites or projects a worker did before KREW (company, location, role, dates, notes) on their profile. The KREW work history now also shows each assignment's site, dates and days on site.
+- Two new roles. A **Project owner** requests workers for the projects an Admin gives them by adding or changing staffing needs. A **Deployer** finds, shortlists and assigns workers on the projects an Admin gives them (propose, confirm, deploy, complete, cancel). Both can see everything, like a Viewer. An Admin picks each project's owner and Deployers in its new Team panel. A request notifies that project's Deployers and the Admins right away. Migrations `0012` and `0013`.
+- **Can also edit workers**: a checkbox in User access that lets a Project owner or Deployer add and update workers like a Contributor.
 - The notification bell updates live: a new notification, or one read in another tab, shows within a moment without a refresh (Supabase Realtime, migration `0011`). Realtime applies the existing RLS, so each person only receives their own notifications.
 - Workers have an expected daily rate, own tools/PPE, languages, certifications (with optional expiry dates) and an emergency contact. They show on the worker profile and are included in the CSV export.
 - The worker directory has more filters: several skills at once (a worker must have all of them), sorting, an option to include preferred work areas, and a **More filters** section (experience, available by, assignment, max daily rate, certification, language, willing to travel, has contact details, own tools). Expired certifications don't count for the certification filter.
 
 ### Changed
+- Every screen now uses the same look as the sidebar and Home: one blue, the Inter font, rounder panels with soft shadows, dotted status pills, clearer field borders and focus rings, and blurred dialog backdrops. Only the look changed: no features, wording or layouts.
 - Renamed to **KREW — Kayelen’s Records & Employee Workspace**, with the same brand lockup and favicon as KOVA.
 - Location fields everywhere ask for the province first; city suggestions are then limited to that province.
 - The README has a manual backup procedure, and the docs use the KREW name.
