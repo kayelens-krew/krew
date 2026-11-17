@@ -357,7 +357,8 @@ a { color: var(--primary); }
 /* ---------- Popover ---------- */
 .k-popover {
   position: absolute; right: 0; top: calc(100% + 8px); width: 340px;
-  max-width: calc(100vw - 24px); background: var(--popover); border: 1px solid var(--border); border-radius: var(--r-panel); z-index: 40; overflow: hidden;
+  max-width: calc(100vw - 24px); background: var(--popover); border: 1px solid var(--border); border-radius: var(--r-lg); z-index: 40; overflow: hidden;
+  box-shadow: var(--shadow-hover);
 }
 .k-popover-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); }
 .k-link-btn { border: 0; background: none; color: var(--primary); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; padding: 4px; }
@@ -438,8 +439,14 @@ a { color: var(--primary); }
 /* ---------- Dialogs (shadcn composed with KOVA styling) ---------- */
 .k-dialog {
   background: var(--card); color: var(--foreground); border: 1px solid var(--border);
-  border-radius: var(--r-panel); padding: 28px; box-shadow: none; max-width: min(520px, calc(100% - 2rem));
+  border-radius: var(--r-xl); padding: 28px; box-shadow: var(--shadow-dialog); max-width: min(520px, calc(100% - 2rem));
   max-height: calc(100vh - 2rem); overflow-y: auto; gap: 18px;
+  /* Chrome: stops stale text when a centred, translated dialog reflows */
+  will-change: transform; backface-visibility: hidden;
+}
+/* Overlay for shadcn Dialog and AlertDialog (primitives stay untouched) */
+[data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"] {
+  background: var(--overlay); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
 }
 .k-dialog-wide { max-width: min(760px, calc(100% - 2rem)); }
 .k-dialog-head { text-align: left; place-items: start; }
