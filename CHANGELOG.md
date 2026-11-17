@@ -4,9 +4,11 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
-Migrations `0010` and `0011` are already applied to the cloud project `kayelens-workforce`.
+Migrations `0010` and `0011` are already applied to the cloud project `kayelens-workforce`. **Migrations `0012` and `0013` are not applied yet**, and the `create-account` Edge Function needs redeploying with them.
 
 ### Added
+- Two new roles. A **Project owner** requests workers for the projects an Admin gives them by adding or changing staffing needs. A **Deployer** finds, shortlists and assigns workers on the projects an Admin gives them (propose, confirm, deploy, complete, cancel). Both can see everything, like a Viewer. An Admin picks each project's owner and Deployers in its new Team panel. A request notifies that project's Deployers and the Admins right away. Migrations `0012` and `0013`.
+- **Can also edit workers**: a checkbox in User access that lets a Project owner or Deployer add and update workers like a Contributor.
 - The notification bell updates live: a new notification, or one read in another tab, shows within a moment without a refresh (Supabase Realtime, migration `0011`). Realtime applies the existing RLS, so each person only receives their own notifications.
 - Workers have an expected daily rate, own tools/PPE, languages, certifications (with optional expiry dates) and an emergency contact. They show on the worker profile and are included in the CSV export.
 - The worker directory has more filters: several skills at once (a worker must have all of them), sorting, an option to include preferred work areas, and a **More filters** section (experience, available by, assignment, max daily rate, certification, language, willing to travel, has contact details, own tools). Expired certifications don't count for the certification filter.

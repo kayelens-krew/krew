@@ -8,7 +8,7 @@ import { StatusPill } from "@/components/kova/StatusPill";
 import { EmptyState } from "@/components/kova/EmptyState";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useFreshDays } from "@/hooks/useSettings";
-import { useRole } from "@/lib/auth";
+import { useExtras, useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { can } from "@/lib/roles";
 import { ProvinceCityFields } from "@/components/ProvinceCityFields";
@@ -48,6 +48,7 @@ function DebouncedInput({ value, onCommit, ...props }: { value: string; onCommit
 
 export function WorkersPage() {
   const role = useRole();
+  const extras = useExtras();
   const freshDays = useFreshDays();
   const [params, setParams] = useSearchParams();
   const open = params.get("open");
@@ -113,7 +114,7 @@ export function WorkersPage() {
         title="Workers"
         description="Keep your worker information up to date."
         back="/"
-        actions={can.editWorkers(role) && (<>
+        actions={can.editWorkers(role, extras) && (<>
           {can.export(role) && <Link to="/reports" className="k-btn k-btn-outline">Export CSV</Link>}
           <Link to="/workers/parse" className="k-btn k-btn-outline"><MessageSquareText size={18} aria-hidden="true" />Parse a message</Link>
           <Link to="/workers/new" className="k-btn k-btn-primary"><Plus size={18} aria-hidden="true" />Add worker</Link>
@@ -248,8 +249,8 @@ export function WorkersPage() {
             </EmptyState>
           ) : (
             <EmptyState icon={Users} title="No workers yet"
-              action={can.editWorkers(role) && <Link to="/workers/new" className="k-btn k-btn-outline">Add worker</Link>}>
-              {can.editWorkers(role) ? "Add your first worker to start building the directory." : "Workers will appear here once they’re added."}
+              action={can.editWorkers(role, extras) && <Link to="/workers/new" className="k-btn k-btn-outline">Add worker</Link>}>
+              {can.editWorkers(role, extras) ? "Add your first worker to start building the directory." : "Workers will appear here once they’re added."}
             </EmptyState>
           )
         )}

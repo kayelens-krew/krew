@@ -10,7 +10,7 @@ import { When } from "@/components/kova/When";
 import { ConfirmDialog } from "@/components/kova/Dialogs";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useFreshDays } from "@/hooks/useSettings";
-import { useRole } from "@/lib/auth";
+import { useExtras, useRole } from "@/lib/auth";
 import { availabilityView } from "@/lib/availability";
 import { can } from "@/lib/roles";
 import { formatDate, formatDateTime, formatDay, manilaDate } from "@/lib/time";
@@ -21,6 +21,7 @@ import { WorkerAssignmentsPanel } from "./WorkerAssignmentsPanel";
 export function WorkerProfilePage() {
   const { id = "" } = useParams();
   const role = useRole();
+  const extras = useExtras();
   const freshDays = useFreshDays();
   const location = useLocation();
   const [notice, setNotice] = useState<string | null>((location.state as { notice?: string } | null)?.notice ?? null);
@@ -50,7 +51,7 @@ export function WorkerProfilePage() {
     );
   }
   const a = availabilityView(w, freshDays);
-  const editable = can.editWorkers(role) && (!w.archived_at || role === "admin");
+  const editable = can.editWorkers(role, extras) && (!w.archived_at || role === "admin");
 
   return (
     <div className="worker-profile">

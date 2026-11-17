@@ -2,13 +2,13 @@ import {
   BarChart3, Briefcase, CalendarCheck, ClipboardList, FileText, LayoutDashboard, Search, ShieldCheck, Tags, Users,
   type LucideIcon,
 } from "lucide-react";
-import { can, type Role } from "@/lib/roles";
+import { can, type Extras, type Role } from "@/lib/roles";
 
 export interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
-  show: (r: Role) => boolean;
+  show: (r: Role, x: Extras) => boolean;
   group: NavGroup;
 }
 

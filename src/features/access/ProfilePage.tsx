@@ -5,7 +5,7 @@ import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { useAuth, useRealRole } from "@/lib/auth";
 import { friendlyError, must } from "@/lib/errors";
-import { roleLabel } from "@/lib/roles";
+import { roleLabel, type Role } from "@/lib/roles";
 import { accountLabel } from "@/lib/accounts";
 import { supabase } from "@/lib/supabase";
 
@@ -102,9 +102,11 @@ export function ProfilePage() {
                 <p className="k-helper" style={{ margin: 0 }}>See the app as another role would. Your access doesn’t change and everything you do is still recorded as you.</p>
                 <div className="k-field">
                   <label className="k-label" htmlFor="pf-viewas">Show screens as</label>
-                  <select id="pf-viewas" className="k-select" value={previewRole ?? "admin"} onChange={(e) => setPreviewRole(e.target.value === "admin" ? null : e.target.value as "contributor" | "viewer")}>
+                  <select id="pf-viewas" className="k-select" value={previewRole ?? "admin"} onChange={(e) => setPreviewRole(e.target.value === "admin" ? null : e.target.value as Role)}>
                     <option value="admin">Admin (you)</option>
                     <option value="contributor">Contributor</option>
+                    <option value="owner">Project owner</option>
+                    <option value="deployer">Deployer</option>
                     <option value="viewer">Viewer</option>
                   </select>
                 </div>

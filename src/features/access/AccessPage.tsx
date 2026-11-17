@@ -11,7 +11,7 @@ import { RequireRole } from "@/app/RequireAuth";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useAuth } from "@/lib/auth";
 import { friendlyError, must } from "@/lib/errors";
-import { can, roleLabel, type Role } from "@/lib/roles";
+import { can, canTakeContribute, roleLabel, roles, type Role } from "@/lib/roles";
 import { accountLabel, usernameError } from "@/lib/accounts";
 import { supabase } from "@/lib/supabase";
 import { formatDate } from "@/lib/time";
@@ -21,7 +21,7 @@ interface Account extends Profile { created_at: string }
 
 async function listAccounts(): Promise<Account[]> {
   if (!supabase) throw new Error("Supabase is not configured");
-  return must(await supabase.from("profiles").select("id, email, display_name, role, active, created_at")
+  return must(await supabase.from("profiles").select("id, email, display_name, role, active, can_contribute, created_at")
     .order("active").order("display_name").limit(500)) as Account[];
 }
 
@@ -31,6 +31,11 @@ async function setRole(id: string, role: Role) {
 
 async function setActive(id: string, active: boolean) {
   must(await supabase!.rpc("set_user_active", { p_user_id: id, p_active: active }));
+}
+
+/** "Can also edit workers" for a Project owner or Deployer. */
+async function setContribute(id: string, value: boolean) {
+  must(await supabase!.rpc("set_user_can_contribute", { p_user_id: id, p_value: value }));
 }
 
 export function AccessPage() {
@@ -93,7 +98,7 @@ function UserAccess() {
             <label className="k-label" htmlFor="u-role">Role</label>
             <select id="u-role" className="k-select" value={roleFilter} onChange={(e) => update("role", e.target.value)}>
               <option value="">Any role</option>
-              {(Object.keys(roleLabel) as Role[]).map((r) => <option key={r} value={r}>{roleLabel[r]}</option>)}
+              {roles.map((r) => <option key={r} value={r}>{roleLabel[r]}</option>)}
             </select>
           </div>
           <div className="k-field">
@@ -118,14 +123,27 @@ function UserAccess() {
                     <tr key={a.id} id={`acct-${a.id}`} style={a.id === highlight ? { background: "var(--accent)" } : undefined}>
                       <td data-label="Person"><span><strong>{a.display_name || "No name"}</strong>{self && " (you)"}<span className="k-cell-sub">{accountLabel(a.email)} · added {formatDate(new Date(a.created_at))}</span></span></td>
                       <td data-label="Role">
-                        {self ? roleLabel[a.role] : (
-                          <>
+                        {self ? (
+                          <span>{roleLabel[a.role]}{canTakeContribute(a.role) && a.can_contribute && <span className="k-cell-sub">Can also edit workers</span>}</span>
+                        ) : (
+                          <span style={{ display: "grid", gap: 4 }}>
                             <label className="sr-only" htmlFor={`role-${a.id}`}>Role for {a.display_name || accountLabel(a.email)}</label>
                             <select id={`role-${a.id}`} className="k-select" style={{ minWidth: 150 }} value={a.role} disabled={busy === a.id}
                               onChange={(e) => void run(a, () => setRole(a.id, e.target.value as Role), `${a.display_name || accountLabel(a.email)} is now ${roleLabel[e.target.value as Role]}.`)}>
-                              {(Object.keys(roleLabel) as Role[]).map((r) => <option key={r} value={r}>{roleLabel[r]}</option>)}
+                              {roles.map((r) => <option key={r} value={r}>{roleLabel[r]}</option>)}
                             </select>
-                          </>
+                            {canTakeContribute(a.role) && (
+                              <label className="k-check" style={{ fontSize: 14 }}>
+                                <input type="checkbox" checked={a.can_contribute} disabled={busy === a.id}
+                                  onChange={(e) => {
+                                    const on = e.target.checked;
+                                    const who = a.display_name || accountLabel(a.email);
+                                    void run(a, () => setContribute(a.id, on), on ? `${who} can now add and edit workers too.` : `${who} can no longer edit workers.`);
+                                  }} />
+                                Can also edit workers
+                              </label>
+                            )}
+                          </span>
                         )}
                       </td>
                       <td data-label="Access"><StatusPill status={a.active ? "Active" : "No access"} tone={a.active ? "active" : "pending"} /></td>
@@ -235,6 +253,8 @@ function AddAccountDialog({ open, onOpenChange, onCreated }: {
           <select id="na-role" className="k-select" value={role} onChange={(e) => setRole(e.target.value as Role)}>
             <option value="viewer">Viewer — can look, not change</option>
             <option value="contributor">Contributor — adds and updates workers</option>
+            <option value="owner">Project owner — requests workers for their projects</option>
+            <option value="deployer">Deployer — assigns workers to their projects</option>
             <option value="admin">Admin — everything, including accounts</option>
           </select>
         </div>

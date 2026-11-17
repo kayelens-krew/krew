@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { CircleHelp, LogOut, X } from "lucide-react";
-import { useAuth, useRealRole, useRole } from "@/lib/auth";
+import { useAuth, useExtras, useRealRole, useRole } from "@/lib/auth";
 import { roleLabel } from "@/lib/roles";
 import { activeItem, navGroups, navItems } from "./navItems";
 
@@ -18,7 +18,8 @@ export function Sidebar({ open, onClose, onHelp, onSignOut, signingOut }: {
   const realRole = useRealRole();
   const { pathname } = useLocation();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const items = navItems.filter((i) => i.show(role));
+  const extras = useExtras();
+  const items = navItems.filter((i) => i.show(role, extras));
   const active = activeItem(items, pathname);
   const previewing = realRole === "admin" && previewRole;
   const name = profile?.display_name?.trim() || "Account";

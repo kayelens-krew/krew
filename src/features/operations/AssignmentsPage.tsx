@@ -7,11 +7,10 @@ import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
 import { EmptyState } from "@/components/kova/EmptyState";
 import { useScreenData } from "@/hooks/useScreenData";
-import { useRole } from "@/lib/auth";
-import { can } from "@/lib/roles";
 import { formatDay } from "@/lib/time";
 import { assignmentStatusLabel, listAssignments, listProjects, type AssignmentStatus } from "./api";
 import { AssignmentActions } from "./shared";
+import { useProjectRights } from "./rights";
 
 type Filter = AssignmentStatus | "active" | "all";
 const FILTERS: { value: Filter; label: string }[] = [
@@ -21,8 +20,8 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 export function AssignmentsPage() {
-  const role = useRole();
-  const admin = can.manageAssignments(role);
+  const rights = useProjectRights();
+  const showActions = rights.deploysAny;
   const [params, setParams] = useSearchParams();
   const status = (FILTERS.some((f) => f.value === params.get("status")) ? params.get("status") : "active") as Filter;
   const project = params.get("project") ?? "";
@@ -70,13 +69,13 @@ export function AssignmentsPage() {
         {!data && loading && <p className="k-helper" role="status" style={{ padding: 25 }}>Loading…</p>}
         {data && data.rows.length === 0 && (
           <EmptyState icon={ClipboardList} title="No assignments here">
-            {admin ? "Propose workers from Find workers or a project’s staffing needs." : "Assignments will appear here once an Admin proposes workers."}
+            {showActions ? "Propose workers from Find workers or a project’s staffing needs." : "Assignments will appear here once workers are proposed."}
           </EmptyState>
         )}
         {data && data.rows.length > 0 && (
           <div className="k-table-wrap">
             <table className="k-table">
-              <thead><tr><th scope="col">Worker</th><th scope="col">Project</th><th scope="col">Role</th><th scope="col">Start</th><th scope="col">Status</th>{admin && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
+              <thead><tr><th scope="col">Worker</th><th scope="col">Project</th><th scope="col">Role</th><th scope="col">Start</th><th scope="col">Status</th>{showActions && <th scope="col"><span className="sr-only">Actions</span></th>}</tr></thead>
               <tbody>
                 {data.rows.map((a) => (
                   <tr key={a.id}>
@@ -85,7 +84,7 @@ export function AssignmentsPage() {
                     <td data-label="Role">{a.skill_label}</td>
                     <td data-label="Start">{formatDay(a.start_date)}</td>
                     <td data-label="Status"><span><StatusPill status={a.dismissed ? "Dismissed" : assignmentStatusLabel[a.status]} />{a.cancel_reason && <span className="k-cell-sub">{a.cancel_reason}</span>}</span></td>
-                    {admin && <td data-label="Actions"><AssignmentActions a={a} onDone={async (m) => { setNotice(m); setActionError(null); await reload(); }} onError={setActionError} /></td>}
+                    {showActions && <td data-label="Actions">{rights.canDeploy(a.project_id) && <AssignmentActions a={a} onDone={async (m) => { setNotice(m); setActionError(null); await reload(); }} onError={setActionError} />}</td>}
                   </tr>
                 ))}
               </tbody>

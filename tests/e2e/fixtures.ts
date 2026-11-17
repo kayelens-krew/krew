@@ -2,7 +2,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
 import { backdateConfirmation, service } from "../db/helpers";
 
-export type Role = "admin" | "contributor" | "viewer";
+export type Role = "admin" | "contributor" | "viewer" | "owner" | "deployer";
 
 /** Creates a throwaway local account (username sign-in) with a random password. */
 export async function makeUser(role: Role, name = `E2E ${role}`) {

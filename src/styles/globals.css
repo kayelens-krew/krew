@@ -599,6 +599,8 @@ a { color: var(--primary); }
 }
 .k-app[data-role="contributor"] { --role-from: #136f7c; --role-to: #0b4650; --role-accent: #11697a; --role-accent-bg: #e6f4f6; }
 .k-app[data-role="viewer"] { --role-from: #5b3fb0; --role-to: #33236e; --role-accent: #5b3fb0; --role-accent-bg: #f0ecfb; }
+.k-app[data-role="owner"] { --role-from: #8a5410; --role-to: #55330a; --role-accent: #8a5410; --role-accent-bg: #fbf1e3; }
+.k-app[data-role="deployer"] { --role-from: #4a6633; --role-to: #2c3d1f; --role-accent: #3f5a2b; --role-accent-bg: #edf3e8; }
 .k-app > .k-main { flex: 1 0 auto; }
 
 .k-sidebar {
