@@ -6,17 +6,25 @@ to your account.
 
 ## Roles at a glance
 
-| Feature | Admin | Contributor | Viewer |
-| --- | --- | --- | --- |
-| Dashboard, reports, worker search and operational records | View and manage | View | View |
-| Worker details, skills, contact information and location | View and edit | View and edit | View |
-| Worker availability | View and edit | View and edit | View |
-| Applications | Review and decide | View | View |
-| Projects and sites | Manage | View | View |
-| Assignments | Manage | View | View |
-| User accounts and access | Manage | No access | No access |
-| Skill catalog | Manage | No access | No access |
-| Export | Yes | No | No |
+| Feature | Admin | Contributor | Project owner | Deployer | Viewer |
+| --- | --- | --- | --- | --- | --- |
+| Dashboard, reports, worker search and operational records | View and manage | View | View | View | View |
+| Worker details, photo, past jobs, skills, contact information and location | View and edit | View and edit | View* | View* | View |
+| Worker availability | View and edit | View and edit | View* | View* | View |
+| Applications | Review and decide | View | View | View | View |
+| Projects and sites | Manage | View | View | View | View |
+| Staffing needs (how many workers a project needs) | Manage | View | Manage on own projects | View | View |
+| Shortlists, contact records and assignments | Manage | View | View | Manage on own projects | View |
+| User accounts and access | Manage | No access | No access | No access | No access |
+| Skill catalog | Manage | No access | No access | No access | No access |
+| Export | Yes | No | No | No | No |
+
+\* An Admin can turn on **Can also edit workers** for a Project owner or Deployer.
+They can then add and edit workers, photos, past jobs and availability like a
+Contributor.
+
+"Own projects" means the projects an Admin gave that person: a project has one
+Project owner and any number of Deployers.
 
 The app also provides **Your profile** to users for their own permitted profile
 and password changes. Role and active access status are managed by an Admin.
@@ -40,9 +48,24 @@ people responsible for the full workforce workflow.
 5. Use **Set password** when a user needs a password reset. Users can also
    change their password in **Your profile**.
 6. Change another user's role or suspend/restore access when required.
+7. For a Project owner or Deployer who should also keep worker records up to
+   date, tick **Can also edit workers** under their role.
 
 You cannot change your own account through User access, and the last active
 Admin cannot be suspended or removed.
+
+#### Set up a project's team
+
+1. Give the people involved the **Project owner** or **Deployer** role in
+   **User access**.
+2. Open the project in **Projects & sites**.
+3. In the **Team** panel, choose the **Project owner**. Only accounts with that
+   role are listed.
+4. Under **Add a Deployer**, choose each person who will assign workers to this
+   project, then select **Add Deployer**. Use **Remove** to take someone off.
+
+The owner and each Deployer get a notification when you add them. Changing a
+person's role removes their project rights straight away.
 
 #### Review applications
 
@@ -59,7 +82,9 @@ Approval is protected against duplicate worker creation.
 1. Open **Workers** or **Find workers** and search by name, skill or location.
 2. Review the worker's information before editing.
 3. Update contact details, location, skills or availability as needed.
-4. Archive workers who are no longer active rather than deleting records.
+4. Add or change the worker's photo, and record past jobs (see
+   [Worker photos and past jobs](#worker-photos-and-past-jobs)).
+5. Archive workers who are no longer active rather than deleting records.
 
 #### Manage projects and assignments
 
@@ -100,7 +125,8 @@ cannot make administrative decisions or change those records.
 4. Keep changes accurate and relevant to workforce operations.
 
 Contributors can edit worker skills, but cannot manage the system-wide Skills
-catalog.
+catalog. You can also add the worker's photo and past jobs; see
+[Worker photos and past jobs](#worker-photos-and-past-jobs).
 
 #### Update availability
 
@@ -122,6 +148,79 @@ catalog.
 Contributors cannot manage accounts or roles, approve or reject applications,
 manage projects or assignments, administer the skill catalog, archive workers,
 or export records. Escalate those tasks to an Admin.
+
+## Project owner
+
+Project owners request workers for the projects an Admin gave them. You decide
+what each project needs; Deployers find and assign the workers.
+
+### Common tasks
+
+#### Request workers for your project
+
+1. Open **Projects & sites** and select your project. Your projects show you in
+   the **Team** panel as the Project owner.
+2. In **Staffing needs**, choose the **Skill**, enter how many **Workers
+   needed**, and select **Add need**.
+3. To change a number, edit it in the box beside the need and click outside
+   the box. To drop a need nobody is assigned to yet, select its remove button.
+
+There's no approval step. The project's Deployers and the Admins are notified
+as soon as you add or change a need.
+
+#### Follow progress
+
+1. Open your project. Each staffing need shows how many workers are proposed,
+   confirmed and deployed, and how many are still missing.
+2. **Assigned workers** lists who is on the project now.
+3. The bell tells you when workers are proposed, confirmed or deployed.
+
+### Project owner boundaries
+
+You can't edit the project's details, archive it, or choose its Deployers; ask
+an Admin. You can't find, shortlist or assign workers; that's the Deployer's
+job. You can view all other records, like a Viewer. If an Admin turned on
+**Can also edit workers** for you, you can also add and update workers like a
+Contributor.
+
+## Deployer
+
+Deployers find workers and assign them to the projects an Admin gave them.
+
+### Common tasks
+
+#### See what's needed
+
+1. Open **Projects & sites** and select a project. Your projects list you in the
+   **Team** panel under Deployers.
+2. **Staffing needs** shows each skill and how many workers are still missing
+   ("2 short"). The bell tells you when the owner adds or changes a need.
+
+#### Find and propose workers
+
+1. On a staffing need that's short, select **Find …** (for example **Find
+   masons**). The search opens with the project's skill, location and start
+   date filled in.
+2. Review the matches. Use **Shortlist** to collect candidates, and **Record
+   contact** after you call or message someone.
+3. Select **Propose** for a worker who agrees. They're reserved for this project
+   and can't be assigned elsewhere.
+
+#### Move workers through the assignment
+
+1. Open the project, or **Assignments**.
+2. Use **Mark confirmed** once the worker confirms, **Mark deployed** when they
+   start on site, and **Mark completed** when the work is done.
+3. Use **Cancel assignment** or **Dismiss worker** when needed, and give the
+   reason.
+
+### Deployer boundaries
+
+You can only shortlist, record contact and assign on your own projects; on
+other projects these buttons don't appear. You can't change staffing needs
+(that's the owner's or an Admin's job), project details or teams. You can view
+all other records, like a Viewer. If an Admin turned on **Can also edit
+workers** for you, you can also add and update workers like a Contributor.
 
 ## Viewer
 
@@ -157,6 +256,24 @@ Viewers cannot edit workers or availability, make application decisions, change
 project or assignment state, manage accounts or skills, or export records.
 Ask an Admin or Contributor to correct information or make an operational
 change.
+
+## Worker photos and past jobs
+
+Anyone who can edit workers (Admin, Contributor, or a Project owner or Deployer
+with **Can also edit workers**) can do the following on a worker's profile.
+
+- **Photo:** select **Add photo** (or **Change photo**) and pick a JPG, PNG or
+  WebP image. It's shrunk before upload, and any location data from the phone
+  is removed. The photo shows on the profile and next to the worker's name in
+  **Workers**, **Find workers** and shortlists. Select **Remove photo** to take
+  it off. Only signed-in KREW users can see photos.
+- **Past jobs:** in the **Past jobs** panel, select **Add past job** to record a
+  site or project they worked on before KREW: company, location, role, dates
+  and notes. Only the site or project name is required. Use **Edit** or
+  **Remove** to change one.
+
+The **Work history** panel lists the worker's KREW assignments automatically,
+with each site, its dates and how many days they were on site.
 
 ## Access and help
 

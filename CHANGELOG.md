@@ -4,7 +4,9 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
-Migrations `0010`–`0014` are applied to the cloud project `kayelens-workforce`, and the `create-account` Edge Function is redeployed with the new roles.
+## v0.6.0 — 2026-11-17
+
+Refinement release on the way to `v1.0.0`, which still waits on the supervisor's live testing. Deployed from `master` after PR #10. Migrations `0010`–`0014` are applied to the cloud project `kayelens-workforce`, and the `create-account` Edge Function is redeployed with the new roles.
 
 ### Added
 - **Worker photos.** Add, change or remove a worker's photo on their profile; it shows there and next to their name in Workers, Find workers and shortlists (their initial when there's none). Photos are shrunk before upload and kept private to signed-in users. Migration `0014`.
