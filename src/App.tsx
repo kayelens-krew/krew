@@ -1,61 +1,69 @@
+import type { ComponentType } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { AppLoading } from "@/app/AppLoading";
 import { AppShell } from "@/app/AppShell";
 import { NotFound } from "@/app/NotFound";
 import { RequireAuth } from "@/app/RequireAuth";
+import { clearUpdateReload, RouteError } from "@/app/RouteError";
 import { SignInPage } from "@/features/auth/SignInPage";
 import { HomePage } from "@/features/home/HomePage";
-import { StyleGuidePage } from "@/features/styleguide/StyleGuidePage";
-import { WorkersPage } from "@/features/workers/WorkersPage";
-import { WorkerEditorPage } from "@/features/workers/WorkerEditor";
-import { WorkerProfilePage } from "@/features/workers/WorkerProfile";
-import { AvailabilityPage } from "@/features/workers/AvailabilityPage";
-import { ParsePage } from "@/features/parser/ParsePage";
-import { FindWorkersRoute } from "@/features/operations/FindWorkersRoute";
-import { ApplicationsPage } from "@/features/operations/ApplicationsPage";
-import { ApplicationDetailPage } from "@/features/operations/ApplicationDetail";
-import { ApplicationEditorPage, ApplicationParsePage } from "@/features/operations/ApplicationEditor";
-import { ProjectsPage } from "@/features/operations/ProjectsPage";
-import { ProjectDetailPage } from "@/features/operations/ProjectDetail";
-import { ProjectEditorPage } from "@/features/operations/ProjectEditor";
-import { AssignmentsPage } from "@/features/operations/AssignmentsPage";
-import { ShortlistPage } from "@/features/operations/ShortlistView";
-import { AccessPage } from "@/features/access/AccessPage";
-import { ProfilePage } from "@/features/access/ProfilePage";
-import { ReportsPage } from "@/features/reports/ReportsPage";
-import { SkillsPage } from "@/features/skills/SkillsPage";
 import { RefreshProvider } from "@/hooks/useRefresh";
 import { AuthProvider } from "@/lib/auth";
+
+/**
+ * Loads a screen's code the first time it's opened, so phones only download Sign-in,
+ * the shell and Home up front. While it loads, the current screen stays visible
+ * (the router waits), so there's no blank flash between screens.
+ */
+function screen<M>(load: () => Promise<M>, pick: (m: M) => ComponentType) {
+  return {
+    lazy: async () => {
+      const Component = pick(await load());
+      clearUpdateReload();
+      return { Component };
+    },
+  };
+}
+
+const workers = () => import("@/features/workers/WorkersPage");
+const workerEditor = () => import("@/features/workers/WorkerEditor");
+const workerProfile = () => import("@/features/workers/WorkerProfile");
+const applicationEditor = () => import("@/features/operations/ApplicationEditor");
+const projectEditor = () => import("@/features/operations/ProjectEditor");
 
 // Data router so useBlocker (unsaved-change protection) works.
 const router = createBrowserRouter([
   { path: "/sign-in", element: <SignInPage /> },
   {
     element: <RequireAuth><AppShell /></RequireAuth>,
+    // Shown only if the very first screen opened is one that loads on demand.
+    hydrateFallbackElement: <AppLoading />,
+    errorElement: <RouteError />,
     children: [
       { path: "/", element: <HomePage /> },
-      { path: "/workers", element: <WorkersPage /> },
-      { path: "/workers/new", element: <WorkerEditorPage /> },
-      { path: "/workers/parse", element: <ParsePage /> },
-      { path: "/find", element: <FindWorkersRoute /> },
-      { path: "/applications", element: <ApplicationsPage /> },
-      { path: "/applications/new", element: <ApplicationEditorPage /> },
-      { path: "/applications/parse", element: <ApplicationParsePage /> },
-      { path: "/applications/:id", element: <ApplicationDetailPage /> },
-      { path: "/applications/:id/edit", element: <ApplicationEditorPage /> },
-      { path: "/projects", element: <ProjectsPage /> },
-      { path: "/projects/new", element: <ProjectEditorPage /> },
-      { path: "/projects/:id", element: <ProjectDetailPage /> },
-      { path: "/projects/:id/edit", element: <ProjectEditorPage /> },
-      { path: "/assignments", element: <AssignmentsPage /> },
-      { path: "/shortlists/:id", element: <ShortlistPage /> },
-      { path: "/reports", element: <ReportsPage /> },
-      { path: "/access", element: <AccessPage /> },
-      { path: "/skills", element: <SkillsPage /> },
-      { path: "/profile", element: <ProfilePage /> },
-      { path: "/availability", element: <AvailabilityPage /> },
-      { path: "/workers/:id", element: <WorkerProfilePage /> },
-      { path: "/workers/:id/edit", element: <WorkerEditorPage /> },
-      { path: "/style-guide", element: <StyleGuidePage /> },
+      { path: "/workers", ...screen(workers, (m) => m.WorkersPage) },
+      { path: "/workers/new", ...screen(workerEditor, (m) => m.WorkerEditorPage) },
+      { path: "/workers/parse", ...screen(() => import("@/features/parser/ParsePage"), (m) => m.ParsePage) },
+      { path: "/find", ...screen(() => import("@/features/operations/FindWorkersRoute"), (m) => m.FindWorkersRoute) },
+      { path: "/applications", ...screen(() => import("@/features/operations/ApplicationsPage"), (m) => m.ApplicationsPage) },
+      { path: "/applications/new", ...screen(applicationEditor, (m) => m.ApplicationEditorPage) },
+      { path: "/applications/parse", ...screen(applicationEditor, (m) => m.ApplicationParsePage) },
+      { path: "/applications/:id", ...screen(() => import("@/features/operations/ApplicationDetail"), (m) => m.ApplicationDetailPage) },
+      { path: "/applications/:id/edit", ...screen(applicationEditor, (m) => m.ApplicationEditorPage) },
+      { path: "/projects", ...screen(() => import("@/features/operations/ProjectsPage"), (m) => m.ProjectsPage) },
+      { path: "/projects/new", ...screen(projectEditor, (m) => m.ProjectEditorPage) },
+      { path: "/projects/:id", ...screen(() => import("@/features/operations/ProjectDetail"), (m) => m.ProjectDetailPage) },
+      { path: "/projects/:id/edit", ...screen(projectEditor, (m) => m.ProjectEditorPage) },
+      { path: "/assignments", ...screen(() => import("@/features/operations/AssignmentsPage"), (m) => m.AssignmentsPage) },
+      { path: "/shortlists/:id", ...screen(() => import("@/features/operations/ShortlistView"), (m) => m.ShortlistPage) },
+      { path: "/reports", ...screen(() => import("@/features/reports/ReportsPage"), (m) => m.ReportsPage) },
+      { path: "/access", ...screen(() => import("@/features/access/AccessPage"), (m) => m.AccessPage) },
+      { path: "/skills", ...screen(() => import("@/features/skills/SkillsPage"), (m) => m.SkillsPage) },
+      { path: "/profile", ...screen(() => import("@/features/access/ProfilePage"), (m) => m.ProfilePage) },
+      { path: "/availability", ...screen(() => import("@/features/workers/AvailabilityPage"), (m) => m.AvailabilityPage) },
+      { path: "/workers/:id", ...screen(workerProfile, (m) => m.WorkerProfilePage) },
+      { path: "/workers/:id/edit", ...screen(workerEditor, (m) => m.WorkerEditorPage) },
+      { path: "/style-guide", ...screen(() => import("@/features/styleguide/StyleGuidePage"), (m) => m.StyleGuidePage) },
       { path: "*", element: <NotFound /> },
     ],
   },
