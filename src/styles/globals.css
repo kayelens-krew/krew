@@ -53,7 +53,7 @@
   --row-hover: #f5f7fd;
   --readonly: #f3f5f9;
   --table-head-text: var(--muted-foreground);
-  --focus: #89afff;
+  --focus: var(--ring);
 
   --danger: var(--error);
   --danger-hover: var(--error-fg);
@@ -134,7 +134,9 @@ body {
 }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
 a { color: var(--primary); }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* KOVA focus for custom elements: 2px ring-colored outline, 2px offset (white on dark surfaces) */
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.k-welcome :focus-visible { outline-color: #fff; }
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -198,21 +200,21 @@ a { color: var(--primary); }
 /* ---------- Buttons ---------- */
 .k-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 44px; padding: 0 18px; border-radius: var(--r-button); border: 1px solid transparent;
+  height: 44px; padding: 0 18px; border-radius: var(--r-md); border: 1px solid transparent;
   font: inherit; font-size: 15px; font-weight: 650; line-height: 1; cursor: pointer; text-decoration: none;
-  white-space: nowrap;
+  white-space: nowrap; transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
 }
 .k-btn:disabled, .k-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 .k-btn-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-primary); }
 .k-btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-.k-btn-outline { background: var(--card); color: var(--foreground); border-color: var(--input); }
-.k-btn-outline:hover:not(:disabled) { background: var(--accent); }
+.k-btn-outline { background: var(--card); color: var(--foreground); border-color: var(--border); box-shadow: var(--shadow-xs); }
+.k-btn-outline:hover:not(:disabled) { background: var(--accent); color: var(--primary); }
 .k-btn-ghost { background: transparent; color: var(--secondary-foreground); }
 .k-btn-ghost:hover:not(:disabled) { background: var(--accent); color: var(--primary); }
 .k-btn-danger { background: var(--danger); color: #fff; }
 .k-btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
-.k-btn-danger-outline { background: var(--card); color: var(--destructive); border-color: #f3c9c9; }
-.k-btn-danger-outline:hover:not(:disabled) { background: #fbe4e4; }
+.k-btn-danger-outline { background: var(--card); color: var(--error-fg); border-color: var(--error-border); }
+.k-btn-danger-outline:hover:not(:disabled) { background: var(--error-bg); }
 .k-btn-block { width: 100%; height: 50px; }
 
 /* ---------- Panels ---------- */
@@ -267,8 +269,16 @@ a { color: var(--primary); }
 .k-field { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
 .k-label { font-size: 14px; color: var(--muted-foreground); }
 .k-input, .k-select, .k-textarea {
-  width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--input); border-radius: var(--r-button);
+  width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--input); border-radius: var(--r-xs);
   background: var(--card); color: var(--foreground); font: inherit; font-size: 15px;
+  box-shadow: var(--shadow-xs); transition: border-color .15s, box-shadow .15s;
+}
+/* shadcn-style focus: ring-colored border plus a 3px ring at 50% */
+.k-input:focus, .k-select:focus, .k-textarea:focus {
+  outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+}
+.k-input[aria-invalid="true"]:focus, .k-select[aria-invalid="true"]:focus, .k-textarea[aria-invalid="true"]:focus {
+  border-color: var(--destructive); box-shadow: 0 0 0 3px color-mix(in srgb, var(--destructive) 30%, transparent);
 }
 .k-textarea { height: auto; min-height: 120px; padding: 10px 12px; resize: vertical; }
 .k-input[readonly] { background: var(--readonly); }
