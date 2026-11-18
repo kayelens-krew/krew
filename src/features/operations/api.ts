@@ -284,6 +284,38 @@ export interface AssignmentRow {
   cancel_reason: string | null;
   dismissed: boolean;
   updated_at: string;
+  /** Would they hire this worker again (0018); null until someone says. */
+  rehire: "yes" | "no" | null;
+  rehire_note: string | null;
+  reviewed_at: string | null;
+  /** Shown to Admins; others can't read other people's profiles. */
+  reviewed_by_name: string | null;
+}
+
+/** A job that has ended and can carry a rehire note. */
+export const canReview = (a: Pick<AssignmentRow, "status" | "dismissed">) =>
+  a.status === "completed" || (a.status === "cancelled" && a.dismissed);
+
+/** Set (yes/no, optional note) or clear (null) whether they'd hire the worker again. */
+export async function reviewAssignment(id: string, rehire: "yes" | "no" | null, note?: string) {
+  must(await db().rpc("review_assignment", { p_assignment_id: id, p_rehire: rehire, p_note: note?.trim() || null }));
+}
+
+export interface WorkerRehire {
+  worker_id: string;
+  latest: "yes" | "no";
+  latest_note: string | null;
+  latest_project: string;
+  latest_at: string;
+  yes_count: number;
+  no_count: number;
+}
+
+/** Rehire records for these workers (Find workers, shortlists). */
+export async function rehireFor(workerIds: string[]): Promise<Map<string, WorkerRehire>> {
+  if (workerIds.length === 0) return new Map();
+  const rows = must(await db().from("worker_rehire").select("*").in("worker_id", workerIds.slice(0, 200))) as WorkerRehire[];
+  return new Map(rows.map((r) => [r.worker_id, r]));
 }
 
 export async function listAssignments(f: { status: AssignmentStatus | "active" | "all"; project: string; page: number }, pageSize = 25) {

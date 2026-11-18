@@ -9,14 +9,20 @@ import { useScreenData } from "@/hooks/useScreenData";
 import { useRole } from "@/lib/auth";
 import { can } from "@/lib/roles";
 import { formatDay, manilaDate, onSiteDays } from "@/lib/time";
-import { ACTIVE, assignmentStatusLabel, contactOutcomeLabel, recordContact, workerAssignments } from "@/features/operations/api";
+import { ACTIVE, assignmentStatusLabel, canReview, contactOutcomeLabel, recordContact, workerAssignments, type AssignmentRow } from "@/features/operations/api";
 import { ContactDialog } from "@/features/operations/ShortlistView";
+import { useProjectRights } from "@/features/operations/rights";
+import { RehireDialog } from "@/features/operations/shared";
+import { RehireBadge } from "./RehireBadge";
 
 /** Current assignment, work history and contact log on the worker profile. */
 export function WorkerAssignmentsPanel({ worker }: { worker: { id: string; full_name: string; phone: string | null; email: string | null } }) {
   const role = useRole();
   const [contactOpen, setContactOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [historyNotice, setHistoryNotice] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState<AssignmentRow | null>(null);
+  const rights = useProjectRights();
   const { data, error, reload } = useScreenData(() => workerAssignments(worker.id), [worker.id]);
   if (!data) return error ? <Notice tone="error">{error}</Notice> : null;
   const current = data.assignments.find((a) => ACTIVE.includes(a.status));
@@ -25,6 +31,7 @@ export function WorkerAssignmentsPanel({ worker }: { worker: { id: string; full_
     <>
       <Panel icon={ClipboardList} title="Work history" count={data.assignments.length}>
         <div className="k-stack">
+          {historyNotice && <Notice tone="success" onDismiss={() => setHistoryNotice(null)}>{historyNotice}</Notice>}
           {current
             ? <Notice tone="info">Currently {assignmentStatusLabel[current.status].toLowerCase()} for <Link to={`/projects/${current.project_id}`}>{current.project_name}</Link> as {current.skill_label} from {formatDay(current.start_date)}. They can’t be assigned elsewhere until this ends.</Notice>
             : <p className="k-helper" style={{ margin: 0 }}>Not currently assigned.</p>}
@@ -45,6 +52,19 @@ export function WorkerAssignmentsPanel({ worker }: { worker: { id: string; full_
                         .filter(Boolean).join(" · ")}
                     </span>
                     {a.cancel_reason && <span className="k-cell-sub">{a.cancel_reason}</span>}
+                    {a.rehire && (
+                      <span className="k-cell-sub">
+                        <RehireBadge rehire={a.rehire} />
+                        {a.rehire_note ? ` “${a.rehire_note}”` : ""}
+                        {a.reviewed_by_name ? ` · ${a.reviewed_by_name}` : ""}
+                      </span>
+                    )}
+                    {canReview(a) && rights.canDeploy(a.project_id) && (
+                      <button type="button" className="k-btn k-btn-outline k-print-hide" style={{ marginTop: 6 }}
+                        aria-label={`${a.rehire ? "Change" : "Add"} rehire note for ${a.project_name}`} onClick={() => setReviewing(a)}>
+                        {a.rehire ? "Change rehire note" : "Would you hire again?"}
+                      </button>
+                    )}
                   </li>
                 );
               })}
@@ -67,6 +87,10 @@ export function WorkerAssignmentsPanel({ worker }: { worker: { id: string; full_
             )}
         </div>
       </Panel>
+      <RehireDialog assignment={reviewing} onClose={async (saved) => {
+        setReviewing(null);
+        if (saved) { setHistoryNotice(saved); await reload(); }
+      }} />
       <ContactDialog worker={contactOpen ? worker : null} onClose={() => setContactOpen(false)} onSave={async (outcome, notes) => {
         await recordContact({ worker_id: worker.id, outcome, notes });
         setNotice("Contact recorded.");
