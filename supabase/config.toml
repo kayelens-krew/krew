@@ -371,15 +371,12 @@ authorization_url_path = "/oauth/consent"
 # Allow dynamic client registration
 allow_dynamic_registration = false
 
-# The function checks the caller itself (auth.getUser + Admin profile), which also works
-# with the new publishable/secret API keys.
-[functions.create-account]
-verify_jwt = false
-
+# set-password and invites check the caller themselves (auth.getUser + Admin profile),
+# which also works with the new publishable/secret API keys.
 [functions.set-password]
 verify_jwt = false
 
-# Admin only (checked inside, like create-account).
+# Admin only (checked inside).
 [functions.invites]
 verify_jwt = false
 
