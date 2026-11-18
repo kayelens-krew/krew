@@ -42,9 +42,12 @@ people responsible for the full workforce workflow.
 
 1. Open **User access** from the Admin section.
 2. Review account names, roles and access status.
-3. Select **Add account**, enter the person's details, choose the appropriate
-   role, and provide a starting password.
-4. Share the username and starting password securely.
+3. Select **Invite people**, enter their email addresses (one per line, or
+   separated by commas), choose the role, and select **Send invite**.
+4. Each person gets an email with a link that works for 7 days. They choose
+   their own name, username and password, and can then sign in. Until they do,
+   they appear under **Waiting to join**, where you can **Resend** the email
+   (the earlier link stops working) or **Cancel invite**.
 5. Use **Set password** when a user needs a password reset. Users can also
    change their password in **Your profile**.
 6. Change another user's role or suspend/restore access when required.

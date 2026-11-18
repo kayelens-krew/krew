@@ -5,6 +5,7 @@ import { AppShell } from "@/app/AppShell";
 import { NotFound } from "@/app/NotFound";
 import { RequireAuth } from "@/app/RequireAuth";
 import { clearUpdateReload, RouteError } from "@/app/RouteError";
+import { JoinPage } from "@/features/auth/JoinPage";
 import { SignInPage } from "@/features/auth/SignInPage";
 import { HomePage } from "@/features/home/HomePage";
 import { RefreshProvider } from "@/hooks/useRefresh";
@@ -34,6 +35,7 @@ const projectEditor = () => import("@/features/operations/ProjectEditor");
 // Data router so useBlocker (unsaved-change protection) works.
 const router = createBrowserRouter([
   { path: "/sign-in", element: <SignInPage /> },
+  { path: "/join", element: <JoinPage /> },
   {
     element: <RequireAuth><AppShell /></RequireAuth>,
     // Shown only if the very first screen opened is one that loads on demand.

@@ -54,10 +54,29 @@ Style them through composition and `globals.css`, per `docs/rules.md`.
 
 ### Accounts
 
-Sign-up is off. People sign in with a **username only**; the sign-in page refuses email addresses. Behind the scenes Supabase stores each username as `<username>@accounts.kayelens.internal`. That address receives no email, so an Admin sets a new password in **User access → Set password** (the `set-password` Edge Function). Usernames use lowercase letters, numbers, dots, underscores or hyphens.
+Sign-up is off. People sign in with a **username only**; the sign-in page refuses email addresses. Behind the scenes Supabase stores each username as `<username>@accounts.kayelens.internal`. Usernames use lowercase letters, numbers, dots, underscores or hyphens.
 
 1. **First Admin** (once, in a terminal signed in with `supabase login`): `npm run create:admin`. It asks for a username, name and password; the password is never shown.
-2. **Everyone else:** an Admin opens **User access → Add account** in the app, enters the full name, username, role and a starting password, and shares the username and password with the person. The account works straight away. This runs through the `create-account` Supabase Edge Function (`supabase/functions/create-account`), which holds the secret key server-side and only acts for an active Admin. Deploy it with `supabase functions deploy create-account --project-ref wuzutyxmpxkjurkxtreo`.
+2. **Everyone else, by email invite (as in KOVA):** an Admin opens **User access → Invite people**, enters one or more email addresses and a role, and sends. Each person gets an email with a one-time link (7 days) to `/join`, where they choose their own name, username and password and are signed in with the role the Admin picked. **Waiting to join** lists unused invites with **Resend** (a new link; the old one stops working) and **Cancel invite**. Their email is kept in `profiles.contact_email`, only so the same address can't be invited twice. The `invites` (Admin only) and `join` (public; the token is the proof) Edge Functions do the work; only the sha256 of each link's token is stored (migration `0015`).
+3. **Forgotten passwords:** an Admin uses **User access → Set password** (the `set-password` Edge Function) and passes the new password on.
+
+The older `create-account` Edge Function is no longer used by the app.
+
+### Email invites
+
+Invites are sent by KREW itself over SMTP, not by Supabase Auth's mailer (its free sender only reaches the project's team members). In the cloud this is a Gmail account with an **App password**:
+
+1. On the Gmail account that should send the invites, turn on 2-Step Verification, then create an App password at <https://myaccount.google.com/apppasswords>.
+2. Set the secrets on the Supabase project (the password is typed only into this command, never into a file in the repo):
+   ```
+   supabase secrets set --project-ref wuzutyxmpxkjurkxtreo SMTP_HOST=smtp.gmail.com SMTP_PORT=465 SMTP_USER=<the gmail address> SMTP_PASS=<the app password> APP_URL=https://kc-workforce.vercel.app
+   ```
+   `MAIL_FROM` is optional; it defaults to `KREW · Kayelen's Construction <SMTP_USER>`. Use port 465: Supabase blocks 25 and 587.
+3. Apply migration `0015` (`supabase db push --linked`) and deploy the functions: `supabase functions deploy invites join --project-ref wuzutyxmpxkjurkxtreo`.
+
+Without `SMTP_HOST` and `APP_URL`, **Invite people** says email isn't set up and sends nothing. Gmail allows about 500 emails a day; each Admin can send 100 invites an hour.
+
+**Locally**, emails go to the stack's Mailpit (http://127.0.0.1:55324). Create `supabase/functions/.env` (git-ignored) with `SMTP_HOST=<Mailpit's container IP>` (`docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' supabase_inbucket_kayelens-workforce`; the edge runtime can't resolve container names), `SMTP_PORT=1025` and `APP_URL=http://localhost:5173`, then run `supabase functions serve --env-file supabase/functions/.env`. The invite DB and e2e tests read the emails from Mailpit.
 
 ## Backups
 

@@ -5,6 +5,7 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 ## Unreleased
 
 ### Added
+- **Email invites, as in KOVA.** In User access, **Invite people** replaces Add account. Enter one or more email addresses and a role, and each person gets an email (sent from a Gmail account over SMTP) with a one-time link that works for 7 days. On **Join KREW** they choose their own name, username and password and are signed in with that role. **Waiting to join** lists unused invites with Resend and Cancel invite. Admins are notified when someone joins. Migration `0015`; new `invites` and `join` Edge Functions; needs the SMTP secrets in README → Email invites.
 - **My projects** for Project owners and Deployers. Projects & sites opens on a "My projects" tab showing only the projects they own or deploy to, with "All current" one click away. Their Home shows "My projects" and "My projects short of workers" tiles, and a gaps panel limited to their projects.
 
 ### Fixed
