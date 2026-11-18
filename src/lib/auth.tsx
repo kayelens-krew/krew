@@ -11,6 +11,8 @@ export interface Profile {
   active: boolean;
   /** "Can also edit workers" (owner and Deployer only). */
   can_contribute: boolean;
+  /** Set when an Admin set a new password: sessions from before it no longer work (0016). */
+  sessions_revoked_at?: string | null;
 }
 
 interface AuthState {
@@ -36,6 +38,32 @@ function readPreview(): Role | null {
   } catch {
     return null;
   }
+}
+
+const ENDED_KEY = "krew.sessionEnded";
+
+/** When the session's access token was issued (seconds), from its JWT. */
+function issuedAt(s: Session): number {
+  try {
+    const part = s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return Number((JSON.parse(atob(part)) as { iat?: number }).iat ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+/** True when an Admin set this person's password after this session began. */
+export function sessionEnded(s: Session, revokedAt: string | null | undefined): boolean {
+  return Boolean(revokedAt) && issuedAt(s) < Math.floor(new Date(revokedAt!).getTime() / 1000);
+}
+
+/** Whether this device was signed out because an Admin set a new password. */
+export function readSessionEnded(): boolean {
+  try { return sessionStorage.getItem(ENDED_KEY) === "1"; } catch { return false; }
+}
+
+export function clearSessionEnded() {
+  try { sessionStorage.removeItem(ENDED_KEY); } catch { /* storage unavailable */ }
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -68,11 +96,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     const { data, error } = await supabase
-      .from("profiles").select("id, email, display_name, role, active, can_contribute").eq("id", s.user.id).maybeSingle();
+      .from("profiles").select("id, email, display_name, role, active, can_contribute, sessions_revoked_at").eq("id", s.user.id).maybeSingle();
     if (error) {
       // Keep the last known profile; the screen shows the error.
       setProfileError("Couldn't load your account. Check your connection and try again.");
       setCheckedUserId(s.user.id);
+      return;
+    }
+    if (data && sessionEnded(s, (data as Profile).sessions_revoked_at)) {
+      // Signed in with the old password: this device is signed out (the database already refuses it).
+      try { sessionStorage.setItem(ENDED_KEY, "1"); } catch { /* storage unavailable */ }
+      await supabase.auth.signOut({ scope: "local" });
+      setProfile(null);
+      setCheckedUserId(null);
       return;
     }
     setProfileError(null);
@@ -109,7 +145,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (document.visibilityState === "visible" && session) void loadProfile(session);
     };
     document.addEventListener("visibilitychange", onVisible);
-    return () => document.removeEventListener("visibilitychange", onVisible);
+    // And once a minute while open, so a new password set by an Admin signs this device out.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible" && session) void loadProfile(session);
+    }, 60_000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(timer);
+    };
   }, [session, loadProfile]);
 
   const profileChecked = !session || checkedUserId === session.user.id;

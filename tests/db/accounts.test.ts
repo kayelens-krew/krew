@@ -55,6 +55,33 @@ describe("setting a new password from the site", () => {
     expect(notes).toHaveLength(1);
   });
 
+  it("signs the person out everywhere: an existing session loses access at once and can't be renewed", async () => {
+    const username = newUsername();
+    const oldPw = goodPassword();
+    const id = await usernameAccount(username, "Rico Devices", oldPw);
+    const email = `${username}@accounts.kayelens.internal`;
+    const phone = anonClient();
+    expect((await phone.auth.signInWithPassword({ email, password: oldPw })).error).toBeNull();
+    expect((await phone.from("workers").select("id").limit(1)).data).toHaveLength(1);
+
+    // JWT iat has 1-second resolution; keep the old token clearly older than the reset.
+    await new Promise((r) => setTimeout(r, 1100));
+    const newPw = goodPassword();
+    expect(await setPassword(admin.client, { userId: id, password: newPw })).toMatchObject({ status: 200, body: { signedOut: true } });
+
+    // Same access token, still unexpired: the database now refuses it.
+    expect((await phone.from("workers").select("id").limit(1)).data).toEqual([]);
+    const { data: p } = await phone.from("profiles").select("sessions_revoked_at").eq("id", id).single();
+    expect(p!.sessions_revoked_at).not.toBeNull();
+    // And it can't get a new one.
+    expect((await phone.auth.refreshSession()).error).not.toBeNull();
+
+    // Signing in again with the new password works normally.
+    const fresh = anonClient();
+    expect((await fresh.auth.signInWithPassword({ email, password: newPw })).error).toBeNull();
+    expect((await fresh.from("workers").select("id").limit(1)).data).toHaveLength(1);
+  });
+
   it("refuses non-Admins, signed-out callers, your own account and weak passwords", async () => {
     const username = newUsername();
     const id = await usernameAccount(username, "Guarded", goodPassword());

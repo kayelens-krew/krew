@@ -55,7 +55,10 @@ Deno.serve(async (req) => {
     const weak = /weak|short|at least/i.test(updateError.message);
     return reply(400, { error: weak ? "That password is too weak. Use at least 8 characters." : `Couldn’t set the password: ${updateError.message}` });
   }
+  // Sign them out everywhere: devices still using the old password lose access now (0016).
+  const { error: endError } = await admin.rpc("end_user_sessions", { p_user_id: userId });
+  if (endError) console.error("[set-password] end_user_sessions failed:", endError);
   // Record it as the Admin (also re-checks the Admin and the not-yourself rule).
   const { error: logError } = await asCaller.rpc("record_password_reset", { p_user_id: userId });
-  return reply(200, { id: userId, recorded: !logError });
+  return reply(200, { id: userId, recorded: !logError, signedOut: !endError });
 });
