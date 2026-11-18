@@ -94,7 +94,7 @@ export function ProfilePage() {
                 </div>
               </div>
               {pwProblem && <p className="k-field-error" style={{ margin: 0 }}>{pwProblem}</p>}
-              <p className="k-helper" style={{ margin: 0 }}>Forgot your password? Ask an Admin to set a new one for you in User access.</p>
+              <p className="k-helper" style={{ margin: 0 }}>Forgot your password? Use “Forgot your password?” on the sign-in page if your account has an email, or ask an Admin to set a new one in User access.</p>
               <div><button type="submit" className="k-btn k-btn-primary" disabled={!password || !confirm || Boolean(pwProblem) || savingPw}>{savingPw ? "Saving…" : "Change password"}</button></div>
             </form>
           </Panel>

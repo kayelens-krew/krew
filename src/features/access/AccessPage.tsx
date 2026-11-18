@@ -66,6 +66,7 @@ function UserAccess() {
   const [busy, setBusy] = useState<string | null>(null);
   const [suspend, setSuspend] = useState<Account | null>(null);
   const [resetFor, setResetFor] = useState<Account | null>(null);
+  const [emailFor, setEmailFor] = useState<Account | null>(null);
   const { data: screen, error, loading, reload } = useScreenData(loadScreen, []);
   const data = screen?.accounts;
   const afterInvite = async (tone: "success" | "warning" | "error", text: string) => {
@@ -167,8 +168,12 @@ function UserAccess() {
                       </td>
                       <td data-label="Access"><StatusPill status={a.active ? "Active" : "No access"} tone={a.active ? "active" : "pending"} /></td>
                       <td data-label="Actions">
+                        <span className="k-toolbar-row" style={{ justifyContent: "flex-end" }}>
+                          <button type="button" className="k-btn k-btn-outline" disabled={busy === a.id}
+                            aria-label={`${a.contact_email ? "Change" : "Add"} email for ${a.display_name || accountLabel(a.email)}`}
+                            onClick={() => setEmailFor(a)}>{a.contact_email ? "Change email" : "Add email"}</button>
                         {!self && (
-                          <span className="k-toolbar-row" style={{ justifyContent: "flex-end" }}>
+                          <>
                             <button type="button" className="k-btn k-btn-outline" disabled={busy === a.id}
                               aria-label={`Set password for ${a.display_name || accountLabel(a.email)}`} onClick={() => setResetFor(a)}>Set password</button>
                             {a.active
@@ -177,8 +182,9 @@ function UserAccess() {
                               onClick={() => void run(a, () => setActive(a.id, true), `${a.display_name || accountLabel(a.email)} now has access as ${roleLabel[a.role]}.`)}>
                               {busy === a.id ? "Saving…" : "Give access"}
                             </button>}
-                          </span>
+                          </>
                         )}
+                        </span>
                       </td>
                     </tr>
                   );
@@ -188,6 +194,8 @@ function UserAccess() {
           </div>
         )}
       </Panel>
+      <EmailDialog account={emailFor} onClose={() => setEmailFor(null)}
+        onDone={async (message) => { setNotice(message); await reload(); }} />
       <SetPasswordDialog account={resetFor} onClose={() => setResetFor(null)}
         onDone={(message) => setNotice(message)} />
       <InviteDialog open={inviting} onOpenChange={setInviting} onSent={afterInvite} />
@@ -262,6 +270,57 @@ function SetPasswordDialog({ account, onClose, onDone }: {
         <div className="k-form-actions" style={{ marginTop: 0 }}>
           <button type="button" className="k-btn k-btn-outline" disabled={busy} onClick={close}>Cancel</button>
           <button type="submit" className="k-btn k-btn-primary" disabled={!ready || busy}>{busy ? "Saving…" : "Set password"}</button>
+        </div>
+      </form>
+    </InfoDialog>
+  );
+}
+
+/** The address reset links go to (migration 0019). Saving an empty box removes it. */
+function EmailDialog({ account, onClose, onDone }: {
+  account: Account | null; onClose: () => void; onDone: (message: string) => Promise<void>;
+}) {
+  const [email, setEmail] = useState("");
+  const [forId, setForId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (account && forId !== account.id) { setForId(account.id); setEmail(account.contact_email ?? ""); setError(null); }
+  if (!account && forId !== null) setForId(null);
+  const who = account ? account.display_name || accountLabel(account.email) : "";
+  const v = email.trim().toLowerCase();
+  const problem = v && !/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[a-z]{2,}$/.test(v) ? "Enter a valid email address." : null;
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!account || problem || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      must(await supabase!.rpc("set_contact_email", { p_user_id: account.id, p_email: v || null }));
+      setBusy(false);
+      onClose();
+      await onDone(v ? `${who} can now reset a forgotten password with an email to ${v}.` : `Removed the email for ${who}.`);
+    } catch (err) {
+      setError(friendlyError(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <InfoDialog open={Boolean(account)} onOpenChange={(o) => { if (!o && !busy) onClose(); }} title={`Email for ${who}`}
+      description="Used only to email a link when they forget their password. Their sign-in stays their username.">
+      <form className="k-stack" onSubmit={(e) => void submit(e)} noValidate>
+        {error && <Notice tone="error">{error}</Notice>}
+        <div className="k-field">
+          <label className="k-label" htmlFor="ce-email">Email address</label>
+          <input id="ce-email" className="k-input" type="email" value={email} autoComplete="off" spellCheck={false} maxLength={200}
+            onChange={(e) => setEmail(e.target.value)} />
+          <p className="k-helper" style={{ margin: 0 }}>Check it with them: reset links go to this address. Leave it empty to remove it.</p>
+        </div>
+        {problem && <p className="k-field-error" role="alert" style={{ margin: 0 }}>{problem}</p>}
+        <div className="k-form-actions" style={{ marginTop: 0 }}>
+          <button type="button" className="k-btn k-btn-outline" disabled={busy} onClick={onClose}>Cancel</button>
+          <button type="submit" className="k-btn k-btn-primary" disabled={Boolean(problem) || busy || v === (account?.contact_email ?? "")}>{busy ? "Saving…" : "Save"}</button>
         </div>
       </form>
     </InfoDialog>

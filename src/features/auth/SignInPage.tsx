@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { AppLoading } from "@/app/AppLoading";
 import { Notice } from "@/components/kova/Notice";
 import { usernameError, usernameToAuthEmail } from "@/lib/accounts";
@@ -85,7 +85,7 @@ export function SignInPage() {
           {busy ? "Signing in…" : "Sign in"}
         </button>
         {error && <p className="k-signin-error" role="alert">{error}</p>}
-        <p className="k-signin-help">Forgot your password? Ask an Admin. New to KREW? Ask an Admin to invite you by email.</p>
+        <p className="k-signin-help"><Link to="/forgot-password">Forgot your password?</Link> · New to KREW? Ask an Admin to invite you by email.</p>
       </form>
     </main>
   );

@@ -384,6 +384,10 @@ verify_jwt = false
 [functions.join]
 verify_jwt = false
 
+# Public: forgot password by email; the emailed token is the proof.
+[functions.account-email]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.

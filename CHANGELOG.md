@@ -5,6 +5,7 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 ## Unreleased
 
 ### Added
+- **Forgot password by email**, as in KOVA. Sign in has a **Forgot your password?** link: enter a username or email and KREW emails a one-time link that works for 1 hour. Choosing a new password signs you out everywhere. Admins can add or change the email on any account (User access → Add email), for accounts made before invites. Migration `0019`; new `account-email` Edge Function.
 - **Import workers from a spreadsheet** (Workers → Import): a CSV file or cells pasted from Excel or Google Sheets, with English or Filipino headers; KREW's own export imports back. Each row is checked first (missing name or skill, unknown skills, likely duplicates already in KREW or in the file) before anything is added. Up to 500 rows.
 - **Certification expiry alerts.** Home shows certifications expiring in the next 30 days (or expired in the last 30) to people who keep worker records, and a daily job (07:00 Manila) notifies them at 30 days left, 7 days left and on expiry. Migration `0017` (pg_cron).
 - **Rehire notes.** Marking a job completed or dismissing a worker asks "Would you hire them again?" (yes/no and an optional note). It shows in the worker's work history, where the Admin or the project's Deployer can change it, and next to their name in Find workers. Migration `0018`.

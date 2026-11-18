@@ -5,6 +5,7 @@ import { AppShell } from "@/app/AppShell";
 import { NotFound } from "@/app/NotFound";
 import { RequireAuth } from "@/app/RequireAuth";
 import { clearUpdateReload, RouteError } from "@/app/RouteError";
+import { ForgotPasswordPage, ResetPasswordPage } from "@/features/auth/ForgotPasswordPage";
 import { JoinPage } from "@/features/auth/JoinPage";
 import { SignInPage } from "@/features/auth/SignInPage";
 import { HomePage } from "@/features/home/HomePage";
@@ -36,6 +37,8 @@ const projectEditor = () => import("@/features/operations/ProjectEditor");
 const router = createBrowserRouter([
   { path: "/sign-in", element: <SignInPage /> },
   { path: "/join", element: <JoinPage /> },
+  { path: "/forgot-password", element: <ForgotPasswordPage /> },
+  { path: "/reset-password", element: <ResetPasswordPage /> },
   {
     element: <RequireAuth><AppShell /></RequireAuth>,
     // Shown only if the very first screen opened is one that loads on demand.

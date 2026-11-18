@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { anonClient, backdateConfirmation, createUser, expectDenied, saveWorker, service, uniq, type TestUser } from "./helpers";
+import { anonClient, backdateConfirmation, createUser, expectDenied, saveWorker, service, sql, uniq, type TestUser } from "./helpers";
 
 let admin: TestUser;
 let admin2: TestUser;
@@ -98,10 +98,11 @@ describe("access management", () => {
 
   it("the last active Admin is protected, even against two Admins acting at once", async () => {
     // Narrow the database to exactly two active Admins for this test, then restore.
-    const { data: others } = await service.from("profiles").select("id").eq("role", "admin").eq("active", true)
-      .not("id", "in", `(${admin.id},${admin2.id})`);
-    const otherIds = (others ?? []).map((o) => o.id);
-    if (otherIds.length) await service.from("profiles").update({ active: false }).in("id", otherIds);
+    // In SQL: earlier runs leave hundreds of Admins, too many ids for one API request.
+    const others = await sql<{ id: string }>(
+      "update public.profiles set active = false where role = 'admin' and active and id <> all($1::uuid[]) returning id",
+      [[admin.id, admin2.id]]);
+    const otherIds = others.map((o) => o.id);
     try {
       const [r1, r2] = await Promise.all([
         admin.client.rpc("set_user_active", { p_user_id: admin2.id, p_active: false }),
@@ -113,7 +114,7 @@ describe("access management", () => {
       expect(count).toBe(1);
     } finally {
       await service.from("profiles").update({ role: "admin", active: true }).in("id", [admin.id, admin2.id]);
-      if (otherIds.length) await service.from("profiles").update({ active: true }).in("id", otherIds);
+      if (otherIds.length) await sql("update public.profiles set active = true where id = any($1::uuid[])", [otherIds]);
     }
   });
 });
