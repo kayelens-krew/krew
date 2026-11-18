@@ -14,7 +14,8 @@
     "seed:users": "node scripts/seed-local-users.mjs",
     "create:admin": "node scripts/create-admin.mjs",
     "preview": "vite preview",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "check:live": "node scripts/live-check.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

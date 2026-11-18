@@ -3,6 +3,7 @@
 // account (they use Your profile). The secret key stays here on the server; the change is
 // recorded through the caller's own session (record_password_reset).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { projectKeys } from "../_shared/keys.ts";
 
 const DOMAIN = "accounts.kayelens.internal"; // same as src/lib/accounts.ts
 
@@ -18,10 +19,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "Use POST." });
 
-  const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !anonKey || !serviceKey) return reply(500, { error: "The server isn't set up to change passwords." });
+  const keys = projectKeys();
+  if (!keys) return reply(500, { error: "The server isn't set up to change passwords." });
+  const { url, anonKey, serviceKey } = keys;
 
   const authHeader = req.headers.get("Authorization") ?? "";
   if (!authHeader.startsWith("Bearer ")) return reply(401, { error: "Sign in again to continue." });

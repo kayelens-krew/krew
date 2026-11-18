@@ -27,8 +27,14 @@ Deno.serve(async (req) => {
   const now = new Date().toISOString();
 
   if (body.action === "check") {
-    const { data: invite } = await admin.from("account_invites").select("email, role, invited_by")
+    const { data: invite, error: lookupError } = await admin.from("account_invites").select("email, role, invited_by")
       .eq("token_hash", hash).is("accepted_at", null).is("cancelled_at", null).gt("expires_at", now).maybeSingle();
+    // A failed lookup isn't an expired link: say so, so a broken key or schema shows up
+    // (the keep-alive job expects 410 and fails loudly on anything else).
+    if (lookupError) {
+      console.error("[join] invite lookup failed:", lookupError);
+      return reply(500, { error: "Couldn't check this invite. Try again in a moment." });
+    }
     if (!invite) return reply(410, { error: GONE });
     const { data: by } = invite.invited_by
       ? await admin.from("profiles").select("display_name").eq("id", invite.invited_by).maybeSingle()
