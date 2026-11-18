@@ -60,7 +60,6 @@ Sign-up is off. People sign in with a **username only**; the sign-in page refuse
 2. **Everyone else, by email invite (as in KOVA):** an Admin opens **User access → Invite people**, enters one or more email addresses and a role, and sends. Each person gets an email with a one-time link (7 days) to `/join`, where they choose their own name, username and password and are signed in with the role the Admin picked. **Waiting to join** lists unused invites with **Resend** (a new link; the old one stops working) and **Cancel invite**. Their email is kept in `profiles.contact_email`, only so the same address can't be invited twice. The `invites` (Admin only) and `join` (public; the token is the proof) Edge Functions do the work; only the sha256 of each link's token is stored (migration `0015`).
 3. **Forgotten passwords:** an Admin uses **User access → Set password** (the `set-password` Edge Function) and passes the new password on.
 
-The older `create-account` Edge Function is no longer used by the app.
 
 ### Email invites
 

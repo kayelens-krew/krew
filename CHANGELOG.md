@@ -4,9 +4,17 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
+## v0.7.0 — 2026-11-18
+
+Refinement release on the way to `v1.0.0`, which still waits on the supervisor's live testing. Deployed from `master` after PR #14. Migration `0015` is applied to the cloud project, the `invites` and `join` Edge Functions are deployed, and `create-account` is removed.
+
 ### Added
 - **Email invites, as in KOVA.** In User access, **Invite people** replaces Add account. Enter one or more email addresses and a role, and each person gets an email (sent from a Gmail account over SMTP) with a one-time link that works for 7 days. On **Join KREW** they choose their own name, username and password and are signed in with that role. **Waiting to join** lists unused invites with Resend and Cancel invite. Admins are notified when someone joins. Migration `0015`; new `invites` and `join` Edge Functions; needs the SMTP secrets in README → Email invites.
 - **My projects** for Project owners and Deployers. Projects & sites opens on a "My projects" tab showing only the projects they own or deploy to, with "All current" one click away. Their Home shows "My projects" and "My projects short of workers" tiles, and a gaps panel limited to their projects.
+
+### Changed
+- Faster first load, especially on phones: screens other than Sign-in, Home and the menu load the first time they're opened, and libraries are cached separately, so after an update only changed screens are downloaded again. First visit is about 186 kB instead of 225 kB. If KREW is open during a deploy, opening a screen reloads once to pick up the new version.
+- **Add account is gone.** Accounts are added only by email invite, and the `create-account` Edge Function is deleted. Set password stays.
 
 ### Fixed
 - Home's "Projects short of workers" count and gaps list no longer stop at the 20 biggest gaps when counting projects.
