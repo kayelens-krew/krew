@@ -82,7 +82,7 @@ export function SignInPage() {
           {busy ? "Signing in…" : "Sign in"}
         </button>
         {error && <p className="k-signin-error" role="alert">{error}</p>}
-        <p className="k-signin-help">Forgot your password, or need an account? Ask an Admin.</p>
+        <p className="k-signin-help">Forgot your password? Ask an Admin. New to KREW? Ask an Admin to invite you by email.</p>
       </form>
     </main>
   );

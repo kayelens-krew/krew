@@ -71,7 +71,7 @@ Nothing is left to check by hand on the local build. The cloud deployment still 
 
 ## Blockers and restrictions (not cosmetic)
 
-- **No email at all.** Accounts are username-only (`<username>@accounts.kayelens.internal`), so there are no email invitations or reset links. An Admin adds accounts and sets new passwords in User access. Server-side work runs in the `create-account` and `set-password` Edge Functions, which hold the secret key and only act for an active Admin. The browser never holds an admin key.
+- **Email for invites only.** Sign-in stays username-only (`<username>@accounts.kayelens.internal`). Since migration `0015` an Admin invites people by email (Invite people; `invites` and `join` Edge Functions, Gmail SMTP). There are no emailed reset links. An Admin adds accounts and sets new passwords in User access. Server-side work runs in the `create-account` and `set-password` Edge Functions, which hold the secret key and only act for an active Admin. The browser never holds an admin key.
 - **Setting a new password doesn't sign the person out elsewhere.** A device that is already signed in isn't signed out; the old password stops working for new sign-ins at once. To cut someone off immediately, suspend their access.
 - **Cloud testing environment is live** (Supabase `kayelens-workforce`, Vercel https://kc-workforce.vercel.app, Vercel Hobby by the user's choice). Signed-in flows on the live site still need the supervisor's check before `v1.0.0`.
 - **Live notifications depend on Supabase Realtime** (migration `0011`, 2026-11-16). A new or read notification reaches the bell within a moment. If Realtime is unavailable, the bell still updates when a screen loads, on Refresh, on returning to the tab and when the bell is opened.
