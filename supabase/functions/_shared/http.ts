@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { keyKind, projectKeys } from "./keys.ts";
 
 export const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -7,16 +8,12 @@ export const cors = {
 };
 
 export const reply = (status: number, body: Record<string, unknown>) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "X-Krew-Keys": keyKind() } });
 
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } };
 
-export function env() {
-  const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  return url && anonKey && serviceKey ? { url, anonKey, serviceKey } : null;
-}
+/** The project URL and keys (the new keys when the project provides them; see keys.ts). */
+export const env = projectKeys;
 
 export const serviceClient = (e: NonNullable<ReturnType<typeof env>>) => createClient(e.url, e.serviceKey, noSession);
 
