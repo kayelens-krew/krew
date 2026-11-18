@@ -5,8 +5,10 @@ import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
 import { ActivityList } from "@/features/operations/shared";
 import { useScreenData } from "@/hooks/useScreenData";
-import { useAuth, useRole } from "@/lib/auth";
-import { roleLabel, type Role } from "@/lib/roles";
+import { useAuth, useExtras, useRole } from "@/lib/auth";
+import { can, roleLabel, type Role } from "@/lib/roles";
+import { supabase } from "@/lib/supabase";
+import { must } from "@/lib/errors";
 import { loadHomeCounts, type HomeCounts } from "./api";
 import { useProjectRights } from "@/features/operations/rights";
 
@@ -53,6 +55,40 @@ const stats: Record<Role, Stat[]> = {
   ],
 };
 
+interface ExpiringCert { worker_id: string; full_name: string; certification: string; expires_on: string; days_left: number }
+
+/** Certifications due within 30 days or expired in the last 30 (migration 0017). */
+async function loadExpiring(): Promise<ExpiringCert[]> {
+  return must(await supabase!.rpc("expiring_certifications", { p_days: 30 })) as ExpiringCert[];
+}
+
+const dueText = (d: number) => d < 0 ? `Expired ${-d} day${d === -1 ? "" : "s"} ago` : d === 0 ? "Expires today"
+  : d === 1 ? "Expires tomorrow" : `${d} days left`;
+
+/** For the people who keep worker records: what needs renewing. */
+function ExpiringCertifications() {
+  const { data, error } = useScreenData(loadExpiring, []);
+  if (error) return <Panel title="Certifications expiring"><Notice tone="error">{error}</Notice></Panel>;
+  if (!data) return null;
+  return (
+    <Panel title="Certifications expiring" count={data.length}>
+      {data.length === 0 ? (
+        <p className="k-helper" style={{ margin: 0 }}>No certification expires in the next 30 days.</p>
+      ) : (
+        <ul className="k-activity">
+          {data.slice(0, 15).map((c) => (
+            <li key={`${c.worker_id}-${c.certification}-${c.expires_on}`} className="k-staffing">
+              <span><Link to={`/workers/${c.worker_id}`}>{c.full_name}</Link> · {c.certification}</span>
+              <StatusPill status={dueText(c.days_left)} tone={c.days_left < 0 ? "error" : c.days_left <= 7 ? "warning" : "info"} />
+            </li>
+          ))}
+          {data.length > 15 && <li className="k-helper">And {data.length - 15} more.</li>}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
 const todayText = () => new Intl.DateTimeFormat("en-US", {
   weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila",
 }).format(new Date());
@@ -62,6 +98,7 @@ export function HomePage() {
   const { profile } = useAuth();
   const { data, error } = useScreenData(loadHomeCounts, []);
   const rights = useProjectRights();
+  const extras = useExtras();
   const name = profile?.display_name?.trim();
   // Owners and Deployers see only their own projects' gaps; others see the 20 biggest.
   const gaps = data ? (rights.scoped ? data.gaps.filter((g) => rights.myIds.has(g.project_id)) : data.gaps).slice(0, 20) : [];
@@ -113,6 +150,7 @@ export function HomePage() {
               </ul>
             )}
           </Panel>
+          {can.editWorkers(role, extras) && <ExpiringCertifications />}
         </div>
       )}
     </div>
