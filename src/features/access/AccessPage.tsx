@@ -27,7 +27,7 @@ interface Account extends Profile {
 async function listAccounts(): Promise<Account[]> {
   if (!supabase) throw new Error("Supabase is not configured");
   return must(await supabase.from("profiles").select("id, email, display_name, role, active, can_contribute, created_at, contact_email")
-    .order("active").order("display_name").limit(500)) as Account[];
+    .order("active").order("display_name").limit(5000)) as Account[];
 }
 
 async function loadScreen(): Promise<{ accounts: Account[]; invites: Invite[] }> {

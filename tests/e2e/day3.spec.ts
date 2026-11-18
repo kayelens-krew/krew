@@ -82,6 +82,8 @@ test("Admin staffs a project: need → find → propose → confirm → deploy �
   await arow.getByRole("button", { name: "Mark deployed" }).click();
   await expect(arow.getByRole("button", { name: "Dismiss worker" })).toBeVisible();
   await arow.getByRole("button", { name: "Mark completed" }).click();
+  // Completing asks whether you'd hire them again (0018); skipping is fine.
+  await page.getByRole("dialog", { name: `Would you hire ${workerName} again?` }).getByRole("button", { name: "Skip for now" }).click();
   await expect(status(page, `${workerName}: completed.`)).toBeVisible();
 
   await page.goto(`/workers/${workerId}`);

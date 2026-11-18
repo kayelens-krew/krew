@@ -4,6 +4,15 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 
 ## Unreleased
 
+### Added
+- **Import workers from a spreadsheet** (Workers → Import): a CSV file or cells pasted from Excel or Google Sheets, with English or Filipino headers; KREW's own export imports back. Each row is checked first (missing name or skill, unknown skills, likely duplicates already in KREW or in the file) before anything is added. Up to 500 rows.
+- **Certification expiry alerts.** Home shows certifications expiring in the next 30 days (or expired in the last 30) to people who keep worker records, and a daily job (07:00 Manila) notifies them at 30 days left, 7 days left and on expiry. Migration `0017` (pg_cron).
+- **Rehire notes.** Marking a job completed or dismissing a worker asks "Would you hire them again?" (yes/no and an optional note). It shows in the worker's work history, where the Admin or the project's Deployer can change it, and next to their name in Find workers. Migration `0018`.
+- A daily GitHub Actions job keeps the free Supabase project from pausing when nobody uses KREW for a week.
+
+### Changed
+- **Set password signs the person out everywhere.** Devices still signed in lose access at once (the database refuses older sessions) and return to Sign in with an explanation within a minute. Changing your own password signs out your other devices. Migration `0016`.
+
 ## v0.7.0 — 2026-11-18
 
 Refinement release on the way to `v1.0.0`, which still waits on the supervisor's live testing. Deployed from `master` after PR #14. Migration `0015` is applied to the cloud project, the `invites` and `join` Edge Functions are deployed, and `create-account` is removed.

@@ -45,9 +45,13 @@ export function ProfilePage() {
     try {
       const { error: err } = await supabase!.auth.updateUser({ password });
       if (err) throw err;
+      // Other phones or computers still signed in with the old password are signed out.
+      const { error: othersError } = await supabase!.auth.signOut({ scope: "others" });
       setPassword("");
       setConfirm("");
-      setNotice("Your password was changed.");
+      setNotice(othersError
+        ? "Your password was changed."
+        : "Your password was changed. Any other device signed in to your account was signed out.");
     } catch (err) {
       const m = (err as { message?: string }).message ?? "";
       setError(/different from the old|same password/i.test(m) ? "Choose a password different from your current one."

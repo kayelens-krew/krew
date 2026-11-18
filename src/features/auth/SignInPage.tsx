@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useSearchParams } from "react-router-dom";
 import { AppLoading } from "@/app/AppLoading";
 import { Notice } from "@/components/kova/Notice";
 import { usernameError, usernameToAuthEmail } from "@/lib/accounts";
-import { useAuth } from "@/lib/auth";
+import { clearSessionEnded, readSessionEnded, useAuth } from "@/lib/auth";
 import { safeNext } from "@/lib/nav";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 
@@ -16,6 +16,8 @@ export function SignInPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ended] = useState(readSessionEnded);
+  useEffect(clearSessionEnded, []);
 
   if (initializing) return <AppLoading />;
   if (session) return <Navigate to={next} replace />;
@@ -61,6 +63,7 @@ export function SignInPage() {
             The app isn’t connected to its database. Copy <code>.env.example</code> to <code>.env.local</code> and add the project URL and publishable key.
           </Notice>
         )}
+        {ended && <Notice tone="info">An Admin set a new password for your account, so you were signed out. Sign in with the new password.</Notice>}
         <div className="k-signin-fields">
           <div className="k-field">
             <label className="k-label" htmlFor="username">Username</label>

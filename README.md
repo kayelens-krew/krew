@@ -51,6 +51,8 @@ Style them through composition and `globals.css`, per `docs/rules.md`.
 - Database: Supabase project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`). Its auth settings live in `supabase/config.toml` under `[remotes.testing]`. Preview changes with `supabase config diff`. `config push` applies without asking in non-interactive shells.
 - Vercel environment variables (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_` key). Nothing else goes in the browser.
 - Migrations: `supabase link --project-ref wuzutyxmpxkjurkxtreo`, then `supabase db push --linked --dry-run` and `supabase db push --linked`. Never push `seed.sql` to the cloud.
+- Keep-alive: `.github/workflows/keep-alive.yml` calls the `join` Edge Function once a day so the free project doesn't pause. Run it by hand from GitHub → Actions → Keep database awake.
+- Scheduled jobs: `pg_cron` runs `private.send_certification_alerts()` daily at 07:00 Manila (migration `0017`).
 
 ### Accounts
 

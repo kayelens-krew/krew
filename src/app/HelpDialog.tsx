@@ -6,7 +6,7 @@ const steps: Record<Role, { name: string; text: string }[]> = {
     { name: "Find workers", text: "Enter the skill, site location and start date. Matches explain why they fit; unconfirmed availability is listed separately." },
     { name: "Confirm availability", text: "Call or message the worker yourself, then record the outcome and confirm their availability." },
     { name: "Review applications", text: "Paste a message into the parser or add an application, check every field, then approve or reject." },
-    { name: "Staff projects", text: "Set each site’s skill needs, shortlist candidates and propose assignments. Move them through Confirmed, Deployed and Completed." },
+    { name: "Staff projects", text: "Set each site’s skill needs, shortlist candidates and propose assignments. Move them through Confirmed, Deployed and Completed. When a job ends, say whether you’d hire the worker again." },
     { name: "Manage access", text: "In User access, use Invite people to email someone a link; they choose their own username and password and join with the role you picked. If they forget it, use Set password. Change roles or suspend access there too. You can’t suspend or demote yourself." },
     { name: "Keep skills up to date", text: "In Skills, add new trades, rename them, or turn off ones you no longer use. Add the words people write for each skill (English or Filipino) so the message parser recognizes them." },
     { name: "Report and export", text: "Reports show current figures. Export the worker list as CSV from Reports — it holds contact details, so store it securely." },
@@ -15,7 +15,8 @@ const steps: Record<Role, { name: string; text: string }[]> = {
   ],
   contributor: [
     { name: "Find workers", text: "Search by skill, location and start date to see who fits and who needs a call." },
-    { name: "Add and update workers", text: "Add workers by hand or paste a message into the parser, review the fields, then save." },
+    { name: "Add and update workers", text: "Add workers by hand, paste a message into the parser, or import a spreadsheet from Workers → Import. Review the fields, then save." },
+    { name: "Renew certifications", text: "Home lists certifications expiring in the next 30 days, and the bell tells you at 30 days, 7 days and on expiry." },
     { name: "Keep availability fresh", text: "Use Update availability to confirm workers you’ve spoken to recently." },
     { name: "Stay informed", text: "The bell lists changes made by others. Reports show current figures for skills, availability and staffing." },
   ],
