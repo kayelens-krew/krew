@@ -22,7 +22,10 @@ npm run build && npm run lint
 npm test                  # unit
 npm run test:db           # RLS/permission tests with real signed-in sessions (local stack only)
 npm run test:e2e          # Playwright against npm run dev + local stack
+npm run check:live        # read-only check of the live site (KREW_SECRET_KEY for that run only)
 ```
+
+Edge Function, invite and reset tests need `supabase functions serve --env-file supabase/functions/.env` (README → Email invites). Tests leave throwaway accounts and records behind; when runs slow down or start finding look-alike names, `npm run db:reset` starts the local database fresh (all migrations plus the fictional seed).
 
 Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:users` creates admin@kayelens.test, contributor@kayelens.test and viewer@kayelens.test with that password (local stack only).
 
@@ -101,7 +104,7 @@ Local logins for manual testing: `$env:LOCAL_TEST_PASSWORD="…"; npm run seed:u
 ## Handoff to Day 5
 
 - Start from `docs/requirements-checklist.md`: its blockers list covers username sign-in, email invites, password changes and live notifications.
-- Account provisioning: the first Admin is created with `npm run create:admin`. Everyone else is invited by email from **User access → Invite people** and sets their own username and password on `/join`. Forgotten passwords: an Admin uses Set password (there are no emailed reset links yet).
+- Account provisioning: the first Admin is created with `npm run create:admin`. Everyone else is invited by email from **User access → Invite people** and sets their own username and password on `/join`. Forgotten passwords: **Forgot your password?** on Sign in emails a one-time link (since `0019`), or an Admin uses Set password.
 - Still open for `v1.0.0`: the signed-in end-to-end scenario on the live site (Day 5 tasks 3 and 9), and the supervisor's testing.
 - Before real worker data goes in: disable the legacy JWT API keys (see the 2026-10-06 incident), and take a first backup (README → Backups).
 

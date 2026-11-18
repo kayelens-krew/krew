@@ -52,8 +52,11 @@ people responsible for the full workforce workflow.
    out on every phone or computer, within a minute, so the old password stops
    working everywhere. Users can also change their password in **Your profile**,
    which signs out their other devices.
-6. Change another user's role or suspend/restore access when required.
-7. For a Project owner or Deployer who should also keep worker records up to
+6. Use **Add email** (or **Change email**) to set the address a forgotten-password
+   link goes to. People who joined by invite already have one. Check the address
+   with the person first.
+7. Change another user's role or suspend/restore access when required.
+8. For a Project owner or Deployer who should also keep worker records up to
    date, tick **Can also edit workers** under their role.
 
 You cannot change your own account through User access, and the last active
@@ -329,6 +332,11 @@ to the worker's name in **Find workers**.
 
 - Accounts must be active to use the system. If you cannot sign in, ask an
   Admin to check your account status.
+- **Forgot your password?** On the sign-in page, select **Forgot your
+  password?** and enter your username or email. If your account has an email,
+  you get a link that works for 1 hour; choosing a new password signs you out on
+  every other device. No email on your account? Ask an Admin to set a new
+  password or to add your email.
 - If a screen or action is unavailable, it may require a different role.
 - For a data correction, approval, project or assignment change, contact a
   user with the appropriate role.

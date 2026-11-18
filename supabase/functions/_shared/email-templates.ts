@@ -86,3 +86,21 @@ export function inviteEmail(link: string, invite: { role: string; email: string;
     why: `You got this email because an Admin at ${COMPANY} added this address to KREW. If you don't work with ${COMPANY}, you can ignore it. No account is made until the link is opened.`,
   });
 }
+
+/** "Nov 18, 2026, 9:14 AM", Philippine time. */
+const requestedAt = (at: Date) =>
+  at.toLocaleString("en-US", { timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+
+export function resetPasswordEmail(link: string, username: string, at = new Date()): EmailContent {
+  return build({
+    subject: "Reset your KREW password",
+    preheader: `Your username is ${username}. The link works for 1 hour and only once.`,
+    heading: "Reset your password",
+    intro: `Hi ${username}, we got a request to reset the password for your KREW account.`,
+    facts: [["Username", username], ["Requested", requestedAt(at)]],
+    button: "Choose a new password",
+    link,
+    after: "This link works for 1 hour and only once. Choosing a new password signs you out on every other device.",
+    why: "If you didn't ask for this, you can ignore this email. Your password stays the same until the link is used.",
+  });
+}
