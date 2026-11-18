@@ -48,8 +48,10 @@ people responsible for the full workforce workflow.
    their own name, username and password, and can then sign in. Until they do,
    they appear under **Waiting to join**, where you can **Resend** the email
    (the earlier link stops working) or **Cancel invite**.
-5. Use **Set password** when a user needs a password reset. Users can also
-   change their password in **Your profile**.
+5. Use **Set password** when a user needs a password reset. It also signs them
+   out on every phone or computer, within a minute, so the old password stops
+   working everywhere. Users can also change their password in **Your profile**,
+   which signs out their other devices.
 6. Change another user's role or suspend/restore access when required.
 7. For a Project owner or Deployer who should also keep worker records up to
    date, tick **Can also edit workers** under their role.
@@ -88,6 +90,10 @@ Approval is protected against duplicate worker creation.
 4. Add or change the worker's photo, and record past jobs (see
    [Worker photos and past jobs](#worker-photos-and-past-jobs)).
 5. Archive workers who are no longer active rather than deleting records.
+6. To add many workers at once, use **Workers → Import** (see
+   [Import workers from a spreadsheet](#import-workers-from-a-spreadsheet)).
+7. Watch **Certifications expiring** on Home. KREW also sends a notification
+   when a certification has 30 days left, 7 days left, and when it expires.
 
 #### Manage projects and assignments
 
@@ -97,6 +103,8 @@ Approval is protected against duplicate worker creation.
    assignments.
 3. Confirm worker availability and eligibility before assigning.
 4. Record cancellation or dismissal reasons where required.
+5. When you mark a job completed or dismiss a worker, KREW asks **Would you
+   hire them again?** (see [Rehire notes](#rehire-notes)).
 
 #### Maintain skills and review reports
 
@@ -219,6 +227,8 @@ Deployers find workers and assign them to the projects an Admin gave them.
    start on site, and **Mark completed** when the work is done.
 3. Use **Cancel assignment** or **Dismiss worker** when needed, and give the
    reason.
+4. After **Mark completed** or **Dismiss worker**, answer **Would you hire them
+   again?** (see [Rehire notes](#rehire-notes)).
 
 ### Deployer boundaries
 
@@ -280,6 +290,40 @@ with **Can also edit workers**) can do the following on a worker's profile.
 
 The **Work history** panel lists the worker's KREW assignments automatically,
 with each site, its dates and how many days they were on site.
+
+## Import workers from a spreadsheet
+
+Anyone who can edit workers can add many at once from **Workers → Import**.
+
+1. Choose a CSV file, or select the cells in Excel or Google Sheets (with the
+   header row) and paste them into the box. For an Excel file, choose
+   **File → Save As → CSV** first, or copy and paste the cells.
+2. The first row must name the columns. KREW needs **Name** and **Skills** and
+   also reads Phone, Email, City, Province, Experience, Availability, Available
+   from, Daily rate, Own tools, Willing to travel, Languages, Certifications,
+   Emergency contact and Notes. Filipino headers such as *Pangalan*, *Bayan* and
+   *Trabaho* work too, and a file exported from **Reports** imports as it is.
+3. Separate several skills with commas or semicolons. Skills are matched to the
+   skill list, including the other words recorded for each skill in **Skills**.
+4. Select **Check**. KREW marks each row **Ready**, **Already in KREW?** (with
+   the reason, such as the same phone number) or in red when it can't be
+   imported (no name, or no known skill). Rows that may already be in KREW start
+   unticked.
+5. Tick the rows you want and select **Import**. Imported workers show **Needs
+   confirmation** until someone checks their availability.
+
+At most 500 rows at a time.
+
+## Rehire notes
+
+When a job ends (**Mark completed** or **Dismiss worker**), the Admin or the
+project's Deployer is asked **Would you hire them again?** Choose **Yes** or
+**No** and add a short note if it helps. Keep it factual: everyone with access to
+KREW can read it. **Skip for now** leaves it for later.
+
+The answer shows in the worker's **Work history**, where the same people can
+add or change it (**Would you hire again?** / **Change rehire note**), and next
+to the worker's name in **Find workers**.
 
 ## Access and help
 

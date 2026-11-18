@@ -45,6 +45,7 @@ const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/workers", ...screen(workers, (m) => m.WorkersPage) },
       { path: "/workers/new", ...screen(workerEditor, (m) => m.WorkerEditorPage) },
+      { path: "/workers/import", ...screen(() => import("@/features/workers/ImportWorkersPage"), (m) => m.ImportWorkersPage) },
       { path: "/workers/parse", ...screen(() => import("@/features/parser/ParsePage"), (m) => m.ParsePage) },
       { path: "/find", ...screen(() => import("@/features/operations/FindWorkersRoute"), (m) => m.FindWorkersRoute) },
       { path: "/applications", ...screen(() => import("@/features/operations/ApplicationsPage"), (m) => m.ApplicationsPage) },

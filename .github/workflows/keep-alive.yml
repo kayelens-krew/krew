@@ -1,0 +1,28 @@
+# Keeps the free Supabase project from pausing. Supabase pauses a free project after
+# about a week without activity, and the site can't load data until someone restores it
+# in the dashboard. Once a day this asks the public `join` Edge Function about a made-up
+# invite link: that does one small database lookup and answers 410 ("expired"), which
+# counts as activity. No keys or secrets are needed, and nothing is changed.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: "17 2 * * *" # 10:17 Manila, every day
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask the join function about a made-up link
+        run: |
+          status=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 20 --max-time 60 \
+            -X POST "https://wuzutyxmpxkjurkxtreo.supabase.co/functions/v1/join" \
+            -H "Content-Type: application/json" \
+            -d '{"action":"check","token":"keep-alive"}')
+          echo "join answered HTTP $status"
+          # 410 means the database answered. Anything else: check whether the project is paused.
+          test "$status" = "410"
