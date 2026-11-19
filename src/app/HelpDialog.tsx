@@ -26,7 +26,7 @@ const steps: Record<Role, { name: string; text: string }[]> = {
     { name: "Need a change?", text: "Ask an Admin to edit the project’s details or its Deployers." },
   ],
   deployer: [
-    { name: "See what’s needed", text: "Open one of your projects. Each staffing need shows how many workers are still missing; the bell tells you when the owner asks for more." },
+    { name: "See what’s needed", text: "Worker requests on your dashboard lists every open request on your projects: the skill, how many are still missing and when the owner asked. The bell tells you when the owner asks for more." },
     { name: "Find and assign workers", text: "Use Find workers on a need, shortlist and call candidates, then propose the ones who agree. Move them through Confirmed, Deployed and Completed." },
     { name: "Only your projects", text: "You can assign workers on the projects an Admin gave you. Everything else is read-only." },
   ],

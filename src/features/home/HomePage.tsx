@@ -1,5 +1,8 @@
 import { Link } from "react-router-dom";
-import { CircleAlert, CircleCheck, Info, Search, TriangleAlert } from "lucide-react";
+import {
+  Briefcase, CalendarClock, ChevronRight, ClipboardList, Clock, FileText, FolderKanban, MapPin, Search, UserCheck, UserPlus, Users,
+  type LucideIcon,
+} from "lucide-react";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
@@ -9,7 +12,10 @@ import { useAuth, useExtras, useRole } from "@/lib/auth";
 import { can, roleLabel, type Role } from "@/lib/roles";
 import { supabase } from "@/lib/supabase";
 import { must } from "@/lib/errors";
-import { loadHomeCounts, type HomeCounts } from "./api";
+import { loadHomeCounts, loadWorkerRequests, type HomeCounts } from "./api";
+import { findWorkersLink } from "@/features/operations/findLink";
+import { NeedPill, StaffingBar, StageCounts, staffingSummary } from "@/features/operations/Staffing";
+import { daysAgoText } from "@/lib/time";
 import { useProjectRights } from "@/features/operations/rights";
 
 type Tone = "info" | "success" | "warning" | "error";
@@ -17,8 +23,22 @@ type Tone = "info" | "success" | "warning" | "error";
 interface Stat { label: string; to: string; tone: Tone; value: (c: HomeCounts, mine: Set<string>) => number | null }
 
 const myProjectsShort = (c: HomeCounts, mine: Set<string>) => new Set(c.gaps.filter((g) => mine.has(g.project_id)).map((g) => g.project_id)).size;
+/** Workers still to find across the person's projects. */
+const myWorkersRequested = (c: HomeCounts, mine: Set<string>) => c.gaps.filter((g) => mine.has(g.project_id)).reduce((n, g) => n + g.gap, 0);
 
-const TONE_ICON = { info: Info, success: CircleCheck, warning: TriangleAlert, error: CircleAlert };
+/** Each count gets an icon for what it counts, so the tiles read without the labels. */
+const STAT_ICON: Record<string, LucideIcon> = {
+  "Workers requested": UserPlus,
+  "Applications to review": FileText,
+  "Projects short of workers": Briefcase,
+  "My projects short of workers": Briefcase,
+  "My projects": FolderKanban,
+  "Need availability check": CalendarClock,
+  "Total workers": Users,
+  Workers: Users,
+  "Available workers": UserCheck,
+  "Active assignments": ClipboardList,
+};
 
 // What needs each role today. Only real counts; a tile goes grey at zero, as in KOVA.
 const stats: Record<Role, Stat[]> = {
@@ -42,6 +62,7 @@ const stats: Record<Role, Stat[]> = {
     { label: "Workers", to: "/workers", tone: "info", value: (c) => c.workers },
   ],
   deployer: [
+    { label: "Workers requested", to: "/projects", tone: "error", value: myWorkersRequested },
     { label: "My projects short of workers", to: "/projects", tone: "error", value: myProjectsShort },
     { label: "My projects", to: "/projects", tone: "info", value: (_c, mine) => mine.size },
     { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
@@ -89,9 +110,54 @@ function ExpiringCertifications() {
   );
 }
 
-const todayText = () => new Intl.DateTimeFormat("en-US", {
-  weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "Asia/Manila",
-}).format(new Date());
+const siteText = (p: { site_city: string | null; site_province: string | null }) =>
+  [p.site_city, p.site_province].filter(Boolean).join(", ");
+
+/**
+ * What owners have asked for on the person's projects and is still missing. A Deployer
+ * gets a Find workers button per request; an owner sees how their requests are going.
+ */
+function WorkerRequests({ projectIds, canDeploy }: { projectIds: string[]; canDeploy: (id: string) => boolean }) {
+  const key = [...projectIds].sort().join(",");
+  const { data, error } = useScreenData(() => loadWorkerRequests(projectIds), [key]);
+  if (error) return <Panel title="Worker requests"><Notice tone="error">{`Couldn’t load worker requests. ${error}`}</Notice></Panel>;
+  if (!data) return null;
+  return (
+    <Panel icon={UserPlus} title="Worker requests" count={data.reduce((n, r) => n + r.gap, 0)}>
+      {data.length === 0 ? (
+        <p className="k-helper" style={{ margin: 0 }}>No open requests. Every staffing need on your projects is covered.</p>
+      ) : (
+        <ul className="k-activity">
+          {data.map((r) => (
+            <li key={r.requirement_id} className="k-request">
+              <div className="k-need-body">
+                <span className="k-need-head">
+                  <strong>{r.skill_label}</strong>
+                  <span className="k-need-count" aria-hidden="true">{r.headcount - r.gap}/{r.headcount}</span>
+                  <span className="sr-only">: {staffingSummary(r)}</span>
+                  <NeedPill s={r} />
+                </span>
+                <StaffingBar s={r} />
+                <p className="k-meta">
+                  <span><Briefcase size={14} aria-hidden="true" /><Link to={`/projects/${r.project.id}`}>{r.project.name}</Link></span>
+                  {siteText(r.project) && <span><MapPin size={14} aria-hidden="true" />{siteText(r.project)}</span>}
+                  {r.requested_at && <span><Clock size={14} aria-hidden="true" />Asked {daysAgoText(r.requested_at)}</span>}
+                  {r.headcount > r.gap && <StageCounts s={r} />}
+                </p>
+              </div>
+              {canDeploy(r.project.id) && (
+                <Link className="k-btn k-btn-primary" to={findWorkersLink(r.project, r.skill_id)}
+                  aria-label={`Find workers: ${r.skill_label} for ${r.project.name}`}>
+                  <Search size={16} aria-hidden="true" />Find workers<ChevronRight size={16} aria-hidden="true" />
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
 
 export function HomePage() {
   const role = useRole();
@@ -100,8 +166,8 @@ export function HomePage() {
   const rights = useProjectRights();
   const extras = useExtras();
   const name = profile?.display_name?.trim();
-  // Owners and Deployers see only their own projects' gaps; others see the 20 biggest.
-  const gaps = data ? (rights.scoped ? data.gaps.filter((g) => rights.myIds.has(g.project_id)) : data.gaps).slice(0, 20) : [];
+  // Owners and Deployers get their projects' worker requests instead; others see the 20 biggest gaps.
+  const gaps = data ? data.gaps.slice(0, 20) : [];
 
   return (
     <div className="home-shell">
@@ -109,7 +175,7 @@ export function HomePage() {
         <div className="k-welcome-text">
           <span className="k-welcome-eyebrow">{roleLabel[role]} dashboard</span>
           <h1 id="welcome-title">{name ? `Welcome back, ${name}` : "Welcome back"}</h1>
-          <p>{todayText()} · Here’s what needs you today.</p>
+          <p>Here’s what needs you today.</p>
         </div>
         <Link to="/find" className="k-btn k-welcome-action"><Search size={18} aria-hidden="true" />Find workers</Link>
       </section>
@@ -118,7 +184,7 @@ export function HomePage() {
       <div className="k-stat-grid">
         {stats[role].map(({ label, to, tone, value }) => {
           const n = data && rights.loaded ? value(data, rights.myIds) : null;
-          const Icon = TONE_ICON[tone];
+          const Icon = STAT_ICON[label] ?? Users;
           return (
             <Link key={label} to={to} className={`k-stat-tile tone-${n ? tone : "neutral"}`}>
               <span className="k-stat-icon" aria-hidden="true"><Icon size={18} /></span>
@@ -131,14 +197,13 @@ export function HomePage() {
 
       {data && (
         <div className="k-detail-grid">
+          {rights.scoped && rights.loaded && <WorkerRequests projectIds={[...rights.myIds]} canDeploy={rights.canDeploy} />}
           <Panel title="Recent activity" count={data.recent.length}>
             <ActivityList events={data.recent} empty="Nothing has happened yet." />
           </Panel>
-          <Panel title={rights.scoped ? "Gaps on my projects" : "Staffing gaps"} count={gaps.length}>
+          {!rights.scoped && <Panel title="Staffing gaps" count={gaps.length}>
             {gaps.length === 0 ? (
-              <p className="k-helper" style={{ margin: 0 }}>
-                {rights.scoped ? "None of your projects is short of workers." : "No open project is short of workers."}
-              </p>
+              <p className="k-helper" style={{ margin: 0 }}>No open project is short of workers.</p>
             ) : (
               <ul className="k-activity">
                 {gaps.map((g) => (
@@ -149,7 +214,7 @@ export function HomePage() {
                 ))}
               </ul>
             )}
-          </Panel>
+          </Panel>}
           {can.editWorkers(role, extras) && <ExpiringCertifications />}
         </div>
       )}

@@ -483,11 +483,21 @@ a { color: var(--primary); }
   width: min(100%, 440px); background: #fff; border: 0; border-radius: 20px; padding: 38px;
   box-shadow: 0 30px 70px rgb(9 18 54 / .35); display: grid;
 }
-.k-signin-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 38px; min-width: 0; }
-.k-signin-logo { height: 44px; width: auto; flex-shrink: 0; object-fit: contain; }
-.k-signin-lockup { display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1; }
-.k-signin-lockup strong { color: #173f9f; font-size: 23px; font-weight: 900; letter-spacing: 2px; }
-.k-signin-lockup span { color: #65748b; font-size: 12px; font-weight: 650; letter-spacing: .25px; line-height: 1.4; margin-top: 7px; }
+/* ---------- KREW lockup (as KOVA): company logo, heavy wide wordmark, full name below ---------- */
+.k-lockup { display: flex; align-items: center; min-width: 0; }
+.k-lockup-logo { width: auto; flex-shrink: 0; object-fit: contain; }
+.k-lockup-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; line-height: 1; }
+.k-lockup-text strong { color: var(--wordmark); font-weight: 900; }
+.k-lockup-text span { color: #65748b; font-weight: 650; letter-spacing: .3px; line-height: 1.35; }
+.k-lockup-lg { gap: 16px; }
+.k-lockup-lg .k-lockup-logo { height: 48px; }
+.k-lockup-lg .k-lockup-text strong { font-size: 40px; letter-spacing: 4px; }
+.k-lockup-lg .k-lockup-text span { font-size: 13px; margin-top: 6px; }
+.k-lockup-sm { gap: 10px; }
+.k-lockup-sm .k-lockup-logo { height: 28px; }
+.k-lockup-sm .k-lockup-text strong { font-size: 22px; letter-spacing: 2.5px; }
+.k-lockup-sm .k-lockup-text span { font-size: 10px; margin-top: 3px; }
+.k-signin-brand { margin-bottom: 38px; }
 .k-signin-title { font-size: 28px; font-weight: 700; letter-spacing: -.6px; line-height: 1.15; margin: 0; }
 .k-signin-title .title-dot { color: var(--primary); }
 .k-signin-fields { display: grid; gap: 18px; margin: 26px 0; }
@@ -551,11 +561,11 @@ a { color: var(--primary); }
 @media (max-width: 480px) {
   .k-dl { grid-template-columns: 1fr; }
   .k-signin-card { padding: 26px; }
-  .k-signin-brand { flex-direction: column; align-items: center; gap: 8px; margin-bottom: 26px; }
-  .k-signin-logo { height: 36px; }
-  .k-signin-lockup { align-items: center; text-align: center; }
-  .k-signin-lockup strong { font-size: 22px; letter-spacing: 2px; }
-  .k-signin-lockup span { font-size: 11px; }
+  .k-signin-brand { margin-bottom: 26px; }
+  .k-lockup-lg { gap: 12px; }
+  .k-lockup-lg .k-lockup-logo { height: 36px; }
+  .k-lockup-lg .k-lockup-text strong { font-size: 30px; letter-spacing: 3px; }
+  .k-lockup-lg .k-lockup-text span { font-size: 11px; }
   .k-dialog { padding: 22px; }
 }
 @media print {
@@ -573,6 +583,54 @@ a { color: var(--primary); }
 .k-project-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 .k-staffing { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .k-staffing-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- Staffing need: skill, filled/needed, one bar segment per worker, stage icons ---------- */
+.k-pill-icon::before { display: none; }
+.k-pill-icon { padding-left: 7px; gap: 4px; }
+.k-activity li.k-need { padding: 0; }
+.k-need-body { display: grid; gap: 7px; min-width: 0; flex: 1; padding: 12px 0; }
+.k-need-link {
+  display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none;
+  border-radius: 10px; margin: 0 -8px; padding: 0 8px;
+}
+.k-need-link:hover { background: var(--accent); }
+.k-need-link:hover strong { color: var(--primary); }
+.k-need-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.k-need-chevron { flex: none; color: var(--muted-foreground); }
+.k-need-link:hover .k-need-chevron { color: var(--primary); }
+.k-need-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.k-need-head strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-need-count { font-size: 13px; font-weight: 650; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.k-need-head .k-pill { margin-left: auto; }
+.k-meter { display: flex; gap: 3px; height: 8px; }
+.k-meter > span { flex: 1; border-radius: 3px; min-width: 4px; }
+.k-meter-flow { gap: 2px; }
+.k-meter-deployed { background: var(--success); }
+.k-meter-confirmed { background: var(--info); }
+.k-meter-proposed { background: var(--warning); }
+.k-meter-missing { background: var(--error-bg); box-shadow: inset 0 0 0 1px var(--error-border); }
+.k-stages { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; font-weight: 650; }
+.k-stage { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.k-stage-deployed { color: var(--success-fg); }
+.k-stage-confirmed { color: var(--info-fg); }
+.k-stage-proposed { color: var(--warning-fg); }
+.k-stage-none { font-size: 13px; color: var(--muted-foreground); }
+.k-activity li.k-event { display: flex; gap: 10px; align-items: flex-start; }
+.k-event-icon { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; margin-top: 1px; }
+.k-event-icon.tone-info { background: var(--info-bg); color: var(--info-fg); }
+.k-event-icon.tone-success { background: var(--success-bg); color: var(--success-fg); }
+.k-event-icon.tone-warning { background: var(--warning-bg); color: var(--warning-fg); }
+.k-event-icon.tone-error { background: var(--error-bg); color: var(--error-fg); }
+.k-event-icon.tone-neutral { background: var(--neutral-bg); color: var(--neutral-fg); }
+.k-activity li.k-request { display: flex; align-items: center; gap: 14px; padding: 4px 0; }
+@media (max-width: 700px) {
+  .k-activity li.k-request { flex-direction: column; align-items: stretch; gap: 0; padding-bottom: 14px; }
+}
+.k-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted-foreground); margin: 0; }
+.k-meta > span { display: inline-flex; align-items: center; gap: 5px; }
+.k-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted-foreground); margin: 0; }
+.k-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.k-legend i { width: 10px; height: 8px; border-radius: 2px; display: inline-block; }
 @media (max-width: 700px) {
   .k-project-grid { grid-template-columns: 1fr; }
 }
@@ -611,10 +669,9 @@ a { color: var(--primary); }
   display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 4px 6px 18px;
   border-bottom: 1px solid rgb(255 255 255 / .12); position: relative;
 }
-.k-sidebar-logo { height: 34px; width: auto; max-width: calc(100% - 20px); background: #fff; border-radius: 10px; padding: 6px 10px; box-sizing: content-box; }
-.k-sidebar-lockup { display: flex; flex-direction: column; gap: 3px; line-height: 1.1; }
-.k-sidebar-lockup strong { font-size: 20px; font-weight: 900; letter-spacing: 1px; }
-.k-sidebar-lockup span { font-size: 12px; line-height: 1.35; color: #c7d0ee; }
+/* As KOVA: the white-lettered logo (outlined gears, tools and nail) straight on the role colour, no box. */
+.k-sidebar-logo { display: block; width: 216px; max-width: 100%; height: auto; }
+.k-sidebar-name { font-size: 22px; letter-spacing: .5px; line-height: 1.1; color: #fff; }
 .k-sidebar-close {
   display: none; position: absolute; top: 0; right: 0; width: 40px; height: 40px; border: 0; border-radius: 8px;
   background: transparent; color: #fff; cursor: pointer; align-items: center; justify-content: center;
@@ -660,13 +717,17 @@ a { color: var(--primary); }
   .k-sidebar { transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
   .k-sidebar.open { transform: none; visibility: visible; box-shadow: 0 0 40px rgb(9 18 54 / .35); transition: transform .2s ease; }
   .k-sidebar-close { display: flex; }
+  .k-sidebar-logo { max-width: calc(100% - 44px); }
   .k-sidebar-scrim {
     display: block; position: fixed; inset: 0; z-index: 35; background: rgb(17 24 39 / .45); opacity: 0; pointer-events: none; transition: opacity .2s;
   }
   .k-sidebar-scrim.open { opacity: 1; pointer-events: auto; }
   .k-topbar-menu { display: inline-flex; }
   .k-topbar-brand { display: flex; align-items: center; min-width: 0; }
-  .k-topbar-brand img { height: 26px; width: auto; }
+  .k-topbar-brand { text-decoration: none; }
+  /* As KOVA on phones: logo and wordmark only. */
+  .k-topbar-brand .k-lockup-text span { display: none; }
+  .k-topbar-brand .k-lockup-logo { height: 24px; }
   .k-topbar-date { display: none; }
   .k-app .k-topbar { padding: 0 14px; }
 }

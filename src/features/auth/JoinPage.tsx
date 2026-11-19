@@ -1,3 +1,4 @@
+import { Lockup } from "@/components/kova/Lockup";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { AppLoading } from "@/app/AppLoading";
@@ -21,13 +22,7 @@ async function join<T>(body: Record<string, unknown>): Promise<T> {
 }
 
 const Brand = () => (
-  <div className="k-signin-brand" aria-label="KREW — Kayelen’s Records & Employee Workspace">
-    <img className="k-signin-logo" src="/images/kayelens-construction-logo.png" alt="Kayelen’s Construction" />
-    <div className="k-signin-lockup">
-      <strong>KREW</strong>
-      <span>Kayelen’s Records &amp; Employee Workspace</span>
-    </div>
-  </div>
+  <Lockup className="k-signin-brand" />
 );
 
 /**

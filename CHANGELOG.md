@@ -10,8 +10,14 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 - **Certification expiry alerts.** Home shows certifications expiring in the next 30 days (or expired in the last 30) to people who keep worker records, and a daily job (07:00 Manila) notifies them at 30 days left, 7 days left and on expiry. Migration `0017` (pg_cron).
 - **Rehire notes.** Marking a job completed or dismissing a worker asks "Would you hire them again?" (yes/no and an optional note). It shows in the worker's work history, where the Admin or the project's Deployer can change it, and next to their name in Find workers. Migration `0018`.
 - A daily GitHub Actions job keeps the free Supabase project from pausing when nobody uses KREW for a week.
+- **Worker requests for Deployers.** A Deployer's Home opens with every open request on their projects: the skill, how many are still needed out of how many asked for, the site, when it was asked, and a **Find workers** button that opens the search already filled in. A **Workers requested** tile totals them. Project owners see the same list for their own requests.
+- `npm run seed:users` also creates `owner` and `deployer` logins and a demo project with open requests.
 
 ### Changed
+- **Staffing needs read at a glance.** Each need shows the skill, filled/needed (e.g. 2/3), a bar with one block per worker (deployed, confirmed, proposed, still needed), icon counts per stage and a short/filled pill, with a colour key. On Projects & sites each line opens Find workers for a Deployer's need that's still short, or the project otherwise. Project cards show the site and dates with icons and one "workers needed" or "Fully staffed" pill.
+- **Icons throughout Home and activity.** Each Home tile has an icon for what it counts, and activity lists show an icon per kind of change (new request, proposed, confirmed, deployed, completed, cancelled, project, worker).
+- **KOVA-style logo.** The Kayelen's Construction logo beside a heavy, wide KREW wordmark with the full name below, on Sign in, Join, Forgot password, loading and the phone top bar (logo and KREW only on phones). The sidebar uses KOVA's white-lettered logo on the role colour. Home's welcome banner no longer repeats the date.
+- Unit tests run again on Node 26 (vitest `vmThreads` pool), and two end-to-end tests use unique names so leftovers from earlier runs don't match twice.
 - **Set password signs the person out everywhere.** Devices still signed in lose access at once (the database refuses older sessions) and return to Sign in with an explanation within a minute. Changing your own password signs out your other devices. Migration `0016`.
 
 ## v0.7.0 — 2026-11-18

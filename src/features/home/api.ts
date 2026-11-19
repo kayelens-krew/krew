@@ -44,3 +44,37 @@ export async function loadHomeCounts(): Promise<HomeCounts> {
     gaps: gapRows.map((g) => ({ requirement_id: g.requirement_id, project_id: g.project_id, project_name: g.projects.name, skill_label: g.skill_label, gap: g.gap })),
   };
 }
+
+/** One staffing need still short of workers, on a project the person owns or deploys to. */
+export interface WorkerRequest {
+  requirement_id: string;
+  skill_id: string;
+  skill_label: string;
+  headcount: number;
+  proposed: number;
+  confirmed: number;
+  deployed: number;
+  gap: number;
+  /** When the owner (or an Admin) last set this need. */
+  requested_at: string;
+  project: { id: string; name: string; site_city: string | null; site_province: string | null; start_date: string | null };
+}
+
+/** Open worker requests on the given projects, oldest first so nothing waits too long. */
+export async function loadWorkerRequests(projectIds: string[]): Promise<WorkerRequest[]> {
+  if (!supabase) throw new Error("Supabase is not configured");
+  if (projectIds.length === 0) return [];
+  const [staffing, reqs] = await Promise.all([
+    supabase.from("project_staffing")
+      .select("requirement_id, skill_id, skill_label, headcount, proposed, confirmed, deployed, gap, projects!inner(id, name, site_city, site_province, start_date, archived_at, status)")
+      .in("project_id", projectIds).gt("gap", 0).is("projects.archived_at", null).neq("projects.status", "completed"),
+    supabase.from("project_requirements").select("id, created_at, updated_at").in("project_id", projectIds),
+  ]);
+  if (staffing.error) throw staffing.error;
+  if (reqs.error) throw reqs.error;
+  const when = new Map((reqs.data ?? []).map((r) => [r.id as string, (r.updated_at ?? r.created_at) as string]));
+  const rows = (staffing.data ?? []) as unknown as (Omit<WorkerRequest, "requested_at" | "project"> & { projects: WorkerRequest["project"] })[];
+  return rows
+    .map(({ projects, ...r }) => ({ ...r, project: projects, requested_at: when.get(r.requirement_id) ?? "" }))
+    .sort((a, b) => a.requested_at.localeCompare(b.requested_at));
+}

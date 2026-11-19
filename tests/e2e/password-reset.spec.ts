@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { makeUser, signIn, signOut } from "./fixtures";
+import { makeUser, signIn, signOut, uniqName } from "./fixtures";
 
 // Needs the local functions server with SMTP pointed at Mailpit (README → Email invites).
 const MAILPIT = "http://127.0.0.1:55324";
@@ -22,16 +22,16 @@ async function resetLink(to: string) {
 test("an Admin adds an email; the person resets a forgotten password from the sign-in page", async ({ page }) => {
   test.setTimeout(120_000);
   const admin = await makeUser("admin");
-  const person = await makeUser("viewer", "Pia Forgetful");
+  const person = await makeUser("viewer", uniqName("Pia Forgetful"));
   const email = `pia-${randomUUID().slice(0, 6)}@gmail.com`;
 
   await signIn(page, admin, "/access");
   await page.getByLabel("Name or username").fill(person.username);
-  await page.getByRole("button", { name: "Add email for Pia Forgetful" }).click();
-  const dialog = page.getByRole("dialog", { name: "Email for Pia Forgetful" });
+  await page.getByRole("button", { name: `Add email for ${person.name}` }).click();
+  const dialog = page.getByRole("dialog", { name: `Email for ${person.name}` });
   await dialog.getByLabel("Email address").fill(email);
   await dialog.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByRole("status").filter({ hasText: `Pia Forgetful can now reset a forgotten password with an email to ${email}.` })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: `${person.name} can now reset a forgotten password with an email to ${email}.` })).toBeVisible();
   await expect(page.getByRole("row", { name: new RegExp(person.username) })).toContainText(email);
   await signOut(page);
 
@@ -46,7 +46,7 @@ test("an Admin adds an email; the person resets a forgotten password from the si
   await page.getByLabel("New password", { exact: true }).fill(newPassword);
   await page.getByLabel("Repeat new password").fill(newPassword);
   await page.getByRole("button", { name: "Set new password" }).click();
-  await expect(page.getByRole("link", { name: /Your profile: Pia Forgetful, Viewer/ })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("link", { name: `Your profile: ${person.name}, Viewer` })).toBeVisible({ timeout: 30_000 });
 
   await signOut(page);
   await signIn(page, { username: person.username, password: newPassword });

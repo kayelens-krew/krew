@@ -1,21 +1,50 @@
 import { useState, type FormEvent } from "react";
+import {
+  Briefcase, CircleCheck, CircleX, Clock, Dot, FileText, Flag, HardHat, ShieldCheck, ThumbsUp, UserPlus, UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { ConfirmDialog, InfoDialog } from "@/components/kova/Dialogs";
 import { Notice } from "@/components/kova/Notice";
 import { When } from "@/components/kova/When";
 import { friendlyError } from "@/lib/errors";
 import { nextActions, reviewAssignment, transitionAssignment, type AssignmentRow, type EventLite } from "./api";
 
+/** An icon and colour per kind of event, so a list of changes reads at a glance. */
+function eventLook(action: string): [LucideIcon, string] {
+  if (action.startsWith("staffing.")) return [UserPlus, "error"];
+  switch (action) {
+    case "assignment.proposed": return [Clock, "warning"];
+    case "assignment.confirmed": return [ThumbsUp, "info"];
+    case "assignment.deployed": return [HardHat, "success"];
+    case "assignment.completed": return [Flag, "neutral"];
+    case "assignment.cancelled": case "assignment.dismissed": return [CircleX, "error"];
+    case "application.approved": return [CircleCheck, "success"];
+    case "application.rejected": return [CircleX, "error"];
+  }
+  if (action.startsWith("application.")) return [FileText, "info"];
+  if (action.startsWith("project.")) return [Briefcase, "info"];
+  if (action.startsWith("worker.")) return [UserRound, "info"];
+  if (action.startsWith("user.")) return [ShieldCheck, "neutral"];
+  return [Dot, "neutral"];
+}
+
 export function ActivityList({ events, empty = "No recorded activity yet." }: { events: EventLite[]; empty?: string }) {
   if (events.length === 0) return <p className="k-helper" style={{ margin: 0 }}>{empty}</p>;
   return (
     <ul className="k-activity">
-      {events.map((e) => (
-        <li key={e.id}>
-          {e.summary}{e.actor_name ? ` · ${e.actor_name}` : ""}
-          {typeof e.details?.reason === "string" && <span className="k-cell-sub">Reason: {e.details.reason}</span>}
-          <When iso={e.occurred_at} />
-        </li>
-      ))}
+      {events.map((e) => {
+        const [Icon, tone] = eventLook(e.action ?? "");
+        return (
+          <li key={e.id} className="k-event">
+            <span className={`k-event-icon tone-${tone}`} aria-hidden="true"><Icon size={15} /></span>
+            <span>
+              {e.summary}{e.actor_name ? ` · ${e.actor_name}` : ""}
+              {typeof e.details?.reason === "string" && <span className="k-cell-sub">Reason: {e.details.reason}</span>}
+              <When iso={e.occurred_at} />
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }

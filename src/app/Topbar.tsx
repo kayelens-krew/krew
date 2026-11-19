@@ -1,3 +1,4 @@
+import { Lockup } from "@/components/kova/Lockup";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Bell, Menu, RefreshCw } from "lucide-react";
@@ -27,7 +28,7 @@ export function Topbar({ menuOpen, onMenu, menuRef }: {
         <Menu size={20} aria-hidden="true" />
       </button>
       <Link to="/" className="k-topbar-brand" aria-label="KREW home">
-        <img src="/images/kayelens-construction-logo.png" alt="" />
+        <Lockup size="sm" />
       </Link>
       <span className="k-topbar-date">{todayText()}</span>
 

@@ -1,5 +1,5 @@
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { Briefcase, Plus } from "lucide-react";
+import { Briefcase, CalendarDays, CircleCheck, MapPin, Plus, UserPlus } from "lucide-react";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
@@ -10,19 +10,29 @@ import { useScreenData } from "@/hooks/useScreenData";
 import { useRole } from "@/lib/auth";
 import { can } from "@/lib/roles";
 import { formatDay } from "@/lib/time";
-import { listProjects, projectStatusLabel, type Staffing } from "./api";
+import { listProjects, projectStatusLabel, type Project, type Staffing } from "./api";
+import { StaffingLegend, StaffingLine } from "./Staffing";
 import { useProjectRights } from "./rights";
+import { findWorkersLink } from "./findLink";
 
-export function StaffingLine({ s }: { s: Staffing }) {
-  const filled = s.confirmed + s.deployed;
+/** Where a project is and when: icon + text, skipped when not recorded. */
+export function ProjectMeta({ p }: { p: Pick<Project, "site_city" | "site_province" | "start_date" | "end_date"> }) {
+  const site = [p.site_city, p.site_province].filter(Boolean).join(", ");
   return (
-    <li className="k-staffing">
-      <span><strong>{s.skill_label}</strong> · {s.deployed} deployed, {s.confirmed} confirmed, {s.proposed} proposed of {s.headcount}</span>
-      {s.gap > 0
-        ? <StatusPill status={`${s.gap} short`} tone="error" />
-        : <StatusPill status={filled >= s.headcount ? "Filled" : "Reserved"} tone={filled >= s.headcount ? "active" : "pending"} />}
-    </li>
+    <p className="k-meta">
+      <span><MapPin size={14} aria-hidden="true" />{site || "Site not recorded"}</span>
+      {p.start_date && <span><CalendarDays size={14} aria-hidden="true" />{formatDay(p.start_date)}{p.end_date ? ` – ${formatDay(p.end_date)}` : ""}</span>}
+    </p>
   );
+}
+
+/** The project's total in one pill: how many workers it still needs, or that it's staffed. */
+function ProjectNeedPill({ staffing }: { staffing: Staffing[] }) {
+  const gap = staffing.reduce((n, s) => n + s.gap, 0);
+  if (staffing.length === 0) return null;
+  return gap > 0
+    ? <span className="k-pill k-pill-icon k-pill-error"><UserPlus size={14} aria-hidden="true" />{gap} worker{gap === 1 ? "" : "s"} needed</span>
+    : <span className="k-pill k-pill-icon k-pill-success"><CircleCheck size={14} aria-hidden="true" />Fully staffed</span>;
 }
 
 type View = "mine" | "current" | "archived";
@@ -76,28 +86,31 @@ export function ProjectsPage() {
         </Panel>
       )}
       {data && data.length > 0 && (
+        <>
+        {data.some((p) => p.staffing.length > 0) && <div style={{ marginBottom: 14 }}><StaffingLegend /></div>}
         <div className="k-card-grid k-project-grid">
-          {data.map((p) => {
-            const gap = p.staffing.reduce((n, s) => n + s.gap, 0);
-            return (
-              <article key={p.id} className="k-project-card">
-                <div className="k-subcard-head">
-                  <h2 className="k-h3"><Link className="k-row-link" to={`/projects/${p.id}`}>{p.name}</Link></h2>
-                  <StatusPill status={p.archived_at ? "Archived" : projectStatusLabel[p.status]}
-                    tone={p.archived_at ? "neutral" : p.status === "active" ? "active" : p.status === "completed" ? "neutral" : "pending"} />
-                </div>
-                <p className="k-helper" style={{ margin: 0 }}>
-                  {[p.site_city, p.site_province].filter(Boolean).join(", ") || "Site not recorded"}
-                  {p.start_date && ` · ${formatDay(p.start_date)}${p.end_date ? ` – ${formatDay(p.end_date)}` : ""}`}
-                </p>
-                {p.staffing.length === 0
-                  ? <p className="k-helper" style={{ margin: 0 }}>No staffing needs recorded.</p>
-                  : <ul className="k-activity">{p.staffing.map((s) => <StaffingLine key={s.requirement_id} s={s} />)}</ul>}
-                {gap > 0 && !p.archived_at && <p className="k-mark" style={{ margin: 0 }}>{gap} more worker{gap === 1 ? "" : "s"} needed</p>}
-              </article>
-            );
-          })}
+          {data.map((p) => (
+            <article key={p.id} className="k-project-card">
+              <div className="k-subcard-head">
+                <h2 className="k-h3"><Link className="k-row-link" to={`/projects/${p.id}`}>{p.name}</Link></h2>
+                <StatusPill status={p.archived_at ? "Archived" : projectStatusLabel[p.status]}
+                  tone={p.archived_at ? "neutral" : p.status === "active" ? "active" : p.status === "completed" ? "neutral" : "pending"} />
+              </div>
+              <ProjectMeta p={p} />
+              {!p.archived_at && <div><ProjectNeedPill staffing={p.staffing} /></div>}
+              {p.staffing.length === 0
+                ? <p className="k-helper" style={{ margin: 0 }}>No staffing needs recorded.</p>
+                : <ul className="k-activity">{p.staffing.map((s) => {
+                    // A Deployer goes straight to Find workers for a need still short; everyone else opens the project.
+                    const find = !p.archived_at && s.gap > 0 && rights.canDeploy(p.id);
+                    return <StaffingLine key={s.requirement_id} s={s}
+                      to={find ? findWorkersLink(p, s.skill_id) : `/projects/${p.id}`}
+                      title={find ? `Find ${s.skill_label.toLowerCase()} workers` : `Open ${p.name}`} />;
+                  })}</ul>}
+            </article>
+          ))}
         </div>
+        </>
       )}
     </div>
   );
