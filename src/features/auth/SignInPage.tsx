@@ -1,3 +1,4 @@
+import { Lockup } from "@/components/kova/Lockup";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { AppLoading } from "@/app/AppLoading";
@@ -50,13 +51,7 @@ export function SignInPage() {
   return (
     <main className="signin-shell">
       <form className="k-signin-card" onSubmit={(e) => void submit(e)} noValidate>
-        <div className="k-signin-brand" aria-label="KREW — Kayelen’s Records & Employee Workspace">
-          <img className="k-signin-logo" src="/images/kayelens-construction-logo.png" alt="Kayelen’s Construction" />
-          <div className="k-signin-lockup">
-            <strong>KREW</strong>
-            <span>Kayelen’s Records &amp; Employee Workspace</span>
-          </div>
-        </div>
+        <Lockup className="k-signin-brand" />
         <h1 className="k-signin-title">Sign in<span className="title-dot" aria-hidden="true">.</span></h1>
         {!isSupabaseConfigured && (
           <Notice tone="warning">

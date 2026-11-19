@@ -1,14 +1,9 @@
+import { Lockup } from "@/components/kova/Lockup";
 import { supabase } from "@/lib/supabase";
 
 /** Logo and name at the top of the signed-out pages. */
 export const Brand = () => (
-  <div className="k-signin-brand" aria-label="KREW — Kayelen’s Records & Employee Workspace">
-    <img className="k-signin-logo" src="/images/kayelens-construction-logo.png" alt="Kayelen’s Construction" />
-    <div className="k-signin-lockup">
-      <strong>KREW</strong>
-      <span>Kayelen’s Records &amp; Employee Workspace</span>
-    </div>
-  </div>
+  <Lockup className="k-signin-brand" />
 );
 
 /** Calls a public Edge Function; its JSON error becomes the thrown message. */

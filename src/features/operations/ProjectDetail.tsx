@@ -11,14 +11,15 @@ import { useScreenData } from "@/hooks/useScreenData";
 import { useRole } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { can } from "@/lib/roles";
-import { formatDay, manilaDate } from "@/lib/time";
+import { formatDay } from "@/lib/time";
+import { findWorkersLink } from "./findLink";
 import { listSkills } from "@/features/workers/api";
 import {
   ACTIVE, archiveProject, assignmentStatusLabel, getProject, listShortlists, projectStatusLabel, removeRequirement,
   restoreProject, setRequirement,
 } from "./api";
 import { ActivityList, AssignmentActions } from "./shared";
-import { StaffingLine } from "./ProjectsPage";
+import { StaffingLegend, StaffingLine } from "./Staffing";
 import { ProjectTeam } from "./ProjectTeam";
 import { useProjectRights } from "./rights";
 
@@ -63,10 +64,7 @@ export function ProjectDetailPage() {
   const active = data.assignments.filter((a) => ACTIVE.includes(a.status));
   const past = data.assignments.filter((a) => !ACTIVE.includes(a.status));
   const unusedSkills = data.skills.filter((s) => !data.staffing.some((r) => r.skill_id === s.id));
-  const findLink = (skillId: string) => `/find?${new URLSearchParams({
-    skills: skillId, ...(p.site_city && { city: p.site_city }), ...(p.site_province && { province: p.site_province }),
-    start: p.start_date && p.start_date > manilaDate() ? p.start_date : manilaDate(), headcount: "1", project: p.id, step: "results",
-  })}`;
+  const findLink = (skillId: string) => findWorkersLink(p, skillId);
   const done = async (m: string) => { setNotice(m); setActionError(null); await reload(); };
 
   return (
@@ -95,6 +93,7 @@ export function ProjectDetailPage() {
           <Panel icon={ListChecks} title="Staffing needs" count={data.staffing.length}>
             <div className="k-stack">
               {data.staffing.length === 0 && <p className="k-helper" style={{ margin: 0 }}>No staffing needs yet.</p>}
+              {data.staffing.length > 0 && <StaffingLegend />}
               <ul className="k-activity">
                 {data.staffing.map((s) => (
                   <li key={s.requirement_id} className="k-staffing-row">
