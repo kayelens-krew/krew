@@ -149,6 +149,13 @@ catalog. You can also add the worker's photo and past jobs; see
 3. Update the worker's availability details and save.
 4. Make updates promptly so matching results reflect current information.
 
+**Week plan.** In **Workers → Update availability → Week plan**, each worker has a row
+for the week. Tap a day to change it: **Free**, then **Busy**, then **On leave**, then
+back to not set. Each tap saves straight away. Use the arrows to move between weeks, and
+**Copy last week** to repeat last week's plan (days you've already set are kept). Find
+workers shows the plan for the job's start date, for example "✓ Free on Fri" or
+"⚠ Busy on Fri".
+
 #### Find workers
 
 1. Open **Find workers**.

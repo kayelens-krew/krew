@@ -276,6 +276,35 @@ a { color: var(--primary); }
 /* Tabs that are links to their own page (Settings, Workers). */
 a.k-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
 
+/* ---------- Week plan ---------- */
+.k-week-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.k-week-range { min-width: 132px; text-align: center; font-size: 14px; font-weight: 650; }
+.k-week-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 0; padding: 0 25px 16px; font-size: 14px; }
+.k-week-legend li { display: inline-flex; align-items: center; gap: 8px; }
+.k-week-legend .k-day { width: 18px; min-width: 18px; height: 18px; min-height: 18px; padding: 0; border-radius: 5px; }
+/* The grid scrolls sideways inside its panel on small screens; names stay pinned on the left. */
+.k-week-wrap { overflow-x: auto; border-top: 1px solid var(--border); }
+.k-week { width: 100%; border-collapse: collapse; min-width: 620px; }
+.k-week th, .k-week td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: center; }
+.k-week thead th { padding: 12px 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); background: var(--secondary); }
+.k-week thead th span { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+.k-week thead th.is-today { color: var(--primary); }
+.k-week td.is-today { background: color-mix(in srgb, var(--primary) 5%, transparent); }
+.k-week th:first-child {
+  position: sticky; left: 0; z-index: 1; min-width: 150px; max-width: 220px; padding: 8px 12px 8px 25px; text-align: left;
+  background: var(--card); font-size: 15px; font-weight: 600;
+}
+.k-week thead th:first-child { background: var(--secondary); }
+.k-week tbody tr:last-child th, .k-week tbody tr:last-child td { border-bottom: 0; }
+.k-day {
+  width: 100%; min-width: 56px; min-height: 44px; padding: 0 6px; border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--card); color: var(--muted-foreground); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.k-day:hover { border-color: var(--primary); }
+.k-day.is-free { background: var(--success-bg); border-color: var(--success-border); color: var(--success-fg); }
+.k-day.is-busy { background: var(--error-bg); border-color: var(--error-border); color: var(--error-fg); }
+.k-day.is-leave { background: var(--muted); border-color: var(--border); color: var(--foreground); }
+
 /* ---------- More menu ---------- */
 .k-menu {
   min-width: 260px; max-width: calc(100vw - 24px); padding: 6px; background: var(--popover); border: 1px solid var(--border);
@@ -444,6 +473,8 @@ a.k-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: 
   .k-table td::before { content: attr(data-label); color: var(--table-head-text); font-size: 12px; font-weight: 650; letter-spacing: .5px; text-align: left; }
 }
 @media (max-width: 480px) {
+  .k-week-legend { padding: 0 20px 16px; }
+  .k-week th:first-child { min-width: 120px; padding-left: 20px; }
   .k-topbar { height: 76px; padding: 0 14px; }
   .k-topbar { gap: 4px; }
   .k-wordmark { font-size: 14px; letter-spacing: .3px; }

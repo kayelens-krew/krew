@@ -16,6 +16,7 @@ import { SkillBadges } from "@/features/workers/SkillBadges";
 import { useWorkerPhotos } from "@/features/workers/photos";
 import { RehireLine, useRehire } from "@/features/workers/RehireBadge";
 import { WorkerAvatar } from "@/components/kova/WorkerAvatar";
+import { dayLabels, dayStatusLabel, listPlans, type DayStatus } from "@/features/workers/weekPlanData";
 import { matchWorkers, type JobQuery, type MatchHit } from "./api";
 
 function readQuery(p: URLSearchParams): JobQuery {
@@ -126,10 +127,15 @@ function JobForm({ initial, onSubmit }: { initial: JobQuery; onSubmit: (q: JobQu
  * Why a worker fits, as short ticks: ✓ for what fits, ⚠ for what to check first.
  * Location tiers 1 and up fit (same city, work area, province, or willing to travel).
  */
-function Reasons({ h, required, pending }: { h: MatchHit; required: SkillRef[]; pending?: boolean }) {
+function Reasons({ h, required, pending, plan, start }: {
+  h: MatchHit; required: SkillRef[]; pending?: boolean; plan?: DayStatus; start: string;
+}) {
+  const on = dayLabels(start).weekday;
   const items: { ok: boolean; text: string }[] = [
     ...required.map((s) => ({ ok: true, text: s.label })),
     ...(h.location_reason ? [{ ok: h.location_tier >= 1, text: h.location_reason }] : []),
+    // The week plan for the start day, when someone has filled it in.
+    ...(plan ? [{ ok: plan === "free", text: plan === "leave" ? `On leave on ${on}` : `${dayStatusLabel[plan]} on ${on}` }] : []),
     h.availability_confirmed_at
       ? { ok: !pending, text: `Confirmed ${daysAgoText(h.availability_confirmed_at)}` }
       : { ok: false, text: "Never confirmed" },
@@ -215,6 +221,7 @@ function ResultGroup({ icon, title, rows, required, query, empty, note, pending,
 }) {
   const photos = useWorkerPhotos(rows.map((h) => h.id));
   const rehire = useRehire(rows.map((h) => h.id));
+  const plans = useStartDayPlans(rows.map((h) => h.id), query.start);
   return (
     <Panel icon={icon} title={title} count={rows.length} padded={false} footer={note} tools={tools || undefined}>
       {rows.length === 0 ? empty : (
@@ -231,7 +238,7 @@ function ResultGroup({ icon, title, rows, required, query, empty, note, pending,
                       <WorkerAvatar name={h.full_name} url={photos[h.id]} />
                       <span>
                         <Link className="k-row-link" to={`/workers/${h.id}`}>{h.full_name}</Link>
-                        <Reasons h={h} required={required} pending={pending} />
+                        <Reasons h={h} required={required} pending={pending} plan={plans.get(h.id)?.[query.start]} start={query.start} />
                         <RehireLine r={rehire.get(h.id)} />
                       </span>
                     </span>
@@ -258,4 +265,18 @@ function ResultGroup({ icon, title, rows, required, query, empty, note, pending,
       )}
     </Panel>
   );
+}
+
+/** Week-plan entries for the job's start day. A failed lookup just leaves them out. */
+function useStartDayPlans(ids: string[], day: string) {
+  const [plans, setPlans] = useState<Map<string, Record<string, DayStatus>>>(new Map());
+  const key = [...ids].sort().join(",");
+  useEffect(() => {
+    let cancelled = false;
+    listPlans(key ? key.split(",") : [], day, day)
+      .then((p) => { if (!cancelled) setPlans(p); })
+      .catch(() => { if (!cancelled) setPlans(new Map()); });
+    return () => { cancelled = true; };
+  }, [key, day]);
+  return plans;
 }
