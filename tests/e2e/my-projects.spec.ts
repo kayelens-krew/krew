@@ -23,7 +23,9 @@ test("owners and Deployers start on their own projects, on Projects and on Home"
 
     await page.goto("/");
     await expect(page.getByRole("link", { name: /^1\s*My projects$/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /^1\s*My projects short of workers$/ })).toBeVisible();
+    // A Deployer gets it as a to-do; an owner, whose part is done, sees it at a glance.
+    if (user === deployer) await expect(page.getByRole("link", { name: /^Find 2 workers for your projects/ })).toBeVisible();
+    else await expect(page.getByRole("link", { name: /^1\s*My projects short of workers$/ })).toBeVisible();
     const requests = page.getByRole("region", { name: "Worker requests" });
     await expect(requests).toContainText(mine!.name);
     await expect(requests).toContainText("Mason0/2");
@@ -50,7 +52,7 @@ test("a Deployer sees each request on their projects and opens Find workers from
   ]);
 
   await signIn(page, deployer, "/");
-  await expect(page.getByRole("link", { name: /^4\s*Workers requested$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Find 4 workers for your projects/ })).toBeVisible();
   const requests = page.getByRole("region", { name: "Worker requests" });
   await expect(requests).toContainText("Mason0/3");
   await expect(requests).toContainText("3 short");

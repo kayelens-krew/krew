@@ -41,12 +41,14 @@ export interface Application {
   updated_at: string;
 }
 
-export async function listApplications(status: ApplicationStatus | "all", q: string, page: number, pageSize = 25) {
+/** "review" is everything still waiting for a decision (New and Under review), oldest first. */
+export async function listApplications(status: ApplicationStatus | "review" | "all", q: string, page: number, pageSize = 25) {
   let query = db().from("applications").select("*", { count: "exact" });
-  if (status !== "all") query = query.eq("status", status);
+  if (status === "review") query = query.in("status", ["new", "under_review"]);
+  else if (status !== "all") query = query.eq("status", status);
   if (q.trim()) query = query.ilike("full_name", `%${likeEscape(q.trim())}%`);
   const from = page * pageSize;
-  const { data, count, error } = await query.order("created_at", { ascending: false }).range(from, from + pageSize - 1);
+  const { data, count, error } = await query.order("created_at", { ascending: status === "review" }).range(from, from + pageSize - 1);
   if (error) throw error;
   return { rows: (data ?? []) as Application[], total: count ?? 0 };
 }
