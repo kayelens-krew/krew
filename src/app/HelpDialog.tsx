@@ -17,7 +17,7 @@ const steps: Record<Role, { name: string; text: string }[]> = {
     { name: "Find workers", text: "In Workers → Find workers, search by skill, location and start date to see who fits and who needs a call." },
     { name: "Add and update workers", text: "Add workers by hand, paste a message into the parser, or add many from a file: Workers → More → Add many from a file. Review the fields, then save." },
     { name: "Renew certifications", text: "Home lists certifications expiring in the next 30 days, and the bell tells you at 30 days, 7 days and on expiry." },
-    { name: "Keep availability fresh", text: "In Workers → Update availability, confirm workers you’ve spoken to recently." },
+    { name: "Keep availability fresh", text: "In Workers → Update availability, confirm workers you’ve spoken to recently. Under Week plan, tap each day to mark it Free, Busy or On leave." },
     { name: "Stay informed", text: "The bell lists changes made by others. Reports show current figures for skills, availability and staffing." },
   ],
   owner: [

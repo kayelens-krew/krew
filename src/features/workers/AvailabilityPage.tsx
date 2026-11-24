@@ -15,6 +15,8 @@ import { friendlyError } from "@/lib/errors";
 import { can } from "@/lib/roles";
 import { confirmAvailability, listWorkers, noFilters, PAGE_SIZE, placeText, type WorkerRow } from "./api";
 import { SkillBadges } from "./SkillBadges";
+import { WeekPlan } from "./WeekPlan";
+import { PillTabs } from "@/components/kova/Tabs";
 
 export function AvailabilityPage() {
   return (
@@ -28,9 +30,10 @@ function UpdateAvailability() {
   const role = useRole();
   const freshDays = useFreshDays();
   const [params, setParams] = useSearchParams();
-  const page = Math.max(0, Number(params.get("page") ?? 0) || 0);
+  const view: "check" | "week" = params.get("view") === "week" ? "week" : "check";
+  const page = view === "check" ? Math.max(0, Number(params.get("page") ?? 0) || 0) : 0;
   // Name search, so a worker can be found however many need a check. A new search starts at page 1.
-  const q = params.get("q") ?? "";
+  const q = view === "check" ? params.get("q") ?? "" : "";
   const setQuery = (v: string) => setParams(v ? { q: v } : {}, { replace: true });
   const goTo = (n: number) => setParams({ ...(q ? { q } : {}), page: String(n) });
   const [notice, setNotice] = useState<string | null>(null);
@@ -65,6 +68,11 @@ function UpdateAvailability() {
       <WorkersHeader tabAction={role === "admin" && (
         <button type="button" className="k-btn k-btn-outline" onClick={() => setSettingsOpen(true)}>Freshness: {freshDays} days</button>
       )} />
+      <div style={{ marginBottom: 20 }}>
+        <PillTabs label="Availability" value={view} onChange={(v) => setParams(v === "week" ? { view: "week" } : {})}
+          tabs={[{ id: "check", label: "Needs a check", count: data?.total }, { id: "week", label: "Week plan" }]} />
+      </div>
+      {view === "week" ? <WeekPlan /> : (<>
       <div className="k-stack" style={{ marginBottom: 20 }}>
         <p className="k-helper" style={{ margin: 0 }}>Confirm availability after you’ve spoken with each worker.</p>
         {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
@@ -132,6 +140,7 @@ function UpdateAvailability() {
           </div>
         )}
       </Panel>
+      </>)}
 
       <UnavailableDialog worker={unavailableFor} onClose={() => setUnavailableFor(null)}
         onSave={(w, from) => act(w, () => confirmAvailability(w.id, "unavailable", from || null),
