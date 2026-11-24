@@ -101,7 +101,8 @@ test("after an Admin sets a new password, the person's open session is signed ou
   const adminPage = await adminContext.newPage();
   await signIn(adminPage, admin, "/access");
   await adminPage.getByLabel("Name or username").fill(viewer.username);
-  await adminPage.getByRole("button", { name: `Set password for ${viewer.name}` }).click();
+  await adminPage.getByRole("button", { name: `Edit ${viewer.name}` }).click();
+  await adminPage.getByRole("dialog", { name: `Edit ${viewer.name}` }).getByRole("button", { name: "Set password" }).click();
   const reset = adminPage.getByRole("dialog", { name: `Set a new password for ${viewer.name}` });
   const newPassword = `New-${randomUUID().slice(0, 12)}`;
   await reset.getByLabel("New password", { exact: true }).fill(newPassword);

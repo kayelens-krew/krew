@@ -54,10 +54,11 @@ test("Can also edit workers shows the worker screens to a Deployer", async ({ pa
   const admin = await makeUser("admin");
   const deployer = await makeUser("deployer", uniqName("Contributing Deployer"));
   await signIn(page, admin, `/access?q=${encodeURIComponent(deployer.name)}`);
-  const row = page.getByRole("row", { name: new RegExp(deployer.name) });
-  // The box follows the saved value, so it turns on once the save finishes.
-  await row.getByLabel("Can also edit workers").click();
-  await expect(row.getByLabel("Can also edit workers")).toBeChecked();
+  await page.getByRole("button", { name: `Edit ${deployer.name}` }).click();
+  const edit = page.getByRole("dialog", { name: `Edit ${deployer.name}` });
+  await edit.getByLabel("Can also edit workers").check();
+  await edit.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(deployer.name) })).toContainText("Can also edit workers");
   await expect(status(page, `${deployer.name} can now add and edit workers too.`)).toBeVisible();
   await signOut(page);
 
