@@ -242,8 +242,8 @@ export function WorkersPage() {
             </EmptyState>
           ) : (
             <EmptyState icon={Users} title="No workers yet"
-              action={can.editWorkers(role, extras) && <Link to="/workers/new" className="k-btn k-btn-outline">Add worker</Link>}>
-              {can.editWorkers(role, extras) ? "Add your first worker to start building the directory." : "Workers will appear here once they’re added."}
+              action={can.editWorkers(role, extras) && <Link to="/workers/new" className="k-btn k-btn-primary">Add your first worker</Link>}>
+              {can.editWorkers(role, extras) ? "Start with one, or add many at once from a file under More." : "Workers will appear here once they’re added."}
             </EmptyState>
           )
         )}

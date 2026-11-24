@@ -153,7 +153,9 @@ a { color: var(--primary); }
 .k-h3 { margin: 0; font-size: 19px; font-weight: 650; line-height: 1.3; }
 .k-body, .k-description { color: var(--text-body); font-size: 16px; line-height: 1.6; margin: 0; }
 .k-description { margin-top: 8px; }
-.k-helper { color: var(--muted-foreground); font-size: 13px; }
+/* Helper text: a little larger and darker than muted grey, so it's easy to read. */
+.k-helper { color: color-mix(in srgb, var(--muted-foreground) 70%, var(--foreground)); font-size: 14px; line-height: 1.5; }
+.k-lede { margin: 0 0 18px; font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--muted-foreground) 55%, var(--foreground)); max-width: 70ch; }
 .k-step-label {
   font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--primary);
 }
@@ -263,13 +265,29 @@ a { color: var(--primary); }
 .k-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--secondary); border-radius: var(--r-lg); flex-wrap: wrap; }
 .k-tab {
   border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 650; color: var(--muted-foreground);
-  height: 36px; padding: 0 16px; border-radius: var(--r-sm); cursor: pointer;
+  height: 44px; padding: 0 16px; border-radius: var(--r-sm); cursor: pointer;
 }
-.k-tab[aria-selected="true"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(17, 24, 39, .1); }
-.k-tab:hover:not([aria-selected="true"]) { color: var(--primary); }
-/* Tabs that are links to their own page (Settings). */
-a.k-tab { display: inline-flex; align-items: center; text-decoration: none; }
-.k-tab[aria-current="page"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(17, 24, 39, .1); }
+/* The open tab: white, primary text and a coloured underline, so it's clear at a glance. */
+.k-tab[aria-selected="true"], .k-tab[aria-current="page"] {
+  background: var(--card); color: var(--primary); font-weight: 750;
+  box-shadow: inset 0 -3px 0 var(--primary), 0 1px 3px rgba(17, 24, 39, .1);
+}
+.k-tab:hover:not([aria-selected="true"]):not([aria-current="page"]) { color: var(--primary); }
+/* Tabs that are links to their own page (Settings, Workers). */
+a.k-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+
+/* ---------- More menu ---------- */
+.k-menu {
+  min-width: 260px; max-width: calc(100vw - 24px); padding: 6px; background: var(--popover); border: 1px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-hover); z-index: 50;
+}
+.k-menu-item {
+  display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; min-height: 44px; border-radius: var(--r-sm);
+  color: var(--foreground); font-size: 15px; font-weight: 650; text-decoration: none; outline: none; cursor: pointer;
+}
+.k-menu-item svg { flex: none; margin-top: 2px; color: var(--primary); }
+.k-menu-item[data-highlighted] { background: var(--secondary); }
+.k-menu-hint { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
 .k-settings-tabbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 23px; }
 
 /* ---------- Forms ---------- */
@@ -560,7 +578,10 @@ a.k-tab { display: inline-flex; align-items: center; text-decoration: none; }
 .k-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .k-mark { font-size: 12px; font-weight: 650; color: var(--warning-fg); }
 .k-source { white-space: pre-wrap; font-size: 14px; background: var(--readonly); border-radius: var(--r-button); padding: 14px; margin: 0; max-height: 420px; overflow: auto; }
-.k-reasons { font-size: 13px; color: var(--muted-foreground); }
+.k-reasons { display: flex; flex-wrap: wrap; gap: 4px 12px; list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; font-weight: 600; }
+.k-reasons li { display: inline-flex; align-items: center; gap: 4px; }
+.k-reasons .is-ok { color: var(--success-fg); }
+.k-reasons .is-check { color: var(--warning-fg); }
 .k-group-title { margin: 28px 0 12px; display: flex; align-items: center; gap: 10px; }
 
 @media (max-width: 950px) {

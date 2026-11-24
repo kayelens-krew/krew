@@ -43,7 +43,7 @@ test("Contributor adds a worker, it persists after reload, and the directory loa
   await menu.getByRole("link", { name: "Workers", exact: true }).click();
   await expect(page.getByRole("table")).toBeVisible();
   const tabs = page.getByRole("navigation", { name: "Workers" });
-  await expect(tabs.getByRole("link", { name: "All workers" })).toHaveAttribute("aria-current", "page");
+  await expect(tabs.getByRole("link", { name: "Worker list" })).toHaveAttribute("aria-current", "page");
   await expect(tabs.getByRole("link", { name: "Update availability" })).toBeVisible();
 
   await page.getByRole("link", { name: "Add worker" }).click();

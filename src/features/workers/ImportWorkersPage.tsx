@@ -1,6 +1,6 @@
 import { useMemo, useState, type ChangeEvent } from "react";
 import { Link } from "react-router-dom";
-import { FileUp, TableProperties } from "lucide-react";
+import { Download, FileUp, TableProperties } from "lucide-react";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
@@ -35,6 +35,22 @@ async function checkExisting(rows: ImportRow[], onProgress: (done: number) => vo
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   return found;
+}
+
+/** A small example list to fill in: opens in Excel or Google Sheets, then save it as CSV. */
+const SAMPLE_CSV = [
+  "Name,Phone,Email,City,Province,Skills,Experience",
+  "Juan Dela Cruz,0917 000 1111,,Capas,Tarlac,\"Mason, Carpenter\",5",
+  "Maria Santos,0918 222 3333,maria@example.com,Dagupan City,Pangasinan,Electrician,3",
+].join("\r\n");
+
+function downloadSample() {
+  const url = URL.createObjectURL(new Blob([SAMPLE_CSV + "\r\n"], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "krew-workers-sample.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 type Stage = "input" | "checking" | "review" | "importing" | "done";
@@ -169,6 +185,9 @@ function ImportWorkers() {
                 <FileUp size={18} aria-hidden="true" />Choose a CSV file
                 <input type="file" accept=".csv,.tsv,.txt,text/csv,.xlsx,.xls" className="sr-only" onChange={(e) => void readFile(e)} disabled={stage === "checking" || stage === "importing"} />
               </label>
+              <button type="button" className="k-btn k-btn-ghost" onClick={downloadSample}>
+                <Download size={18} aria-hidden="true" />Download a sample file
+              </button>
               {fileName && <span className="k-helper">{fileName}</span>}
             </div>
             <div className="k-field">

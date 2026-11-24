@@ -5,7 +5,8 @@ import { expectNoSideScroll, makeUser, signIn, uniqName, signOut } from "./fixtu
 test("Contributor parses a Taglish message, reviews flagged fields and saves with the original text", async ({ page }) => {
   const user = await makeUser("contributor");
   await signIn(page, user, "/workers");
-  await page.getByRole("link", { name: "Parse a message" }).click();
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: /Add from a chat message/ }).click();
   const name = uniqName("Juan Dela Cruz").replace(/ \w+$/, "");
   const suffix = Array.from({ length: 5 }, () => "abcdefghijklmnopqrstuvwxyz"[Math.floor(Math.random() * 26)]).join("");
   await page.getByLabel("Message", { exact: true }).fill(`ako si Juan Dela Cruz ${suffix}, welder 5 yrs, taga Pasig, available next Monday`);
@@ -44,6 +45,13 @@ test("Viewer finds welders near Capas: confirmed matches, separate needs-confirm
   const matches = page.getByRole("region", { name: "Matches" });
   const pending = page.getByRole("region", { name: "Needs confirmation" });
   await expect(matches.getByRole("row", { name: /Sample Andres Bautista/ })).toContainText("Same province · Willing to travel");
+  // Each match says why it fits, as ticks; what still needs checking is flagged.
+  const why = matches.getByRole("row", { name: /Sample Andres Bautista/ }).getByRole("list", { name: "Why they fit" });
+  await expect(why.getByRole("listitem").filter({ hasText: "Welder" })).toContainText("Fits:");
+  await expect(why.getByRole("listitem").filter({ hasText: "Willing to travel" })).toContainText("Fits:");
+  await expect(matches).toContainText("Best matches first");
+  const ivan = pending.getByRole("row", { name: /Sample Ivan Jimenez/ }).getByRole("list", { name: "Why they fit" });
+  await expect(ivan.getByRole("listitem").filter({ hasText: /Confirmed|Never confirmed/ })).toContainText("Check:");
   await expect(pending.getByRole("row", { name: /Sample Ivan Jimenez/ })).toContainText("Preferred work area");
   await expect(pending.getByRole("row", { name: /Sample Carlos Dizon/ })).toBeVisible();
   // Not relaxed: Gino is available only later; Bea isn't a welder.
