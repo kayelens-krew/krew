@@ -25,7 +25,7 @@ test("keyboard only: Find workers → Shortlist → Record contact, with focus r
   const admin = await makeUser("admin");
   const workerName = uniqName("Keyboard Kim");
   await fixtureWorker(workerName, "Driver", "Tarlac City");
-  await signIn(page, admin, "/find");
+  await signIn(page, admin, "/workers/find");
 
   const skill = page.getByRole("button", { name: "Driver" });
   await tabTo(page, skill);
