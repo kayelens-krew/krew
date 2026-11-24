@@ -93,7 +93,7 @@ Approval is protected against duplicate worker creation.
 4. Add or change the worker's photo, and record past jobs (see
    [Worker photos and past jobs](#worker-photos-and-past-jobs)).
 5. Archive workers who are no longer active rather than deleting records.
-6. To add many workers at once, use **Workers → Import** (see
+6. To add many workers at once, use **Workers → More → Add many from a file** (see
    [Import workers from a spreadsheet](#import-workers-from-a-spreadsheet)).
 7. Watch **Certifications expiring** on Home. KREW also sends a notification
    when a certification has 30 days left, 7 days left, and when it expires.
@@ -296,7 +296,7 @@ with each site, its dates and how many days they were on site.
 
 ## Import workers from a spreadsheet
 
-Anyone who can edit workers can add many at once from **Workers → Import**.
+Anyone who can edit workers can add many at once from **Workers → More → Add many from a file**. Select **Download a sample file** for a list to fill in.
 
 1. Choose a CSV file, or select the cells in Excel or Google Sheets (with the
    header row) and paste them into the box. For an Excel file, choose

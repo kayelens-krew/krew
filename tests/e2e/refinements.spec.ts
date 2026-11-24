@@ -13,7 +13,8 @@ test("a Contributor imports workers pasted from a spreadsheet; problems and like
   const second = `Imp${rand()} Weld${rand()}`;
 
   await signIn(page, contributor, "/workers");
-  await page.getByRole("link", { name: "Import" }).click();
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: /Add many from a file/ }).click();
   await expect(page.getByRole("heading", { name: "Import workers" })).toBeVisible();
   await page.getByLabel("Or paste the cells here").fill([
     "Pangalan\tCP Number\tBayan\tTrabaho\tCertifications\tRemarks",
@@ -82,7 +83,8 @@ test("Home shows certifications expiring soon to people who keep worker records"
   const name = uniqName("Cert Carla");
   const workerId = await fixtureWorker(name, "Welder");
   const [{ d }] = await sql<{ d: string }>("select to_char((now() at time zone 'Asia/Manila')::date - 29, 'YYYY-MM-DD') as d");
-  // The most urgent come first (the panel shows 15), and earlier runs leave test certifications behind.
+  // Home shows only the most urgent few, and earlier runs leave test certifications behind: clear those first.
+  await service.from("workers").update({ certifications: [] }).like("full_name", "Cert Carla %").neq("id", workerId);
   await service.from("workers").update({ certifications: [{ name: "NC II Welding", expires_on: d }] }).eq("id", workerId);
   await signIn(page, contributor);
   const panel = page.getByRole("region", { name: "Certifications expiring" });

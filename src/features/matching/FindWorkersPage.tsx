@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { CircleAlert, Search, SearchX, UserCheck } from "lucide-react";
+import { Check, CircleAlert, Search, SearchX, TriangleAlert, UserCheck } from "lucide-react";
 import { WorkersHeader } from "@/features/workers/WorkersHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
@@ -42,7 +42,7 @@ export function FindWorkersPage({ rowActions, shortlistStep }: { rowActions?: Ro
   return (
     <div className="worker-matching">
       <WorkersHeader />
-      <p className="k-helper" style={{ margin: "0 0 16px" }}>Tell us what the job needs. Matches explain why each worker fits.</p>
+      <p className="k-lede">What's the job? Answer two questions, then press <strong>Find workers</strong>. We list the best matches first and show why each one fits.</p>
       <StepIndicator steps={steps} current={current} />
       {current === 2 && shortlistStep}
       {current === 1 && <Results query={query} rowActions={rowActions}
@@ -75,8 +75,8 @@ function JobForm({ initial, onSubmit }: { initial: JobQuery; onSubmit: (q: JobQu
       {error && <div style={{ marginBottom: 16 }}><Notice tone="error">{error}</Notice></div>}
       <form className="k-form-card k-form-width" onSubmit={(e) => { e.preventDefault(); if (!stillNeeded.length) onSubmit(q); }}>
         <div className="k-stack">
-          <p className="k-step-label" style={{ margin: 0 }}>Required skills</p>
-          <p className="k-helper" style={{ margin: 0 }}>Workers must have every skill you choose.</p>
+          <p className="k-step-label" style={{ margin: 0 }}>1. What work is needed?</p>
+          <p className="k-helper" style={{ margin: 0 }}>Pick one or more. Workers must have every skill you pick.</p>
           <div className="k-skill-pick" role="group" aria-label="Required skills">
             {skills.map((s) => (
               <button key={s.id} type="button" className="k-skill-chip" aria-pressed={q.skills.includes(s.id)} onClick={() => toggle(s.id)}>
@@ -84,7 +84,8 @@ function JobForm({ initial, onSubmit }: { initial: JobQuery; onSubmit: (q: JobQu
               </button>
             ))}
           </div>
-          <p className="k-step-label" style={{ margin: "12px 0 0" }}>Site and date</p>
+          <p className="k-step-label" style={{ margin: "12px 0 0" }}>2. Where, when and how many?</p>
+          <p className="k-helper" style={{ margin: 0 }}>For example: 2 masons in Dagupan City, starting Friday. Leave the place empty to search everywhere.</p>
           <div className="k-grid k-grid-4">
             <ProvinceCityFields
               province={q.province}
@@ -121,14 +122,29 @@ function JobForm({ initial, onSubmit }: { initial: JobQuery; onSubmit: (q: JobQu
   );
 }
 
-function reasonLine(h: MatchHit, required: SkillRef[]) {
-  const parts = [
-    required.map((s) => s.label).join(" + "),
-    h.location_reason,
-    h.availability_confirmed_at ? `Confirmed ${daysAgoText(h.availability_confirmed_at)}` : "Never confirmed",
-    h.experience_years != null ? `${h.experience_years} yrs experience` : null,
+/**
+ * Why a worker fits, as short ticks: ✓ for what fits, ⚠ for what to check first.
+ * Location tiers 1 and up fit (same city, work area, province, or willing to travel).
+ */
+function Reasons({ h, required, pending }: { h: MatchHit; required: SkillRef[]; pending?: boolean }) {
+  const items: { ok: boolean; text: string }[] = [
+    ...required.map((s) => ({ ok: true, text: s.label })),
+    ...(h.location_reason ? [{ ok: h.location_tier >= 1, text: h.location_reason }] : []),
+    h.availability_confirmed_at
+      ? { ok: !pending, text: `Confirmed ${daysAgoText(h.availability_confirmed_at)}` }
+      : { ok: false, text: "Never confirmed" },
+    ...(h.experience_years != null ? [{ ok: true, text: `${h.experience_years} yrs experience` }] : []),
   ];
-  return parts.filter(Boolean).join(" · ");
+  return (
+    <ul className="k-reasons" aria-label="Why they fit">
+      {items.map((r) => (
+        <li key={r.text} className={r.ok ? "is-ok" : "is-check"}>
+          {r.ok ? <Check size={14} aria-hidden="true" /> : <TriangleAlert size={14} aria-hidden="true" />}
+          <span className="sr-only">{r.ok ? "Fits: " : "Check: "}</span>{r.text}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function Results({ query, onEdit, rowActions }: { query: JobQuery; onEdit: () => void; rowActions?: RowActions }) {
@@ -164,7 +180,7 @@ function Results({ query, onEdit, rowActions }: { query: JobQuery; onEdit: () =>
             {" "}Matches are suggestions — contact the worker before assigning them.
           </Notice>
 
-          <ResultGroup icon={UserCheck} title="Matches" rows={data.result.matches} required={required} query={query} rowActions={rowActions}
+          <ResultGroup icon={UserCheck} title="Matches" tools={data.result.matches.length > 1 && <span className="k-helper">Best matches first</span>} rows={data.result.matches} required={required} query={query} rowActions={rowActions}
             empty={<EmptyState icon={SearchX} title="No matches"
               action={<button type="button" className="k-btn k-btn-outline" onClick={onEdit}>Adjust filters</button>}>
               {data.result.totals.needs_confirmation > 0
@@ -193,14 +209,14 @@ function Results({ query, onEdit, rowActions }: { query: JobQuery; onEdit: () =>
   );
 }
 
-function ResultGroup({ icon, title, rows, required, query, empty, note, pending, rowActions }: {
+function ResultGroup({ icon, title, rows, required, query, empty, note, pending, rowActions, tools }: {
   icon: typeof Search; title: string; rows: MatchHit[]; required: SkillRef[]; query: JobQuery;
-  empty?: ReactNode; note?: string; pending?: boolean; rowActions?: RowActions;
+  empty?: ReactNode; note?: string; pending?: boolean; rowActions?: RowActions; tools?: ReactNode;
 }) {
   const photos = useWorkerPhotos(rows.map((h) => h.id));
   const rehire = useRehire(rows.map((h) => h.id));
   return (
-    <Panel icon={icon} title={title} count={rows.length} padded={false} footer={note}>
+    <Panel icon={icon} title={title} count={rows.length} padded={false} footer={note} tools={tools || undefined}>
       {rows.length === 0 ? empty : (
         <div className="k-table-wrap">
           <table className="k-table">
@@ -215,20 +231,20 @@ function ResultGroup({ icon, title, rows, required, query, empty, note, pending,
                       <WorkerAvatar name={h.full_name} url={photos[h.id]} />
                       <span>
                         <Link className="k-row-link" to={`/workers/${h.id}`}>{h.full_name}</Link>
-                        <span className="k-cell-sub k-reasons">{reasonLine(h, required)}</span>
+                        <Reasons h={h} required={required} pending={pending} />
                         <RehireLine r={rehire.get(h.id)} />
                       </span>
                     </span>
                   </td>
                   <td data-label="Skills"><SkillBadges skills={h.skills} highlight={query.skills} /></td>
                   <td data-label="Location">
-                    <span>{placeText(h)}<span className="k-cell-sub">{h.location_reason}</span></span>
+                    {placeText(h)}
                   </td>
                   <td data-label="Availability">
                     <span>
                       <StatusPill status={pending ? "Needs confirmation" : "Available"} />
                       <span className="k-cell-sub">
-                        {h.contact_ready ? (h.phone ?? h.email) : "No contact details"}
+                        {!h.contact_ready ? "No contact details" : h.phone ? <a className="k-row-link" href={`tel:${h.phone.replace(/[^\d+]/g, "")}`} aria-label={`Call ${h.full_name}, ${h.phone}`}>{h.phone}</a> : h.email}
                         {h.available_from && ` · From ${formatDay(h.available_from)}`}
                       </span>
                     </span>
