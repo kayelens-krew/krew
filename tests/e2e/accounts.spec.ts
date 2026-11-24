@@ -79,7 +79,8 @@ test("Admin invites by email; the person sets up their own account; Admin can st
   await expect(row).toContainText("Active");
   await expect(row).toContainText(email);
   const newPassword = `New-${randomUUID().slice(0, 12)}`;
-  await page.getByRole("button", { name: "Set password for Maria Santos" }).click();
+  await row.getByRole("button", { name: "Edit Maria Santos" }).click();
+  await page.getByRole("dialog", { name: "Edit Maria Santos" }).getByRole("button", { name: "Set password" }).click();
   const reset = page.getByRole("dialog", { name: "Set a new password for Maria Santos" });
   await expect(reset).toContainText(`Username: ${username}`);
   await reset.getByLabel("New password", { exact: true }).fill(newPassword);

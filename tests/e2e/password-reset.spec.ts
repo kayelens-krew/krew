@@ -27,9 +27,9 @@ test("an Admin adds an email; the person resets a forgotten password from the si
 
   await signIn(page, admin, "/access");
   await page.getByLabel("Name or username").fill(person.username);
-  await page.getByRole("button", { name: `Add email for ${person.name}` }).click();
-  const dialog = page.getByRole("dialog", { name: `Email for ${person.name}` });
-  await dialog.getByLabel("Email address").fill(email);
+  await page.getByRole("button", { name: `Edit ${person.name}` }).click();
+  const dialog = page.getByRole("dialog", { name: `Edit ${person.name}` });
+  await dialog.getByLabel("Email").fill(email);
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("status").filter({ hasText: `${person.name} can now reset a forgotten password with an email to ${email}.` })).toBeVisible();
   await expect(page.getByRole("row", { name: new RegExp(person.username) })).toContainText(email);

@@ -33,16 +33,25 @@ test("User access: give access, change role, suspend; never your own account", a
   await service.from("profiles").update({ active: false }).eq("id", pending.id);
 
   await signIn(page, admin, "/access");
-  await expect(page.getByRole("row", { name: /Access Admin \(you\)/ }).getByRole("button")).toHaveCount(0);
+  await page.getByRole("row", { name: /Access Admin \(you\)/ }).getByRole("button", { name: /^Edit/ }).click();
+  const own = page.getByRole("dialog");
+  await expect(own.getByLabel("Role")).toBeDisabled();
+  await expect(own.getByLabel("Access")).toBeDisabled();
+  await expect(own.getByRole("button", { name: "Set password" })).toHaveCount(0);
+  await own.getByRole("button", { name: "Go back" }).click();
   await page.getByLabel("Name or username").fill(pending.username);
   const row = page.getByRole("row", { name: new RegExp(pending.name) });
   await expect(row).toContainText("No access");
-  await row.getByLabel(/Role for/).selectOption("contributor");
+  const edit = page.getByRole("dialog", { name: `Edit ${pending.name}` });
+  await row.getByRole("button", { name: `Edit ${pending.name}` }).click();
+  await edit.getByLabel("Role").selectOption("contributor");
+  await edit.getByLabel("Access").selectOption("active");
+  await edit.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("status").filter({ hasText: "is now Contributor" })).toBeVisible();
-  await row.getByRole("button", { name: "Give access" }).click();
   await expect(row).toContainText("Active");
-  await row.getByRole("button", { name: "Suspend access" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Suspend access" }).click();
+  await row.getByRole("button", { name: `Edit ${pending.name}` }).click();
+  await edit.getByLabel("Access").selectOption("off");
+  await edit.getByRole("button", { name: "Save" }).click();
   await expect(row).toContainText("No access");
 
   // The suspended person sees the pending-access screen after signing in.

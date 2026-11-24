@@ -250,6 +250,8 @@ a { color: var(--primary); }
 .k-cell-sub { display: block; font-size: 13px; color: var(--muted-foreground); margin-top: 2px; }
 .k-row-link { color: var(--foreground); font-weight: 650; text-decoration: none; }
 .k-row-link:hover { color: var(--primary); text-decoration: underline; }
+/* Short rows whose details open in an Edit dialog (User access). */
+.k-table-compact td { padding-top: 12px; padding-bottom: 12px; vertical-align: middle; }
 
 /* ---------- Tabs (pill) ---------- */
 .k-tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--secondary); border-radius: var(--r-lg); flex-wrap: wrap; }
