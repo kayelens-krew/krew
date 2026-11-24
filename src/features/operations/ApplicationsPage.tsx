@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { FileText, MessageSquareText, Plus, SearchX } from "lucide-react";
+import { CircleCheck, FileText, MessageSquareText, Plus, SearchX } from "lucide-react";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
@@ -10,16 +10,22 @@ import { PillTabs } from "@/components/kova/Tabs";
 import { useScreenData } from "@/hooks/useScreenData";
 import { useRole } from "@/lib/auth";
 import { can } from "@/lib/roles";
-import { formatDate } from "@/lib/time";
+import { daysAgoText, formatDate } from "@/lib/time";
 import { listSkills } from "@/features/workers/api";
-import { applicationCounts, applicationStatusLabel, listApplications, type ApplicationStatus } from "./api";
+import { applicationCounts, applicationStatusLabel, listApplications } from "./api";
 
-const TABS: (ApplicationStatus | "all")[] = ["all", "new", "under_review", "approved", "rejected"];
+type Tab = "review" | "approved" | "rejected" | "all";
+// Opens on what still needs a decision; finished ones are a tab away.
+const TABS: Tab[] = ["review", "approved", "rejected", "all"];
+/** "Came in today", "Waiting 1 day", "Waiting 6 days". */
+const waitingText = (iso: string) => { const t = daysAgoText(iso); return t === "today" ? "Came in today" : t === "yesterday" ? "Waiting 1 day" : `Waiting ${t.replace(/ ago$/, "")}`; };
+const TAB_LABEL: Record<Tab, string> = { review: "To review", approved: "Approved", rejected: "Rejected", all: "All" };
 
 export function ApplicationsPage() {
   const role = useRole();
   const [params, setParams] = useSearchParams();
-  const tab = (TABS.includes(params.get("status") as ApplicationStatus) ? params.get("status") : "all") as ApplicationStatus | "all";
+  const asked = params.get("status");
+  const tab: Tab = TABS.includes(asked as Tab) ? (asked as Tab) : "review";
   const q = params.get("q") ?? "";
   const page = Math.max(0, Number(params.get("page") ?? 0) || 0);
   const [qInput, setQInput] = useState(q);
@@ -58,9 +64,9 @@ export function ApplicationsPage() {
 
       <Panel icon={FileText} title="Applications" count={total} padded={false}
         tools={<PillTabs label="Application status" value={tab}
-          onChange={(v) => setParams(v === "all" ? {} : { status: v })}
-          tabs={TABS.map((t) => ({ id: t, label: t === "all" ? "All" : applicationStatusLabel[t],
-            count: data ? (t === "all" ? total : data.counts[t]) : undefined }))} />}
+          onChange={(v) => setParams(v === "review" ? {} : { status: v })}
+          tabs={TABS.map((t) => ({ id: t, label: TAB_LABEL[t],
+            count: data ? (t === "all" ? total : t === "review" ? data.counts.new + data.counts.under_review : data.counts[t]) : undefined }))} />}
         footer={data && pages > 1 && (
           <div className="k-pager">
             <button type="button" className="k-btn k-btn-outline" disabled={page === 0} onClick={() => { const n = new URLSearchParams(params); n.set("page", String(page - 1)); setParams(n); }}>Previous page</button>
@@ -76,8 +82,9 @@ export function ApplicationsPage() {
         </div>
         {!data && loading && <p className="k-helper" role="status" style={{ padding: 25 }}>Loading…</p>}
         {data && data.rows.length === 0 && (
-          q || tab !== "all"
-            ? <EmptyState icon={SearchX} title="No applications match">Try another name or status.</EmptyState>
+          q ? <EmptyState icon={SearchX} title="No applications match">Try another name or status.</EmptyState>
+          : tab === "review" && total ? <EmptyState icon={CircleCheck} title="Nothing to review">Every application has a decision. New ones will appear here.</EmptyState>
+          : tab !== "all" && total ? <EmptyState icon={SearchX} title="No applications here">Try another status.</EmptyState>
             : <EmptyState icon={FileText} title="No applications yet"
                 action={can.manageApplications(role) && <Link to="/applications/new" className="k-btn k-btn-outline">Add application</Link>}>
                 New applications will appear here for review.
@@ -100,7 +107,7 @@ export function ApplicationsPage() {
                       <span className="k-skills">{a.skill_ids.length ? a.skill_ids.map((s) => <span key={s} className="k-badge">{skillLabel(s)}</span>) : <span className="k-helper">None yet</span>}</span>
                     </td>
                     <td data-label="Location">{[a.city, a.province].filter(Boolean).join(", ") || "Not recorded"}</td>
-                    <td data-label="Received">{formatDate(new Date(a.created_at))}</td>
+                    <td data-label="Received"><span>{formatDate(new Date(a.created_at))}{tab === "review" && <span className="k-cell-sub">{waitingText(a.created_at)}</span>}</span></td>
                     <td data-label="Status"><StatusPill status={applicationStatusLabel[a.status]} /></td>
                   </tr>
                 ))}

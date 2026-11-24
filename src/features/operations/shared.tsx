@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import {
-  Briefcase, CircleCheck, CircleX, Clock, Dot, FileText, Flag, HardHat, ShieldCheck, ThumbsUp, UserPlus, UserRound,
+  Briefcase, CircleCheck, CircleX, Clock, Dot, FileText, Flag, HardHat, ListChecks, Phone, Settings, ShieldAlert, ShieldCheck, Tags,
+  ThumbsUp, UserPlus, UserRound,
   type LucideIcon,
 } from "lucide-react";
 import { ConfirmDialog, InfoDialog } from "@/components/kova/Dialogs";
@@ -24,7 +25,12 @@ function eventLook(action: string): [LucideIcon, string] {
   if (action.startsWith("application.")) return [FileText, "info"];
   if (action.startsWith("project.")) return [Briefcase, "info"];
   if (action.startsWith("worker.")) return [UserRound, "info"];
+  if (action === "user.access_requested") return [ShieldAlert, "warning"];
   if (action.startsWith("user.")) return [ShieldCheck, "neutral"];
+  if (action.startsWith("skill.")) return [Tags, "neutral"];
+  if (action.startsWith("setting.")) return [Settings, "neutral"];
+  if (action.startsWith("shortlist.")) return [ListChecks, "info"];
+  if (action.startsWith("contact.")) return [Phone, "info"];
   return [Dot, "neutral"];
 }
 
@@ -78,14 +84,23 @@ export function AssignmentActions({ a, onDone, onError }: {
   };
 
   return (
-    <div className="k-toolbar-row">
-      {actions.map((act) => (
-        <button key={act.label} type="button" disabled={busy !== null}
-          className={`k-btn ${act.destructive ? "k-btn-danger-outline" : "k-btn-outline"}`}
-          onClick={() => (act.destructive ? setConfirm(act) : void run(act.label, act.to))}>
+    // The next step is the one main button; cancelling or dismissing sits below it, quieter.
+    <div className="k-next-step">
+      {actions.filter((act) => !act.destructive).map((act) => (
+        <button key={act.label} type="button" disabled={busy !== null} className="k-btn k-btn-primary"
+          onClick={() => void run(act.label, act.to)}>
           {busy === act.label ? "Saving…" : act.label}
         </button>
       ))}
+      {actions.some((act) => act.destructive) && (
+        <span className="k-next-step-more">
+          {actions.filter((act) => act.destructive).map((act) => (
+            <button key={act.label} type="button" disabled={busy !== null} className="k-btn-text-danger" onClick={() => setConfirm(act)}>
+              {act.label}
+            </button>
+          ))}
+        </span>
+      )}
       <ConfirmDialog
         open={confirm !== null}
         onOpenChange={(o) => !o && setConfirm(null)}

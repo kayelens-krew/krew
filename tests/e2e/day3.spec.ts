@@ -159,3 +159,18 @@ test("Contributor and Viewer see operations read-only", async ({ page }) => {
   await page.goto("/projects");
   await page.screenshot({ path: "test-screens/day3-projects-phone.png", fullPage: true });
 });
+
+test("Home lists what needs the Admin; Applications opens on what's still to review", async ({ page }) => {
+  const admin = await makeUser("admin");
+  const name = uniqName("Waiting Applicant");
+  await service.from("applications").insert({ full_name: name });
+  await signIn(page, admin, "/");
+  const todo = page.getByRole("region", { name: "Needs your attention" });
+  await todo.getByRole("link", { name: /^Review \d+ applications?/ }).click();
+  await expect(page).toHaveURL(/\/applications$/);
+  await expect(page.getByRole("tab", { name: /^To review/ })).toHaveAttribute("aria-selected", "true");
+  await page.getByLabel("Name").fill(name);
+  await expect(page.getByRole("row", { name: new RegExp(name) })).toContainText("Came in today");
+  await page.getByRole("tab", { name: /^Approved/ }).click();
+  await expect(page.getByRole("row", { name: new RegExp(name) })).toHaveCount(0);
+});

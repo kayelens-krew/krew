@@ -36,7 +36,11 @@ export async function resizePhoto(file: File): Promise<Blob> {
 
 /** Uploads a new photo, points the worker at it, then deletes the previous file. */
 export async function uploadWorkerPhoto(workerId: string, file: File) {
-  const blob = await resizePhoto(file);
+  await uploadPreparedPhoto(workerId, await resizePhoto(file));
+}
+
+/** Uploads an already prepared JPEG (e.g. from the crop dialog). */
+export async function uploadPreparedPhoto(workerId: string, blob: Blob) {
   const path = `${workerId}/${crypto.randomUUID()}.jpg`;
   const storage = db().storage.from(PHOTO_BUCKET);
   const up = await storage.upload(path, blob, { contentType: "image/jpeg", upsert: false });

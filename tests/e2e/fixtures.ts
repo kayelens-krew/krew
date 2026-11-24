@@ -9,13 +9,26 @@ export async function makeUser(role: Role, name = `E2E ${role}`) {
   const username = `e2e-${role}-${randomUUID().slice(0, 8)}`;
   const email = `${username}@accounts.kayelens.internal`;
   const password = randomBytes(18).toString("base64url");
-  const { data, error } = await service.auth.admin.createUser({
+  const { data, error } = await withRetry(() => service.auth.admin.createUser({
     email, password, email_confirm: true, user_metadata: { display_name: name },
-  });
+  }));
   if (error || !data.user) throw error ?? new Error("createUser failed");
-  const res = await service.from("profiles").update({ role, active: true }).eq("id", data.user.id);
+  const res = await withRetry(() => service.from("profiles").update({ role, active: true }).eq("id", data.user.id));
   if (res.error) throw res.error;
   return { id: data.user.id, username, email, password, name };
+}
+
+/**
+ * Test setup only: the local API gateway sometimes drops open connections when it reloads,
+ * which shows up as "fetch failed". Try again a few times instead of failing the test.
+ */
+async function withRetry<T extends { error: unknown }>(run: () => PromiseLike<T>, tries = 4): Promise<T> {
+  for (let i = 1; ; i++) {
+    const result = await run();
+    const message = String((result.error as { message?: string } | null)?.message ?? "");
+    if (!/fetch failed|ECONNRESET|socket hang up/i.test(message) || i >= tries) return result;
+    await new Promise((r) => setTimeout(r, 1500 * i));
+  }
 }
 
 export async function signIn(page: Page, user: { username: string; password: string }, path = "/") {
