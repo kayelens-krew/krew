@@ -1,5 +1,5 @@
 import {
-  BarChart3, Briefcase, CalendarCheck, ClipboardList, FileText, LayoutDashboard, Search, ShieldCheck, Tags, Users,
+  BarChart3, Briefcase, CalendarCheck, ClipboardList, FileText, LayoutDashboard, Search, Settings, Users,
   type LucideIcon,
 } from "lucide-react";
 import { can, type Extras, type Role } from "@/lib/roles";
@@ -13,7 +13,7 @@ export interface NavItem {
 }
 
 /** Sidebar sections, in order. A section with no screens for the role isn't shown. */
-export const navGroups = ["Overview", "Workforce", "Projects", "Admin"] as const;
+export const navGroups = ["Overview", "Workforce", "Projects"] as const;
 export type NavGroup = (typeof navGroups)[number];
 
 // Order within a section matters: Find workers leads Workforce (docs/design.md → Home).
@@ -26,9 +26,10 @@ export const navItems: NavItem[] = [
   { to: "/applications", label: "Applications", icon: FileText, show: () => true, group: "Workforce" },
   { to: "/projects", label: "Projects & sites", icon: Briefcase, show: () => true, group: "Projects" },
   { to: "/assignments", label: "Assignments", icon: ClipboardList, show: () => true, group: "Projects" },
-  { to: "/access", label: "User access", icon: ShieldCheck, show: can.manageAccess, group: "Admin" },
-  { to: "/skills", label: "Skills", icon: Tags, show: can.manageSkills, group: "Admin" },
 ];
+
+/** As KOVA: the Admin screens (User access, Skills) sit behind one Settings link at the foot of the menu. */
+export const settingsLink = { to: "/settings", label: "Settings", icon: Settings, show: can.manageAccess };
 
 /** The item whose path is the longest match, so /workers/new highlights Workers; "/" only matches itself. */
 export function activeItem(items: NavItem[], pathname: string): string | undefined {

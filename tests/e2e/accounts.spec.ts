@@ -22,7 +22,7 @@ async function inviteLink(to: string) {
 
 test("Admin invites by email; the person sets up their own account; Admin can still set a new password", async ({ page }) => {
   const admin = await makeUser("admin", "Ana Admin");
-  await signIn(page, admin, "/access");
+  await signIn(page, admin, "/settings/access");
   const email = `maria-${randomUUID().slice(0, 6)}@gmail.com`;
   const cancelled = `jose-${randomUUID().slice(0, 6)}@gmail.com`;
 
@@ -73,7 +73,7 @@ test("Admin invites by email; the person sets up their own account; Admin can st
   await expect(page.getByText("This invite link has expired or was already used.")).toBeVisible({ timeout: 30_000 });
 
   // The Admin sees her account (with her email) and can still set a new password.
-  await signIn(page, admin, "/access");
+  await signIn(page, admin, "/settings/access");
   await page.getByLabel("Name or username").fill(username);
   const row = page.getByRole("row", { name: new RegExp(username) });
   await expect(row).toContainText("Active");

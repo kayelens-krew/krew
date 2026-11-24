@@ -32,7 +32,7 @@ test("User access: give access, change role, suspend; never your own account", a
   const pending = await makeUser("viewer", uniqName("Pending Person"));
   await service.from("profiles").update({ active: false }).eq("id", pending.id);
 
-  await signIn(page, admin, "/access");
+  await signIn(page, admin, "/settings/access");
   await page.getByRole("row", { name: /Access Admin \(you\)/ }).getByRole("button", { name: /^Edit/ }).click();
   const own = page.getByRole("dialog");
   await expect(own.getByLabel("Role")).toBeDisabled();
@@ -69,14 +69,14 @@ test("View as changes what the Admin sees, not who they are", async ({ page }) =
   await page.getByLabel("Show screens as").selectOption("viewer");
   await page.goto("/");
   await expect(page.getByText("Viewing as Viewer — actions are attributed to you.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /User access/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Settings", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Update availability/ })).toHaveCount(0);
   await page.goto("/workers");
   await expect(page.getByRole("link", { name: "Add worker" })).toHaveCount(0);
-  await page.goto("/access");
+  await page.goto("/settings/access");
   await expect(page.getByText("You don’t have permission to open this page")).toBeVisible();
   await page.getByRole("button", { name: "Return to Admin" }).click();
-  await expect(page.getByRole("heading", { name: "User access", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
 });
 
 test("reports for everyone; CSV export for Admins only, formula-safe", async ({ page }) => {

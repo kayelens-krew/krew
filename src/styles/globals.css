@@ -261,6 +261,10 @@ a { color: var(--primary); }
 }
 .k-tab[aria-selected="true"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(17, 24, 39, .1); }
 .k-tab:hover:not([aria-selected="true"]) { color: var(--primary); }
+/* Tabs that are links to their own page (Settings). */
+a.k-tab { display: inline-flex; align-items: center; text-decoration: none; }
+.k-tab[aria-current="page"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(17, 24, 39, .1); }
+.k-settings-tabbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
 
 /* ---------- Forms ---------- */
 .k-form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-form); padding: 30px; }

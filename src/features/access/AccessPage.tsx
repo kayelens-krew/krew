@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { MailPlus, ShieldCheck, Users } from "lucide-react";
-import { PageHeader } from "@/components/kova/PageHeader";
+import { SettingsHeader } from "@/features/settings/SettingsHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
@@ -90,8 +90,8 @@ function UserAccess() {
 
   return (
     <div className="settings-shell">
-      <PageHeader eyebrow="Administration" title="User access" description="Control who can view and update records." back="/"
-        actions={<button type="button" className="k-btn k-btn-primary" onClick={() => setInviting(true)}><MailPlus size={18} aria-hidden="true" />Invite people</button>} />
+      <SettingsHeader
+        action={<button type="button" className="k-btn k-btn-primary" onClick={() => setInviting(true)}><MailPlus size={18} aria-hidden="true" />Invite people</button>} />
       <div className="k-stack" style={{ marginBottom: 20 }}>
         {inviteNotice && <Notice tone={inviteNotice.tone} onDismiss={() => setInviteNotice(null)}>{inviteNotice.text}</Notice>}
         {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}

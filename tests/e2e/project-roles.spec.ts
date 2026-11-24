@@ -53,7 +53,7 @@ test("Admin sets the team; the owner requests workers; the Deployer assigns them
 test("Can also edit workers shows the worker screens to a Deployer", async ({ page }) => {
   const admin = await makeUser("admin");
   const deployer = await makeUser("deployer", uniqName("Contributing Deployer"));
-  await signIn(page, admin, `/access?q=${encodeURIComponent(deployer.name)}`);
+  await signIn(page, admin, `/settings/access?q=${encodeURIComponent(deployer.name)}`);
   await page.getByRole("button", { name: `Edit ${deployer.name}` }).click();
   const edit = page.getByRole("dialog", { name: `Edit ${deployer.name}` });
   await edit.getByLabel("Can also edit workers").check();
