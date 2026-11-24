@@ -193,9 +193,11 @@ a { color: var(--primary); }
 }
 
 /* ---------- Page header ---------- */
-.k-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.k-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 26px; }
+/* The heading takes the room it needs; when the buttons don't fit beside it they move below as one row. */
+.k-page-header > div:first-child { flex: 1 1 360px; min-width: 0; }
 .k-page-header .k-back { margin: 0 0 14px -12px; }
-.k-page-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.k-page-actions { display: flex; gap: 10px; flex-wrap: nowrap; }
 
 /* ---------- Buttons ---------- */
 .k-btn {
@@ -399,6 +401,7 @@ a.k-tab { display: inline-flex; align-items: center; text-decoration: none; }
 }
 @media (max-width: 850px) {
   .k-page-header { flex-direction: column; align-items: stretch; }
+  .k-page-header > div:first-child { flex: none; }
   .k-panel-tools { margin-left: 0; flex-basis: 100%; }
   .k-grid, .k-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
