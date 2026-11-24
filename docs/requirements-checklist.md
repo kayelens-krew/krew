@@ -11,8 +11,8 @@ Test files: `tests/db/day1-foundation`, `day2-matching`, `day3-operations`, `day
 | FR-01 | Manual add/edit, name + one skill required, duplicate warnings | `/workers/new`, `/workers/:id/edit` | db day1 "requires a name and at least one skill", "flags likely duplicates"; e2e day1 "Contributor adds a worker…" | Auto |
 | FR-01 | Directory filters, pagination, profile, current assignment, work history | `/workers`, `/workers/:id` | e2e day1, day3 "Admin staffs a project" | Auto |
 | FR-01 | Stale edit is not silently overwritten | Worker editor | db day1 "detects a stale edit" | Auto |
-| FR-02 | Find workers leads Home; strict skills; matches vs needs confirmation; reasons; no distances or scores | `/`, `/find` | db day2 "matching"; e2e day2 "Viewer finds welders near Capas", "no matches shows guidance" | Auto |
-| FR-03 | Shortlist doesn't reserve; contact outcomes recorded, append-only | `/find` (Admin), `/shortlists/:id` | db day3 "shortlists and contact outcomes"; e2e day3 "Admin shortlists…" | Auto |
+| FR-02 | Find workers leads Home; strict skills; matches vs needs confirmation; reasons; no distances or scores | `/`, `/workers/find` | db day2 "matching"; e2e day2 "Viewer finds welders near Capas", "no matches shows guidance" | Auto |
+| FR-03 | Shortlist doesn't reserve; contact outcomes recorded, append-only | `/workers/find` (Admin), `/shortlists/:id` | db day3 "shortlists and contact outcomes"; e2e day3 "Admin shortlists…" | Auto |
 | FR-04 | Taglish parser, flags, original text kept, message-date relative dates | `/workers/parse`, application parse | unit parser; db day2 "parser source retention"; e2e day2 "Contributor parses a Taglish message" | Auto |
 | FR-05 | Applications: tabs, review, approve once, reject with reason | `/applications` | db day3 "applications" (incl. 5 simultaneous approvals); e2e day3 approve/reject | Auto |
 | FR-06 | Projects, staffing needs, proposed/confirmed vs deployed, archive | `/projects`, `/projects/:id` | db day3 "staffing summary", "archiving is blocked while active"; e2e day3 | Auto |

@@ -119,7 +119,7 @@ test("Admin shortlists from results and records a contact outcome", async ({ pag
   const admin = await makeUser("admin");
   const workerName = uniqName("Shorty Driver");
   await fixtureWorker(workerName, "Driver", "Tarlac City");
-  await signIn(page, admin, "/find");
+  await signIn(page, admin, "/workers/find");
   await page.getByRole("button", { name: "Driver" }).click();
   await page.getByLabel("Province").selectOption("Tarlac");
   await page.getByRole("button", { name: "Find workers" }).last().click();

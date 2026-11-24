@@ -716,9 +716,12 @@ a.k-tab { display: inline-flex; align-items: center; text-decoration: none; }
 .k-topbar-menu, .k-topbar-brand { display: none; }
 .k-topbar-date { font-size: 14px; color: var(--muted-foreground); }
 .k-app .k-topbar-actions { margin-left: auto; }
+/* The bottom action bar starts beside the fixed sidebar, not under it. */
+.k-app .k-sticky-bar { left: 256px; }
 
 @media (max-width: 1023px) {
   .k-app { padding-left: 0; }
+  .k-app .k-sticky-bar { left: 0; }
   /* Closed drawers can't take focus: visibility flips once the slide-out finishes. */
   .k-sidebar { transform: translateX(-100%); visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; }
   .k-sidebar.open { transform: none; visibility: visible; box-shadow: 0 0 40px rgb(9 18 54 / .35); transition: transform .2s ease; }

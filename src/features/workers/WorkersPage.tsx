@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type InputHTMLAttributes } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { FileUp, MessageSquareText, Plus, SearchX, Users, X } from "lucide-react";
-import { PageHeader } from "@/components/kova/PageHeader";
+import { SearchX, Users, X } from "lucide-react";
+import { WorkersHeader } from "./WorkersHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
@@ -112,18 +112,7 @@ export function WorkersPage() {
 
   return (
     <div className="worker-directory">
-      <PageHeader
-        eyebrow="Workers"
-        title="Workers"
-        description="Keep your worker information up to date."
-        back="/"
-        actions={can.editWorkers(role, extras) && (<>
-          {can.export(role) && <Link to="/reports" className="k-btn k-btn-outline">Export CSV</Link>}
-          <Link to="/workers/import" className="k-btn k-btn-outline"><FileUp size={18} aria-hidden="true" />Import</Link>
-          <Link to="/workers/parse" className="k-btn k-btn-outline"><MessageSquareText size={18} aria-hidden="true" />Parse a message</Link>
-          <Link to="/workers/new" className="k-btn k-btn-primary"><Plus size={18} aria-hidden="true" />Add worker</Link>
-        </>)}
-      />
+      <WorkersHeader />
 
       {error && (
         <div style={{ marginBottom: 20 }}>

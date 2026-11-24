@@ -32,7 +32,10 @@ test("Contributor parses a Taglish message, reviews flagged fields and saves wit
 
 test("Viewer finds welders near Capas: confirmed matches, separate needs-confirmation group, explained reasons", async ({ page }) => {
   const user = await makeUser("viewer");
+  // The old /find address opens the Find workers tab.
   await signIn(page, user, "/find");
+  await expect(page).toHaveURL(/\/workers\/find$/);
+  await expect(page.getByRole("navigation", { name: "Workers" }).getByRole("link", { name: "Find workers" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Welder" }).click();
   await page.getByLabel("Province").selectOption("Tarlac");
   await page.getByLabel("City or town").fill("Capas");
@@ -60,7 +63,7 @@ test("Viewer finds welders near Capas: confirmed matches, separate needs-confirm
 
 test("no matches shows guidance and Adjust filters keeps the job details", async ({ page }) => {
   const user = await makeUser("viewer");
-  await signIn(page, user, "/find");
+  await signIn(page, user, "/workers/find");
   await page.getByRole("button", { name: "Aircon technician" }).click();
   await page.getByRole("button", { name: "Scaffolder" }).click();
   await expect(page.getByText("Still needed")).toHaveCount(0);
@@ -94,7 +97,7 @@ test("Contributor confirms a stale worker on Update availability; Admin-only fre
 
   const admin = await makeUser("admin");
   await signOut(page);
-  await signIn(page, admin, "/availability");
+  await signIn(page, admin, "/workers/availability");
   await page.getByRole("button", { name: "Freshness: 7 days" }).click();
   await page.getByLabel("Days (1–90)").fill("0");
   await expect(page.getByRole("button", { name: "Save setting" })).toBeDisabled();

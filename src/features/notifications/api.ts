@@ -42,7 +42,7 @@ export function notificationHref(n: NotificationItem): string {
     case "contact": return typeof d.worker_id === "string" ? `/workers?open=${d.worker_id}` : "/workers";
     case "shortlist": return `/shortlists/${id}`;
     case "user": return n.action === "user.access_requested" || n.action === "user.joined" ? `/settings/access?open=${id}` : "/profile";
-    case "setting": return "/availability";
+    case "setting": return "/workers/availability";
     case "skill": return "/settings/skills";
     default: return "/";
   }

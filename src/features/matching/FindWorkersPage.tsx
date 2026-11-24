@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CircleAlert, Search, SearchX, UserCheck } from "lucide-react";
-import { PageHeader } from "@/components/kova/PageHeader";
+import { WorkersHeader } from "@/features/workers/WorkersHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
@@ -41,7 +41,8 @@ export function FindWorkersPage({ rowActions, shortlistStep }: { rowActions?: Ro
 
   return (
     <div className="worker-matching">
-      <PageHeader eyebrow="Find workers" title="Find workers" description="Tell us what the job needs." back="/" />
+      <WorkersHeader />
+      <p className="k-helper" style={{ margin: "0 0 16px" }}>Tell us what the job needs. Matches explain why each worker fits.</p>
       <StepIndicator steps={steps} current={current} />
       {current === 2 && shortlistStep}
       {current === 1 && <Results query={query} rowActions={rowActions}

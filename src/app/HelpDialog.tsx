@@ -3,7 +3,7 @@ import { roleLabel, type Role } from "@/lib/roles";
 
 const steps: Record<Role, { name: string; text: string }[]> = {
   admin: [
-    { name: "Find workers", text: "Enter the skill, site location and start date. Matches explain why they fit; unconfirmed availability is listed separately." },
+    { name: "Find workers", text: "In Workers → Find workers, enter the skill, site location and start date. Matches explain why they fit; unconfirmed availability is listed separately." },
     { name: "Confirm availability", text: "Call or message the worker yourself, then record the outcome and confirm their availability." },
     { name: "Review applications", text: "Paste a message into the parser or add an application, check every field, then approve or reject." },
     { name: "Staff projects", text: "Set each site’s skill needs, shortlist candidates and propose assignments. Move them through Confirmed, Deployed and Completed. When a job ends, say whether you’d hire the worker again." },
@@ -14,10 +14,10 @@ const steps: Record<Role, { name: string; text: string }[]> = {
     { name: "Set up project teams", text: "On each project, choose its Project owner and add its Deployers. Owners request workers; Deployers assign them. In Settings → User access, use Edit and tick Can also edit workers to let an owner or Deployer update workers too." },
   ],
   contributor: [
-    { name: "Find workers", text: "Search by skill, location and start date to see who fits and who needs a call." },
+    { name: "Find workers", text: "In Workers → Find workers, search by skill, location and start date to see who fits and who needs a call." },
     { name: "Add and update workers", text: "Add workers by hand, paste a message into the parser, or import a spreadsheet from Workers → Import. Review the fields, then save." },
     { name: "Renew certifications", text: "Home lists certifications expiring in the next 30 days, and the bell tells you at 30 days, 7 days and on expiry." },
-    { name: "Keep availability fresh", text: "Use Update availability to confirm workers you’ve spoken to recently." },
+    { name: "Keep availability fresh", text: "In Workers → Update availability, confirm workers you’ve spoken to recently." },
     { name: "Stay informed", text: "The bell lists changes made by others. Reports show current figures for skills, availability and staffing." },
   ],
   owner: [
@@ -31,7 +31,7 @@ const steps: Record<Role, { name: string; text: string }[]> = {
     { name: "Only your projects", text: "You can assign workers on the projects an Admin gave you. Everything else is read-only." },
   ],
   viewer: [
-    { name: "Find workers", text: "Search by skill, location and start date. You can view results but not change records." },
+    { name: "Find workers", text: "In Workers → Find workers, search by skill, location and start date. You can view results but not change records." },
     { name: "Browse records", text: "Open workers, projects, assignments and reports to see the current state. The bell lists recent changes." },
     { name: "Need a change?", text: "Ask an Admin or Contributor to update a record." },
   ],

@@ -58,12 +58,12 @@ test("a Deployer sees each request on their projects and opens Find workers from
   await expect(requests).toContainText("Bacolod City, Negros Occidental");
   await expect(requests).toContainText("Asked today");
   await requests.getByRole("link", { name: `Find workers: Mason for ${site!.name}` }).click();
-  await expect(page).toHaveURL(new RegExp(`/find\\?.*skills=${mason.id}.*project=${site!.id}`));
+  await expect(page).toHaveURL(new RegExp(`/workers/find\\?.*skills=${mason.id}.*project=${site!.id}`));
 
   // On Projects, a need still short opens Find workers too.
   await page.goto("/projects");
   await page.getByRole("link", { name: /^Carpenter/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/find\\?.*skills=${carpenter.id}.*project=${site!.id}`));
+  await expect(page).toHaveURL(new RegExp(`/workers/find\\?.*skills=${carpenter.id}.*project=${site!.id}`));
 });
 
 test("on Projects, a staffing need opens the project for someone who can't deploy to it", async ({ page }) => {

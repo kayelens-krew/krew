@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { CalendarCheck, PartyPopper } from "lucide-react";
-import { PageHeader } from "@/components/kova/PageHeader";
+import { WorkersHeader } from "./WorkersHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { EmptyState } from "@/components/kova/EmptyState";
@@ -62,16 +62,11 @@ function UpdateAvailability() {
 
   return (
     <div className="worker-directory">
-      <PageHeader
-        eyebrow="Workers"
-        title="Update availability"
-        description="Confirm availability after you’ve spoken with each worker."
-        back="/"
-        actions={role === "admin" && (
-          <button type="button" className="k-btn k-btn-outline" onClick={() => setSettingsOpen(true)}>Freshness: {freshDays} days</button>
-        )}
-      />
+      <WorkersHeader tabAction={role === "admin" && (
+        <button type="button" className="k-btn k-btn-outline" onClick={() => setSettingsOpen(true)}>Freshness: {freshDays} days</button>
+      )} />
       <div className="k-stack" style={{ marginBottom: 20 }}>
+        <p className="k-helper" style={{ margin: 0 }}>Confirm availability after you’ve spoken with each worker.</p>
         {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
         {rowError && <Notice tone="error">{rowError}</Notice>}
         {error && <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reload()}>Try again</button>}>{error}</Notice>}

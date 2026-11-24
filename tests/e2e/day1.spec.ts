@@ -33,12 +33,18 @@ test("Contributor adds a worker, it persists after reload, and the directory loa
   const user = await makeUser("contributor");
   await signIn(page, user);
   await expect(page.getByText("Contributor", { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole("complementary", { name: "Main menu" }).getByRole("link", { name: "Update availability" })).toBeVisible();
+  // Compact menu: Find workers and Update availability are tabs on Workers, not menu entries.
+  const menu = page.getByRole("complementary", { name: "Main menu" });
+  await expect(menu.getByRole("link", { name: "Update availability" })).toHaveCount(0);
+  await expect(menu.getByRole("link", { name: "Find workers" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Settings", exact: true })).toHaveCount(0);
 
   // Regression: opening another screen within 15 s of Home must still load its data.
-  await page.getByRole("complementary", { name: "Main menu" }).getByRole("link", { name: "Workers", exact: true }).click();
+  await menu.getByRole("link", { name: "Workers", exact: true }).click();
   await expect(page.getByRole("table")).toBeVisible();
+  const tabs = page.getByRole("navigation", { name: "Workers" });
+  await expect(tabs.getByRole("link", { name: "All workers" })).toHaveAttribute("aria-current", "page");
+  await expect(tabs.getByRole("link", { name: "Update availability" })).toBeVisible();
 
   await page.getByRole("link", { name: "Add worker" }).click();
   const name = uniqName("Romeo Santos");

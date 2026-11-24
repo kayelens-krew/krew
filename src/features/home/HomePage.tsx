@@ -45,12 +45,12 @@ const stats: Record<Role, Stat[]> = {
   admin: [
     { label: "Applications to review", to: "/applications", tone: "warning", value: (c) => c.pendingApplications },
     { label: "Projects short of workers", to: "/projects", tone: "error", value: (c) => c.staffingGaps },
-    { label: "Need availability check", to: "/availability", tone: "warning", value: (c) => c.needsConfirmation },
+    { label: "Need availability check", to: "/workers/availability", tone: "warning", value: (c) => c.needsConfirmation },
     { label: "Total workers", to: "/workers", tone: "info", value: (c) => c.workers },
   ],
   contributor: [
-    { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
-    { label: "Need availability check", to: "/availability", tone: "warning", value: (c) => c.needsConfirmation },
+    { label: "Available workers", to: "/workers/find", tone: "success", value: (c) => c.available },
+    { label: "Need availability check", to: "/workers/availability", tone: "warning", value: (c) => c.needsConfirmation },
     { label: "Workers", to: "/workers", tone: "info", value: (c) => c.workers },
     { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
   ],
@@ -58,18 +58,18 @@ const stats: Record<Role, Stat[]> = {
     { label: "My projects short of workers", to: "/projects", tone: "error", value: myProjectsShort },
     { label: "My projects", to: "/projects", tone: "info", value: (_c, mine) => mine.size },
     { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
-    { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
+    { label: "Available workers", to: "/workers/find", tone: "success", value: (c) => c.available },
     { label: "Workers", to: "/workers", tone: "info", value: (c) => c.workers },
   ],
   deployer: [
     { label: "Workers requested", to: "/projects", tone: "error", value: myWorkersRequested },
     { label: "My projects short of workers", to: "/projects", tone: "error", value: myProjectsShort },
     { label: "My projects", to: "/projects", tone: "info", value: (_c, mine) => mine.size },
-    { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
+    { label: "Available workers", to: "/workers/find", tone: "success", value: (c) => c.available },
     { label: "Need availability check", to: "/workers", tone: "warning", value: (c) => c.needsConfirmation },
   ],
   viewer: [
-    { label: "Available workers", to: "/find", tone: "success", value: (c) => c.available },
+    { label: "Available workers", to: "/workers/find", tone: "success", value: (c) => c.available },
     { label: "Need availability check", to: "/workers", tone: "warning", value: (c) => c.needsConfirmation },
     { label: "Projects short of workers", to: "/projects", tone: "error", value: (c) => c.staffingGaps },
     { label: "Active assignments", to: "/assignments", tone: "info", value: (c) => c.activeAssignments },
@@ -177,7 +177,7 @@ export function HomePage() {
           <h1 id="welcome-title">{name ? `Welcome back, ${name}` : "Welcome back"}</h1>
           <p>Here’s what needs you today.</p>
         </div>
-        <Link to="/find" className="k-btn k-welcome-action"><Search size={18} aria-hidden="true" />Find workers</Link>
+        <Link to="/workers/find" className="k-btn k-welcome-action"><Search size={18} aria-hidden="true" />Find workers</Link>
       </section>
       {error && <div style={{ marginBottom: 20 }}><Notice tone="error">{`Couldn’t load the latest counts. ${error}`}</Notice></div>}
 
