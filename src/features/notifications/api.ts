@@ -41,9 +41,9 @@ export function notificationHref(n: NotificationItem): string {
     case "assignment": return typeof d.project_id === "string" ? `/projects?open=${d.project_id}` : "/assignments";
     case "contact": return typeof d.worker_id === "string" ? `/workers?open=${d.worker_id}` : "/workers";
     case "shortlist": return `/shortlists/${id}`;
-    case "user": return n.action === "user.access_requested" || n.action === "user.joined" ? `/access?open=${id}` : "/profile";
+    case "user": return n.action === "user.access_requested" || n.action === "user.joined" ? `/settings/access?open=${id}` : "/profile";
     case "setting": return "/availability";
-    case "skill": return "/skills";
+    case "skill": return "/settings/skills";
     default: return "/";
   }
 }

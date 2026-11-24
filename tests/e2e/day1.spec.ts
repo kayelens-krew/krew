@@ -34,7 +34,7 @@ test("Contributor adds a worker, it persists after reload, and the directory loa
   await signIn(page, user);
   await expect(page.getByText("Contributor", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("complementary", { name: "Main menu" }).getByRole("link", { name: "Update availability" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /User access/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Settings", exact: true })).toHaveCount(0);
 
   // Regression: opening another screen within 15 s of Home must still load its data.
   await page.getByRole("complementary", { name: "Main menu" }).getByRole("link", { name: "Workers", exact: true }).click();

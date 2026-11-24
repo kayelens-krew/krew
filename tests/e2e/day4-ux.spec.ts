@@ -139,8 +139,8 @@ test("phone layout of Day 4 screens: no sideways scroll, popover fits", async ({
   // A new account tells active Admins it's waiting, so the bell has an item.
   await makeUser("viewer");
   await page.setViewportSize({ width: 375, height: 800 });
-  await signIn(page, admin, "/access");
-  for (const path of ["/access", "/profile", "/reports", "/"]) {
+  await signIn(page, admin, "/settings/access");
+  for (const path of ["/settings/access", "/profile", "/reports", "/"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Loading…")).toHaveCount(0);

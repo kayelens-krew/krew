@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from "react-router-dom";
 import { AppLoading } from "@/app/AppLoading";
 import { AppShell } from "@/app/AppShell";
 import { NotFound } from "@/app/NotFound";
@@ -25,6 +25,12 @@ function screen<M>(load: () => Promise<M>, pick: (m: M) => ComponentType) {
       return { Component };
     },
   };
+}
+
+/** Sends an old address to its new one, keeping ?q= and ?open=. */
+function Moved({ to }: { to: string }) {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: to, search }} replace />;
 }
 
 const workers = () => import("@/features/workers/WorkersPage");
@@ -63,8 +69,12 @@ const router = createBrowserRouter([
       { path: "/assignments", ...screen(() => import("@/features/operations/AssignmentsPage"), (m) => m.AssignmentsPage) },
       { path: "/shortlists/:id", ...screen(() => import("@/features/operations/ShortlistView"), (m) => m.ShortlistPage) },
       { path: "/reports", ...screen(() => import("@/features/reports/ReportsPage"), (m) => m.ReportsPage) },
-      { path: "/access", ...screen(() => import("@/features/access/AccessPage"), (m) => m.AccessPage) },
-      { path: "/skills", ...screen(() => import("@/features/skills/SkillsPage"), (m) => m.SkillsPage) },
+      { path: "/settings", element: <Navigate to="/settings/access" replace /> },
+      { path: "/settings/access", ...screen(() => import("@/features/access/AccessPage"), (m) => m.AccessPage) },
+      { path: "/settings/skills", ...screen(() => import("@/features/skills/SkillsPage"), (m) => m.SkillsPage) },
+      // The old addresses, from bookmarks and older notifications.
+      { path: "/access", element: <Moved to="/settings/access" /> },
+      { path: "/skills", element: <Moved to="/settings/skills" /> },
       { path: "/profile", ...screen(() => import("@/features/access/ProfilePage"), (m) => m.ProfilePage) },
       { path: "/availability", ...screen(() => import("@/features/workers/AvailabilityPage"), (m) => m.AvailabilityPage) },
       { path: "/workers/:id", ...screen(workerProfile, (m) => m.WorkerProfilePage) },

@@ -6,7 +6,8 @@ const status = (page: Page, text: string | RegExp) => page.getByRole("status").f
 test("Admin adds a skill and its words, renames it and turns it off", async ({ page }) => {
   const admin = await makeUser("admin");
   await signIn(page, admin);
-  await page.getByRole("complementary", { name: "Main menu" }).getByRole("link", { name: "Skills" }).click();
+  await page.getByRole("complementary", { name: "Main menu" }).getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("navigation", { name: "Settings" }).getByRole("link", { name: "Skills" }).click();
   await expect(page).toHaveURL(/\/skills$/);
 
   const label = uniqName("Glazier");
@@ -47,15 +48,17 @@ test("Admin adds a skill and its words, renames it and turns it off", async ({ p
   await expect(page.getByLabel("Skill").locator("option", { hasText: renamed })).toHaveCount(0);
 
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/skills");
-  await expect(page.getByRole("heading", { level: 1, name: "Skills" })).toBeVisible();
+  // The old address still works.
+  await page.goto("/skills?q=weld");
+  await expect(page).toHaveURL(/\/settings\/skills\?q=weld$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
   await expectNoSideScroll(page);
 });
 
 test("only Admins see and open Skills", async ({ page }) => {
   const contributor = await makeUser("contributor");
   await signIn(page, contributor);
-  await expect(page.getByRole("complementary", { name: "Main menu" }).getByRole("link", { name: "Skills" })).toHaveCount(0);
-  await page.goto("/skills");
+  await expect(page.getByRole("complementary", { name: "Main menu" }).getByRole("link", { name: "Settings" })).toHaveCount(0);
+  await page.goto("/settings/skills");
   await expect(page.getByText("You don’t have permission to open this page")).toBeVisible();
 });

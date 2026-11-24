@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Plus, Tags, X } from "lucide-react";
-import { PageHeader } from "@/components/kova/PageHeader";
+import { SettingsHeader } from "@/features/settings/SettingsHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
@@ -84,9 +84,9 @@ function SkillDictionary() {
 
   return (
     <div className="settings-shell">
-      <PageHeader eyebrow="Administration" title="Skills" back="/"
-        description="The skills workers can have, and the words the message parser recognizes for each." />
+      <SettingsHeader />
       <div className="k-stack" style={{ marginBottom: 20 }}>
+        <p className="k-helper" style={{ margin: 0 }}>The skills workers can have, and the words the message parser recognizes for each.</p>
         {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
         {error && <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reload()}>Try again</button>}>{data ? `Couldn’t refresh. Showing older data. ${error}` : error}</Notice>}
       </div>

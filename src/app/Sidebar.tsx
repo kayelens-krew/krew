@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { CircleHelp, LogOut, X } from "lucide-react";
 import { useAuth, useExtras, useRealRole, useRole } from "@/lib/auth";
 import { roleLabel } from "@/lib/roles";
-import { activeItem, navGroups, navItems } from "./navItems";
+import { activeItem, navGroups, navItems, settingsLink } from "./navItems";
 
 /**
  * KOVA-style sidebar: fixed on wide screens, a drawer below 1024px. Links are plain router
@@ -23,6 +23,8 @@ export function Sidebar({ open, onClose, onHelp, onSignOut, signingOut }: {
   const active = activeItem(items, pathname);
   const previewing = realRole === "admin" && previewRole;
   const name = profile?.display_name?.trim() || "Account";
+  const inSettings = pathname === settingsLink.to || pathname.startsWith(`${settingsLink.to}/`);
+  const { icon: SettingsIcon } = settingsLink;
 
   // The drawer takes focus when it opens and closes on Escape.
   useEffect(() => {
@@ -65,6 +67,13 @@ export function Sidebar({ open, onClose, onHelp, onSignOut, signingOut }: {
           })}
         </nav>
         <div className="k-sidebar-footer">
+          {settingsLink.show(role) && (
+            <Link to={settingsLink.to} className={`k-sidebar-link${inSettings ? " active" : ""}`}
+              aria-current={inSettings ? "page" : undefined}>
+              <SettingsIcon size={18} aria-hidden="true" />
+              <span>{settingsLink.label}</span>
+            </Link>
+          )}
           <button type="button" className="k-sidebar-link" onClick={onHelp}>
             <CircleHelp size={18} aria-hidden="true" />
             <span>Help</span>
