@@ -34,17 +34,16 @@ test("Admin sets the team; the owner requests workers; the Deployer assigns them
   await expect(page.getByRole("link", { name: "Edit project" })).toHaveCount(0);
   await signOut(page);
 
-  // Deployer: told about the request, finds and proposes a worker; can't change the need.
+  // Deployer: told about the request, finds and deploys a worker; can't change the need.
   await signIn(page, deployer, `/projects/${p!.id}`);
   await expect(page.getByRole("button", { name: "Add need" })).toHaveCount(0);
   await page.getByRole("link", { name: "Find masons" }).click();
   const row = page.getByRole("region", { name: "Matches" }).getByRole("row", { name: new RegExp(workerName) });
-  await row.getByRole("button", { name: "Propose" }).click();
-  await expect(status(page, `${workerName} proposed`)).toBeVisible();
+  await row.getByRole("button", { name: "Deploy" }).click();
+  await expect(status(page, `${workerName} deployed`)).toBeVisible();
   await page.goto(`/projects/${p!.id}`);
   const arow = page.getByRole("row", { name: new RegExp(workerName) });
-  await arow.getByRole("button", { name: "Mark confirmed" }).click();
-  await expect(arow.getByRole("button", { name: "Mark deployed" })).toBeVisible();
+  await expect(arow.getByRole("button", { name: "Mark completed" })).toBeVisible(); // deployed, no approval step
   const { data: notes } = await service.from("notifications").select("id, events!inner(action)")
     .eq("recipient_id", deployer.id).eq("events.action", "staffing.requested");
   expect(notes).toHaveLength(1);

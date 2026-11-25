@@ -71,7 +71,7 @@ const TODOS: Todo[] = [
     show: (r) => r === "admin",
     count: (d) => d.c.gaps.reduce((n, g) => n + g.gap, 0),
     title: (n) => `Fill ${plural(n, "open spot")}`,
-    detail: (_n, d) => `Across ${plural(d.c.staffingGaps ?? 0, "project")}. Find and propose workers for each need.`,
+    detail: (_n, d) => `Across ${plural(d.c.staffingGaps ?? 0, "project")}. Find and deploy workers for each need.`,
   },
   {
     key: "availability", icon: CalendarClock, tone: "warning", to: "/workers/availability",

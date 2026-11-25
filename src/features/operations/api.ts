@@ -150,6 +150,7 @@ export interface Staffing {
   proposed: number;
   confirmed: number;
   deployed: number;
+  completed: number;
   gap: number;
 }
 

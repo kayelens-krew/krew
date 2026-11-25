@@ -138,8 +138,8 @@ describe("Deployer", () => {
       .insert({ worker_id: worker, shortlist_id: list.data!.id, project_id: project, outcome: "interested" })).error).toBeNull();
     const { data: id, error } = await propose(deployer, worker, project);
     expect(error).toBeNull();
-    for (const to of ["confirmed", "deployed", "completed"]) {
-      expect((await deployer.client.rpc("transition_assignment", { p_assignment_id: id, p_to: to, p_reason: null, p_dismiss: false })).error).toBeNull();
+    {
+      expect((await deployer.client.rpc("transition_assignment", { p_assignment_id: id, p_to: "completed", p_reason: null, p_dismiss: false })).error).toBeNull();
     }
   });
 
@@ -151,7 +151,7 @@ describe("Deployer", () => {
     expectDenied(await deployer.client.from("shortlists").insert({ name: "X" }));
     expectDenied(await deployer.client.from("contact_attempts").insert({ worker_id: worker, outcome: "interested" }));
     const { data: id } = await propose(admin, worker, project);
-    expectDenied(await otherDeployer.client.rpc("transition_assignment", { p_assignment_id: id, p_to: "confirmed", p_reason: null, p_dismiss: false }));
+    expectDenied(await otherDeployer.client.rpc("transition_assignment", { p_assignment_id: id, p_to: "completed", p_reason: null, p_dismiss: false }));
     const list = await admin.client.from("shortlists").insert({ name: uniq("Admin list"), project_id: project }).select("id").single();
     const other = await newWorker();
     expectDenied(await otherDeployer.client.from("shortlist_items").insert({ shortlist_id: list.data!.id, worker_id: other }));

@@ -6,7 +6,7 @@ const steps: Record<Role, { name: string; text: string }[]> = {
     { name: "Find workers", text: "In Workers → Find workers, enter the skill, site location and start date. Matches explain why they fit; unconfirmed availability is listed separately." },
     { name: "Confirm availability", text: "Call or message the worker yourself, then record the outcome and confirm their availability." },
     { name: "Review applications", text: "Paste a message into the parser or add an application, check every field, then approve or reject." },
-    { name: "Staff projects", text: "Set each site’s skill needs, shortlist candidates and propose assignments. Move them through Confirmed, Deployed and Completed. When a job ends, say whether you’d hire the worker again." },
+    { name: "Staff projects", text: "Set each site’s skill needs, shortlist candidates and deploy the ones who agree: no approval step. Mark them Completed when the job ends; they still count toward the need. When a job ends, say whether you’d hire the worker again." },
     { name: "Manage access", text: "In Settings → User access, use Invite people to email someone a link; they choose their own username and password and join with the role you picked. Use Edit on a person to change their role, email or access, or to set a new password. You can’t suspend or demote yourself. Add an email to older accounts so people can reset a forgotten password themselves." },
     { name: "Keep skills up to date", text: "In Settings → Skills, add new trades, rename them, or turn off ones you no longer use. Add the words people write for each skill (English or Filipino) so the message parser recognizes them." },
     { name: "Report and export", text: "Reports show current figures. Export the worker list as CSV from Reports — it holds contact details, so store it securely." },
@@ -22,12 +22,12 @@ const steps: Record<Role, { name: string; text: string }[]> = {
   ],
   owner: [
     { name: "Request workers", text: "Open one of your projects and add a staffing need: the skill and how many workers. Change the number any time; the project’s Deployers are told right away." },
-    { name: "Follow progress", text: "The project shows who is proposed, confirmed and deployed for each need. The bell tells you when workers are assigned." },
+    { name: "Follow progress", text: "The project shows who is deployed and who has finished for each need. A filled request leaves the dashboard and the bell. The bell tells you when workers are assigned." },
     { name: "Need a change?", text: "Ask an Admin to edit the project’s details or its Deployers." },
   ],
   deployer: [
     { name: "See what’s needed", text: "Worker requests on your dashboard lists every open request on your projects: the skill, how many are still missing and when the owner asked. The bell tells you when the owner asks for more." },
-    { name: "Find and assign workers", text: "Use Find workers on a need, shortlist and call candidates, then propose the ones who agree. Move them through Confirmed, Deployed and Completed." },
+    { name: "Find and assign workers", text: "Use Find workers on a need, shortlist and call candidates, then tap Deploy on the ones who agree: no approval needed. The request closes once it’s filled. Mark workers Completed when the job ends." },
     { name: "Only your projects", text: "You can assign workers on the projects an Admin gave you. Everything else is read-only." },
   ],
   viewer: [

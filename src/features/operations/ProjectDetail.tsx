@@ -151,7 +151,7 @@ export function ProjectDetailPage() {
 
           <Panel icon={ClipboardList} title="Assigned workers" count={active.length} padded={false}>
             {active.length === 0
-              ? <EmptyState icon={ClipboardList} title="No assignments for this project">Proposed and confirmed workers will appear here.</EmptyState>
+              ? <EmptyState icon={ClipboardList} title="No assignments for this project">Deployed workers will appear here.</EmptyState>
               : (
                 <div className="k-table-wrap">
                   <table className="k-table">

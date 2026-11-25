@@ -678,12 +678,14 @@ a.k-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: 
 .k-meter { display: flex; gap: 3px; height: 8px; }
 .k-meter > span { flex: 1; border-radius: 3px; min-width: 4px; }
 .k-meter-flow { gap: 2px; }
+.k-meter-completed { background: var(--muted-foreground); }
 .k-meter-deployed { background: var(--success); }
 .k-meter-confirmed { background: var(--info); }
 .k-meter-proposed { background: var(--warning); }
 .k-meter-missing { background: var(--error-bg); box-shadow: inset 0 0 0 1px var(--error-border); }
 .k-stages { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; font-weight: 650; }
 .k-stage { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.k-stage-completed { color: var(--muted-foreground); }
 .k-stage-deployed { color: var(--success-fg); }
 .k-stage-confirmed { color: var(--info-fg); }
 .k-stage-proposed { color: var(--warning-fg); }

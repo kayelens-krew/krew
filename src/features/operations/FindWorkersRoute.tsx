@@ -74,14 +74,14 @@ export function FindWorkersRoute() {
             try {
               await createAssignment(hit.id, project.id, q.skills[0], q.start);
               setProposed((s) => new Set(s).add(hit.id));
-              setNotice({ tone: "success", text: `${hit.full_name} proposed for ${project.name}. They’re reserved until the assignment ends or is cancelled.` });
+              setNotice({ tone: "success", text: `${hit.full_name} deployed to ${project.name}. They’re reserved until the job ends or is cancelled.` });
             } catch (e) {
               setNotice({ tone: "error", text: `${hit.full_name}: ${friendlyError(e)}` });
             } finally {
               setBusy(null);
             }
           }}>
-          <UserPlus size={16} aria-hidden="true" />{proposed.has(hit.id) ? "Proposed" : "Propose"}
+          <UserPlus size={16} aria-hidden="true" />{proposed.has(hit.id) ? "Deployed" : "Deploy"}
         </button>
       )}
     </div>
@@ -91,7 +91,7 @@ export function FindWorkersRoute() {
     <>
       {(project || notice || shortlistId) && (
         <div className="k-stack" style={{ marginBottom: 16 }}>
-          {project && <Notice tone="info">Finding workers for <Link to={`/projects/${project.id}`}>{project.name}</Link>. Propose reserves the worker for this project.</Notice>}
+          {project && <Notice tone="info">Finding workers for <Link to={`/projects/${project.id}`}>{project.name}</Link>. Deploy puts the worker on this project right away.</Notice>}
           {notice && <Notice tone={notice.tone} onDismiss={notice.tone === "success" ? () => setNotice(null) : undefined}>{notice.text}</Notice>}
           {shortlistId && params.get("step") !== "shortlist" && (
             <div><button type="button" className="k-btn k-btn-outline" onClick={() => { const n = new URLSearchParams(params); n.set("step", "shortlist"); setParams(n); }}>

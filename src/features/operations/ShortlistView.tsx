@@ -26,7 +26,7 @@ export function ShortlistPage() {
   const { id = "" } = useParams();
   return (
     <div className="worker-matching">
-      <PageHeader eyebrow="Find workers" title="Shortlist" description="Record each call and propose the workers who agree." back />
+      <PageHeader eyebrow="Find workers" title="Shortlist" description="Record each call and deploy the workers who agree." back />
       <ShortlistView id={id} />
     </div>
   );
@@ -59,7 +59,7 @@ export function ShortlistView({ id }: { id: string }) {
       {error && <Notice tone="error">{`Couldn’t refresh. Showing older data. ${error}`}</Notice>}
       <Panel icon={ListChecks} title={s.name} count={data.items.length} padded={false}
         footer={<>
-          Shortlisting doesn’t reserve anyone — a worker is reserved only when you propose them.
+          Shortlisting doesn’t reserve anyone — a worker is reserved only when you deploy them.
           {s.project_id && <> · <Link to={`/projects/${s.project_id}`}>Open the project</Link></>}
         </>}>
         {data.items.length === 0 ? (
@@ -98,10 +98,10 @@ export function ShortlistView({ id }: { id: string }) {
                                 setBusy(w.id);
                                 try {
                                   await createAssignment(w.id, s.project_id!, s.skill_ids[0], s.start_date ?? new Date().toISOString().slice(0, 10));
-                                  await done(`${w.full_name} proposed. They’re now reserved for this project.`);
+                                  await done(`${w.full_name} deployed. They’re now on this project.`);
                                 } catch (e) { setActionError(`${w.full_name}: ${friendlyError(e)}`); await reload(); }
                                 finally { setBusy(null); }
-                              }}>{busy === w.id ? "Proposing…" : "Propose"}</button>
+                              }}>{busy === w.id ? "Deploying…" : "Deploy"}</button>
                             )}
                             <button type="button" className="k-btn k-btn-ghost" onClick={async () => {
                               try { await removeFromShortlist(item.id); await done(`${w.full_name} removed from the shortlist.`); }

@@ -32,7 +32,7 @@ describe("notifications", () => {
     expect(await find(viewer)).toHaveLength(1);
     expect(await find(admin2)).toHaveLength(1);
     expect(await find(admin)).toHaveLength(0); // actor isn't notified of their own action
-    expect((await find(viewer))[0]).toMatchObject({ action: "assignment.proposed", actor_name: "Nina Admin", read_at: null });
+    expect((await find(viewer))[0]).toMatchObject({ action: "assignment.deployed", actor_name: "Nina Admin", read_at: null });
 
     // Mark read is per user and can't touch anyone else's.
     const viewerNote = (await find(viewer))[0];
@@ -137,7 +137,7 @@ describe("reports and export", () => {
     // A is confirmed but now reserved; B was never confirmed.
     expect(row).toEqual({ label: label!.label, workers: 2, available_confirmed: 0, needs_confirmation: 1 });
     const site = r.staffing.find((s: { id: string }) => s.id === p!.id);
-    expect(site).toMatchObject({ headcount: 3, proposed: 1, confirmed: 0, deployed: 0, gap: 2 });
+    expect(site).toMatchObject({ headcount: 3, proposed: 0, confirmed: 0, deployed: 1, gap: 2 });
     expect(JSON.stringify(r)).not.toMatch(/score|percent|forecast/i);
   });
 

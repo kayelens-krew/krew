@@ -31,7 +31,7 @@ async function newApplication(extra: Record<string, unknown> = {}) {
   return data.id as string;
 }
 
-const propose = (client: TestUser["client"], worker: string, project: string, skill = scaffolder) =>
+const deploy = (client: TestUser["client"], worker: string, project: string, skill = scaffolder) =>
   client.rpc("create_assignment", { p_worker_id: worker, p_project_id: project, p_skill_id: skill, p_start_date: today, p_end_date: null });
 const move = (id: string, to: string, reason: string | null = null, dismiss = false, client = admin.client) =>
   client.rpc("transition_assignment", { p_assignment_id: id, p_to: to, p_reason: reason, p_dismiss: dismiss });
@@ -57,7 +57,7 @@ describe("role boundaries for operational writes", () => {
       expectDenied(await u.client.rpc("reject_application", { p_application_id: app, p_reason: "nope nope" }));
       expectDenied(await u.client.from("projects").insert({ name: "X" }));
       expectDenied(await u.client.from("project_requirements").insert({ project_id: project, skill_id: mason, headcount: 1 }));
-      expectDenied(await propose(u.client, worker, project));
+      expectDenied(await deploy(u.client, worker, project));
       expectDenied(await u.client.from("shortlists").insert({ name: "X" }));
       expectDenied(await u.client.from("contact_attempts").insert({ worker_id: worker, outcome: "interested" }));
       expectDenied(await u.client.rpc("archive_project", { p_project_id: project, p_reason: "nope nope" }));
@@ -68,7 +68,7 @@ describe("role boundaries for operational writes", () => {
     const worker = await newWorker();
     const project = await newProject();
     expectDenied(await admin.client.from("assignments").insert({ worker_id: worker, project_id: project, skill_id: scaffolder, start_date: today }));
-    const { data: id } = await propose(admin.client, worker, project);
+    const { data: id } = await deploy(admin.client, worker, project);
     expectDenied(await admin.client.from("assignments").update({ status: "deployed" }).eq("id", id));
     expectDenied(await admin.client.from("assignments").delete().eq("id", id));
   });
@@ -126,10 +126,10 @@ describe("applications", () => {
 });
 
 describe("assignments and reservations", () => {
-  it("simultaneous proposals for one worker by two Admins commit exactly one active assignment", async () => {
+  it("simultaneous deploys of one worker by two Admins commit exactly one active assignment", async () => {
     const worker = await newWorker();
     const projects = await Promise.all([newProject(), newProject(), newProject(), newProject()]);
-    const results = await Promise.all(projects.map((p, i) => propose((i % 2 ? admin2 : admin).client, worker, p)));
+    const results = await Promise.all(projects.map((p, i) => deploy((i % 2 ? admin2 : admin).client, worker, p)));
     expect(results.filter((r) => r.error === null)).toHaveLength(1);
     for (const r of results.filter((x) => x.error)) expect(r.error!.message).toMatch(/assigned by someone else/);
     const { count } = await service.from("assignments").select("id", { count: "exact", head: true })
@@ -146,38 +146,45 @@ describe("assignments and reservations", () => {
       return { names: [...data.matches, ...data.needs_confirmation].map((m: { full_name: string }) => m.full_name), reserved: data.totals.reserved };
     };
     expect((await matchNames()).names).toContain(name);
-    const { data: id } = await propose(admin.client, worker, project);
+    const { data: id } = await deploy(admin.client, worker, project);
     const during = await matchNames();
     expect(during.names).not.toContain(name);
     expect(during.reserved).toBeGreaterThanOrEqual(1);
-    for (const to of ["confirmed", "deployed", "completed"]) expect((await move(id, to)).error).toBeNull();
+    expect((await move(id, "completed")).error).toBeNull();
     expect((await matchNames()).names).toContain(name);
+  });
+
+  it("assigning deploys straight away, with no approval step", async () => {
+    const worker = await newWorker();
+    const project = await newProject();
+    const { data: id, error } = await deploy(admin.client, worker, project);
+    expect(error).toBeNull();
+    const { data } = await viewer.client.from("assignments").select("status, confirmed_at, deployed_at").eq("id", id).single();
+    expect(data!.status).toBe("deployed");
+    expect(data!.deployed_at).not.toBeNull();
+    const { data: events } = await viewer.client.from("events").select("action").eq("entity_id", id);
+    expect(events!.map((e) => e.action)).toEqual(["assignment.deployed"]);
   });
 
   it("only legal transitions are allowed; cancel needs a reason; only deployed workers are dismissed", async () => {
     const worker = await newWorker();
     const project = await newProject();
-    const { data: id } = await propose(admin.client, worker, project);
-    expectDenied(await move(id, "deployed"));
-    expectDenied(await move(id, "completed"));
-    expectDenied(await move(id, "cancelled", null, true));
-    expectDenied(await move(id, "cancelled", ""));
-    expect((await move(id, "confirmed")).error).toBeNull();
-    expect((await move(id, "deployed")).error).toBeNull();
-    expect((await move(id, "cancelled", "Left the site without notice", true)).error).toBeNull();
+    const { data: id } = await deploy(admin.client, worker, project);
     expectDenied(await move(id, "confirmed"));
+    expectDenied(await move(id, "deployed"));
+    expectDenied(await move(id, "cancelled", ""));
+    expect((await move(id, "cancelled", "Left the site without notice", true)).error).toBeNull();
+    expectDenied(await move(id, "completed"));
     const { data } = await viewer.client.from("assignments").select("status, dismissed, cancel_reason").eq("id", id).single();
     expect(data).toEqual({ status: "cancelled", dismissed: true, cancel_reason: "Left the site without notice" });
-    // History stays, and the worker can be proposed again.
-    expect((await propose(admin.client, worker, project)).error).toBeNull();
+    // History stays, and the worker can be deployed again.
+    expect((await deploy(admin.client, worker, project)).error).toBeNull();
   });
 
   it("completion keeps a worker's explicit Unavailable status", async () => {
     const worker = await newWorker();
     const project = await newProject();
-    const { data: id } = await propose(admin.client, worker, project);
-    await move(id, "confirmed");
-    await move(id, "deployed");
+    const { data: id } = await deploy(admin.client, worker, project);
     // A Contributor records that the worker needs time off after this job.
     expect((await contributor.client.rpc("confirm_worker_availability", { p_worker_id: worker, p_availability: "unavailable", p_available_from: null })).error).toBeNull();
     expect((await move(id, "completed")).error).toBeNull();
@@ -185,43 +192,57 @@ describe("assignments and reservations", () => {
     expect(data!.availability).toBe("unavailable");
   });
 
-  it("eligibility is rechecked: unavailable or wrong-skill workers can't be proposed or confirmed", async () => {
+  it("eligibility is checked: unavailable, inactive or wrong-skill workers can't be deployed", async () => {
     const worker = await newWorker();
     const project = await newProject();
-    expectDenied(await propose(admin.client, worker, project, mason));
-    const { data: id } = await propose(admin.client, worker, project);
+    expectDenied(await deploy(admin.client, worker, project, mason));
     await contributor.client.rpc("confirm_worker_availability", { p_worker_id: worker, p_availability: "unavailable", p_available_from: null });
-    expect(expectDenied(await move(id, "confirmed")).message).toMatch(/unavailable/);
+    expect(expectDenied(await deploy(admin.client, worker, project)).message).toMatch(/unavailable/);
     const other = await newWorker();
     await contributor.client.rpc("confirm_worker_availability", { p_worker_id: other, p_availability: "inactive", p_available_from: null });
-    expectDenied(await propose(admin.client, other, project));
+    expectDenied(await deploy(admin.client, other, project));
   });
 
   it("archiving is blocked while active, and archive keeps assignment and event history", async () => {
     const worker = await newWorker();
     const project = await newProject();
-    const { data: id } = await propose(admin.client, worker, project);
+    const { data: id } = await deploy(admin.client, worker, project);
     expectDenied(await admin.client.rpc("archive_project", { p_project_id: project, p_reason: "Contract ended" }));
     expectDenied(await admin.client.rpc("archive_worker", { p_worker_id: worker, p_reason: "Moved away" }));
     await move(id, "cancelled", "Client postponed");
     expect((await admin.client.rpc("archive_project", { p_project_id: project, p_reason: "Contract ended" })).error).toBeNull();
     expect((await viewer.client.from("assignments").select("id").eq("project_id", project)).data).toHaveLength(1);
     const { data: events } = await viewer.client.from("events").select("action").eq("entity_id", id);
-    expect(events!.map((e) => e.action).sort()).toEqual(["assignment.cancelled", "assignment.proposed"]);
+    expect(events!.map((e) => e.action).sort()).toEqual(["assignment.cancelled", "assignment.deployed"]);
     // Archived projects take no new assignments.
-    expectDenied(await propose(admin.client, await newWorker(), project));
+    expectDenied(await deploy(admin.client, await newWorker(), project));
   });
 
-  it("staffing summary separates proposed, confirmed and deployed from the gap", async () => {
+  it("completed workers still fill the need; cancelled ones reopen it", async () => {
     const project = await newProject();
     await admin.client.from("project_requirements").insert({ project_id: project, skill_id: scaffolder, headcount: 3 });
-    const [w1, w2] = [await newWorker(), await newWorker()];
-    const { data: a1 } = await propose(admin.client, w1, project);
-    await propose(admin.client, w2, project);
-    await move(a1, "confirmed");
-    await move(a1, "deployed");
-    const { data } = await viewer.client.from("project_staffing").select("headcount, proposed, confirmed, deployed, gap").eq("project_id", project).single();
-    expect(data).toEqual({ headcount: 3, proposed: 1, confirmed: 0, deployed: 1, gap: 1 });
+    const [w1, w2, w3] = [await newWorker(), await newWorker(), await newWorker()];
+    const { data: a1 } = await deploy(admin.client, w1, project);
+    const { data: a2 } = await deploy(admin.client, w2, project);
+    await deploy(admin.client, w3, project);
+    await move(a1, "completed");
+    await move(a2, "cancelled", "Left the site");
+    const { data } = await viewer.client.from("project_staffing").select("headcount, proposed, confirmed, deployed, completed, gap").eq("project_id", project).single();
+    expect(data).toEqual({ headcount: 3, proposed: 0, confirmed: 0, deployed: 1, completed: 1, gap: 1 });
+  });
+
+  it("filling a request marks its notifications read", async () => {
+    const project = await newProject();
+    await admin.client.from("project_requirements").insert({ project_id: project, skill_id: scaffolder, headcount: 2 });
+    const unread = async () => {
+      const { data } = await admin2.client.from("my_notifications").select("read_at, details").eq("action", "staffing.requested");
+      return data!.filter((n) => n.details?.project_id === project && n.read_at === null).length;
+    };
+    expect(await unread()).toBe(1);
+    await deploy(admin.client, await newWorker(), project);
+    expect(await unread()).toBe(1); // one still missing
+    await deploy(admin.client, await newWorker(), project);
+    expect(await unread()).toBe(0);
   });
 });
 
