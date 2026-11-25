@@ -4,7 +4,7 @@
  * in English or Filipino, and KREW's own CSV export imports back as-is. Pure functions,
  * so the whole mapping is unit-tested (tests/unit/import-workers.test.ts).
  */
-import { CITY_PROVINCE } from "@/lib/places";
+import { findCity } from "@/lib/places";
 import { emptyDraft, type WorkerDraft } from "./api";
 
 export const MAX_IMPORT_ROWS = 500;
@@ -143,7 +143,6 @@ export function buildRows(rows: string[][], mapping: Mapping, skills: SkillLooku
     const s = skills.find((x) => x.id === a.skill_id);
     if (s && !bySkillName.has(fold(a.alias))) bySkillName.set(fold(a.alias), s);
   }
-  const cities = new Map(Object.entries(CITY_PROVINCE).map(([c, p]) => [fold(c), { city: c, province: p }]));
   const col = (r: string[], f: Field) => { const i = mapping.columns[f]; return i === undefined ? "" : (r[i] ?? "").trim(); };
 
   return rows.map((r, idx) => {
@@ -160,7 +159,7 @@ export function buildRows(rows: string[][], mapping: Mapping, skills: SkillLooku
     // Place: a known city fills in its province.
     d.city = col(r, "city");
     d.province = col(r, "province");
-    const known = cities.get(fold(d.city));
+    const known = d.city ? findCity(d.city, d.province || null) : null;
     if (known) {
       d.city = known.city;
       if (!d.province) d.province = known.province;

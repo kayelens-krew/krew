@@ -4,7 +4,7 @@
  * reviewed by a person before saving, unknown fields stay blank, and anything
  * ambiguous is flagged instead of guessed.
  */
-import { CITY_PROVINCE, PROVINCES } from "@/lib/places";
+import { CITY_SPELLINGS, PROVINCES, findCity, isAmbiguousCity } from "@/lib/places";
 
 export const PARSER_VERSION = "parser-1.0.0";
 
@@ -173,31 +173,46 @@ function extractExperience(text: string, evidence: ParseResult["evidence"], warn
   return String(values[0]);
 }
 
-function extractLocation(text: string, evidence: ParseResult["evidence"], warnings: ParseWarning[]) {
-  const folded = fold(text);
-  const cities = Object.keys(CITY_PROVINCE).sort((a, b) => b.length - a.length);
+function extractLocation(text: string, fullName: string, evidence: ParseResult["evidence"], warnings: ParseWarning[]) {
+  // The sender's own name isn't a place ("Ramon", "Lopez" and "Santiago" are towns too).
+  let folded = fold(text);
+  if (fullName) folded = folded.replace(fold(fullName), (m) => " ".repeat(m.length));
+  const provinceKeys = new Set(PROVINCES.map(fold));
   let city = "";
   let province = "";
-  for (const c of cities) {
-    const m = folded.match(new RegExp(`\\b${escapeRe(fold(c))}\\b`));
-    if (m) {
-      city = c;
-      province = CITY_PROVINCE[c];
-      evidence.city = text.substr(m.index!, m[0].length);
-      break;
-    }
-  }
   for (const p of [...PROVINCES].sort((a, b) => b.length - a.length)) {
     const m = folded.match(new RegExp(`\\b${escapeRe(fold(p))}\\b`));
     if (m) {
-      if (province && province !== p) {
-        warnings.push({ field: "province", message: `Message mentions ${p} but ${city} is in ${province}. Check the location.` });
-      } else {
-        province = p;
-        evidence.province = text.substr(m.index!, m[0].length);
-      }
+      province = p;
+      evidence.province = text.substr(m.index!, m[0].length);
       break;
     }
+  }
+  for (const { text: spelling } of CITY_SPELLINGS) {
+    const f = fold(spelling);
+    // "Tarlac" or "Quezon" alone means the province; "Tarlac City" is the city.
+    if (provinceKeys.has(f)) continue;
+    // Very short names ("Bay", "Real") count only after "taga", "sa", "from" or "in".
+    const cue = f.length <= 4 ? "(?:taga|sa|from|in)\\s+" : "";
+    const m = folded.match(new RegExp(`\\b${cue}(${escapeRe(f)})\\b`));
+    if (!m) continue;
+    const at = m.index! + m[0].length - m[1].length;
+    const here = province ? findCity(spelling, province) : null;
+    const only = findCity(spelling);
+    if (here) {
+      city = here.city;
+    } else if (only) {
+      if (province) warnings.push({ field: "province", message: `Message mentions ${province} but ${only.city} is in ${only.province}. Check the location.` });
+      city = only.city;
+      province = only.province;
+    } else if (isAmbiguousCity(spelling)) {
+      city = titleCase(spelling);
+      warnings.push({ field: "province", message: `There’s a ${city} in several provinces. Choose the province.` });
+    } else {
+      continue;
+    }
+    evidence.city = text.substr(at, m[1].length);
+    break;
   }
   if (!city && !province) {
     // A location phrase we don't recognise: keep it for review rather than drop it.
@@ -347,7 +362,7 @@ export function parseMessage(text: string, messageDate: string, aliases: SkillAl
 
   fields.experience_years = extractExperience(clean, evidence, warnings);
 
-  const loc = extractLocation(clean, evidence, warnings);
+  const loc = extractLocation(clean, fields.full_name, evidence, warnings);
   fields.city = loc.city;
   fields.province = loc.province;
 
