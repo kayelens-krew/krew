@@ -20,7 +20,7 @@ describe("parser — acceptance examples (docs/phases/02)", () => {
     const r = parseMessage("ako si Juan Dela Cruz, welder 5 yrs, taga Pasig, available agad", MSG_DATE, aliases);
     expect(r.fields).toMatchObject({
       full_name: "Juan Dela Cruz", skill_ids: ["W"], experience_years: "5",
-      city: "Pasig", province: "Metro Manila", availability: "available", available_from: MSG_DATE, phone: "",
+      city: "Pasig City", province: "Metro Manila", availability: "available", available_from: MSG_DATE, phone: "",
     });
     expect(warned(r, "phone")).toBe(true);
     expect(r.evidence.full_name).toMatch(/ako si Juan Dela Cruz/);
@@ -101,11 +101,29 @@ describe("parser — details", () => {
   });
 
   it("accented and unaccented place names match; unknown places are kept but flagged", () => {
-    expect(parseMessage("taga Paranaque po", MSG_DATE, aliases).fields).toMatchObject({ city: "Parañaque", province: "Metro Manila" });
+    expect(parseMessage("taga Paranaque po", MSG_DATE, aliases).fields).toMatchObject({ city: "Parañaque City", province: "Metro Manila" });
     const r = parseMessage("taga Barangay Sto Nino po ako", MSG_DATE, aliases);
     expect(r.fields.city).toBe("Barangay Sto Nino");
     expect(r.fields.province).toBe("");
     expect(warned(r, "city")).toBe(true);
+  });
+
+  it("reads places from the full PSGC list (KLICO)", () => {
+    const at = (msg: string) => parseMessage(msg, MSG_DATE, aliases);
+    // Any town, not only the big ones; "Angeles" finds Angeles City.
+    expect(at("mason po, taga Pagsanjan").fields).toMatchObject({ city: "Pagsanjan", province: "Laguna" });
+    expect(at("taga Angeles po").fields).toMatchObject({ city: "Angeles City", province: "Pampanga" });
+    expect(at("taga Manila po").fields).toMatchObject({ city: "Manila", province: "Metro Manila" });
+    // A province name alone is the province; with "City" it's the city.
+    expect(at("taga Tarlac po").fields).toMatchObject({ city: "", province: "Tarlac" });
+    expect(at("taga Tarlac City po").fields).toMatchObject({ city: "Tarlac City", province: "Tarlac" });
+    // A town found in several provinces is settled by the province, or flagged.
+    expect(at("taga San Jose, Tarlac").fields).toMatchObject({ city: "San Jose", province: "Tarlac" });
+    const many = at("taga San Jose po");
+    expect(many.fields).toMatchObject({ city: "San Jose", province: "" });
+    expect(warned(many, "province")).toBe(true);
+    // The sender's name isn't read as a town (Ramon is in Isabela).
+    expect(at("ako si Ramon Cruz, welder").fields).toMatchObject({ city: "", province: "" });
   });
 
   it("treats input as plain data", () => {

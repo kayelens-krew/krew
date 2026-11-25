@@ -3,7 +3,7 @@ import { safeNext } from "@/lib/nav";
 import { availabilityView } from "@/lib/availability";
 import { isPrivilegedKey } from "@/lib/supabase";
 import { daysAgoText, manilaDate } from "@/lib/time";
-import { citiesForProvince } from "@/lib/places";
+import { citiesForProvince, findCity, PROVINCES } from "@/lib/places";
 
 describe("safeNext (post sign-in redirect)", () => {
   it.each([
@@ -68,5 +68,13 @@ describe("province-specific city suggestions", () => {
     const towns = citiesForProvince("Pangasinan");
     expect(towns).toContain("San Fabian");
     expect(towns).not.toContain("Capas");
+  });
+
+  it("lists every province and all of its towns (KLICO's PSGC list)", () => {
+    expect(PROVINCES).toHaveLength(84);
+    expect(citiesForProvince("Tarlac")).toHaveLength(18);
+    expect(findCity("San Fernando")).toBeNull(); // in seven provinces: choose one
+    expect(findCity("san fernando city", "Pampanga")).toEqual({ city: "San Fernando City", province: "Pampanga" });
+    expect(findCity("Capas")).toEqual({ city: "Capas", province: "Tarlac" });
   });
 });

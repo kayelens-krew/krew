@@ -1,62 +1,85 @@
 /**
- * Philippine place names used for input suggestions and the message parser.
+ * Philippine provinces and their cities / municipalities, from KLICO's PSGC list
+ * (places-data.ts). Used for input suggestions, the message parser and imports.
  * Reference data only — matching never computes distances from it.
  */
-export const PROVINCES = [
-  "Abra", "Agusan del Norte", "Agusan del Sur", "Aklan", "Albay", "Antique", "Apayao", "Aurora", "Basilan", "Bataan",
-  "Batanes", "Batangas", "Benguet", "Biliran", "Bohol", "Bukidnon", "Bulacan", "Cagayan", "Camarines Norte",
-  "Camarines Sur", "Camiguin", "Capiz", "Catanduanes", "Cavite", "Cebu", "Cotabato", "Davao de Oro", "Davao del Norte",
-  "Davao del Sur", "Davao Occidental", "Davao Oriental", "Dinagat Islands", "Eastern Samar", "Guimaras", "Ifugao",
-  "Ilocos Norte", "Ilocos Sur", "Iloilo", "Isabela", "Kalinga", "La Union", "Laguna", "Lanao del Norte", "Lanao del Sur",
-  "Leyte", "Maguindanao del Norte", "Maguindanao del Sur", "Marinduque", "Masbate", "Metro Manila", "Misamis Occidental",
-  "Misamis Oriental", "Mountain Province", "Negros Occidental", "Negros Oriental", "Northern Samar", "Nueva Ecija",
-  "Nueva Vizcaya", "Occidental Mindoro", "Oriental Mindoro", "Palawan", "Pampanga", "Pangasinan", "Quezon", "Quirino",
-  "Rizal", "Romblon", "Samar", "Sarangani", "Siquijor", "Sorsogon", "South Cotabato", "Southern Leyte", "Sultan Kudarat",
-  "Sulu", "Surigao del Norte", "Surigao del Sur", "Tarlac", "Tawi-Tawi", "Zambales", "Zamboanga del Norte",
-  "Zamboanga del Sur", "Zamboanga Sibugay",
-];
+import { PH_PLACES } from "./places-data";
 
-/** City/municipality → province, focused on Metro Manila, Central Luzon and large cities. */
-export const CITY_PROVINCE: Record<string, string> = {
-  // Metro Manila
-  "Caloocan": "Metro Manila", "Las Piñas": "Metro Manila", "Makati": "Metro Manila", "Malabon": "Metro Manila",
-  "Mandaluyong": "Metro Manila", "Manila": "Metro Manila", "Marikina": "Metro Manila", "Muntinlupa": "Metro Manila",
-  "Navotas": "Metro Manila", "Parañaque": "Metro Manila", "Pasay": "Metro Manila", "Pasig": "Metro Manila",
-  "Pateros": "Metro Manila", "Quezon City": "Metro Manila", "San Juan": "Metro Manila", "Taguig": "Metro Manila",
-  "Valenzuela": "Metro Manila",
-  // Tarlac
-  "Tarlac City": "Tarlac", "Anao": "Tarlac", "Bamban": "Tarlac", "Camiling": "Tarlac", "Capas": "Tarlac",
-  "Concepcion": "Tarlac", "Gerona": "Tarlac", "La Paz": "Tarlac", "Mayantoc": "Tarlac", "Moncada": "Tarlac",
-  "Paniqui": "Tarlac", "Pura": "Tarlac", "Ramos": "Tarlac", "San Clemente": "Tarlac", "San Jose": "Tarlac",
-  "San Manuel": "Tarlac", "Santa Ignacia": "Tarlac", "Victoria": "Tarlac",
-  // Pampanga
-  "Angeles": "Pampanga", "San Fernando": "Pampanga", "Mabalacat": "Pampanga", "Apalit": "Pampanga", "Arayat": "Pampanga",
-  "Bacolor": "Pampanga", "Candaba": "Pampanga", "Floridablanca": "Pampanga", "Guagua": "Pampanga", "Lubao": "Pampanga",
-  "Macabebe": "Pampanga", "Magalang": "Pampanga", "Masantol": "Pampanga", "Mexico": "Pampanga", "Minalin": "Pampanga",
-  "Porac": "Pampanga", "San Luis": "Pampanga", "San Simon": "Pampanga", "Santa Ana": "Pampanga", "Santa Rita": "Pampanga",
-  "Santo Tomas": "Pampanga", "Sasmuan": "Pampanga", "Clark": "Pampanga",
-  // Nueva Ecija
-  "Cabanatuan": "Nueva Ecija", "Gapan": "Nueva Ecija", "Palayan": "Nueva Ecija", "San Jose City": "Nueva Ecija",
-  "Muñoz": "Nueva Ecija", "Talavera": "Nueva Ecija", "Guimba": "Nueva Ecija",
-  // Bulacan
-  "Malolos": "Bulacan", "Meycauayan": "Bulacan", "San Jose del Monte": "Bulacan", "Baliwag": "Bulacan",
-  "Marilao": "Bulacan", "Bocaue": "Bulacan", "Plaridel": "Bulacan", "Santa Maria": "Bulacan", "Guiguinto": "Bulacan",
-  // Bataan, Zambales, Aurora, Pangasinan
-  "Balanga": "Bataan", "Mariveles": "Bataan", "Dinalupihan": "Bataan", "Olongapo": "Zambales", "Subic": "Zambales",
-  "Iba": "Zambales", "Baler": "Aurora", "Dagupan": "Pangasinan", "San Carlos": "Pangasinan", "Urdaneta": "Pangasinan",
-  "Alaminos": "Pangasinan", "Lingayen": "Pangasinan", "San Fabian": "Pangasinan",
-  // CALABARZON and other large cities
-  "Antipolo": "Rizal", "Cainta": "Rizal", "Taytay": "Rizal", "Binangonan": "Rizal", "Rodriguez": "Rizal",
-  "Bacoor": "Cavite", "Dasmariñas": "Cavite", "Imus": "Cavite", "General Trias": "Cavite", "Tagaytay": "Cavite",
-  "Calamba": "Laguna", "Santa Rosa": "Laguna", "Biñan": "Laguna", "San Pedro": "Laguna", "Cabuyao": "Laguna",
-  "Batangas City": "Batangas", "Lipa": "Batangas", "Tanauan": "Batangas", "Lucena": "Quezon",
-  "Baguio": "Benguet", "Cebu City": "Cebu", "Mandaue": "Cebu", "Lapu-Lapu": "Cebu", "Davao City": "Davao del Sur",
-  "Iloilo City": "Iloilo", "Bacolod": "Negros Occidental", "Cagayan de Oro": "Misamis Oriental",
-  "General Santos": "South Cotabato", "Zamboanga City": "Zamboanga del Sur",
-};
+export const PROVINCES = PH_PLACES.map((p) => p[0]).sort((a, b) => a.localeCompare(b));
 
-export const CITIES = Object.keys(CITY_PROVINCE).sort((a, b) => a.localeCompare(b));
-
-export function citiesForProvince(province: string): string[] {
-  return CITIES.filter((city) => CITY_PROVINCE[city] === province);
+/** A place name reduced for matching: lowercase, no accents, no "City of" / "city", letters and digits only. */
+export function placeKey(s: string | null | undefined): string {
+  return String(s || "")
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/^(city of|municipality of)\s+/, "")
+    .replace(/\s+city$/, "")
+    .replace(/[^a-z0-9]/g, "");
 }
+
+/** "Manila (Tondo I/II)" → "Manila": the name people use for a district of a city. */
+const baseName = (name: string) => name.replace(/\s*\(.*\)\s*$/, "");
+
+export interface CityMatch { city: string; province: string }
+
+/** Every way a city can be written (its name, without "City", without the district) → where it is. */
+const INDEX = new Map<string, CityMatch[]>();
+const CITIES_BY_PROVINCE = new Map<string, string[]>();
+for (const [province, cities] of PH_PLACES) {
+  CITIES_BY_PROVINCE.set(province, cities.map((c) => c[0]).sort((a, b) => a.localeCompare(b)));
+  for (const [name] of cities) {
+    for (const key of new Set([placeKey(name), placeKey(baseName(name))])) {
+      const list = INDEX.get(key) ?? [];
+      list.push({ city: name, province });
+      INDEX.set(key, list);
+    }
+  }
+}
+
+/** One answer for a list of hits, or null when they're in different provinces. */
+function settle(hits: CityMatch[], typed: string): CityMatch | null {
+  if (hits.length === 0) return null;
+  if (hits.length === 1) return hits[0];
+  if (hits.every((h) => h.province === hits[0].province)) {
+    // Several districts of one city ("Manila"): keep the city's own name.
+    const exact = hits.find((h) => placeKey(h.city) === placeKey(typed));
+    return exact ?? { city: baseName(hits[0].city), province: hits[0].province };
+  }
+  return null;
+}
+
+/**
+ * The city or town with that name, written the official way, and its province.
+ * With a province, only that province is searched. Without one, a name found in
+ * several provinces (e.g. San Jose) gives null: a person has to choose.
+ */
+export function findCity(name: string | null | undefined, province?: string | null): CityMatch | null {
+  const hits = INDEX.get(placeKey(name)) ?? [];
+  const pk = placeKey(province);
+  return settle(pk ? hits.filter((h) => placeKey(h.province) === pk) : hits, String(name ?? ""));
+}
+
+/** True when the name is a known city or town in more than one province. */
+export function isAmbiguousCity(name: string | null | undefined): boolean {
+  const hits = INDEX.get(placeKey(name)) ?? [];
+  return new Set(hits.map((h) => h.province)).size > 1;
+}
+
+/** The province's cities and towns, A–Z. */
+export function citiesForProvince(province: string): string[] {
+  const p = PH_PLACES.find((x) => placeKey(x[0]) === placeKey(province));
+  return p ? CITIES_BY_PROVINCE.get(p[0])! : [];
+}
+
+/** Every written form the parser looks for in a message, longest first. */
+export const CITY_SPELLINGS: { text: string; key: string }[] = [...INDEX.keys()]
+  .flatMap((key) => {
+    const forms = new Set<string>();
+    for (const h of INDEX.get(key)!) {
+      forms.add(h.city);
+      forms.add(h.city.replace(/\s+City$/, ""));
+      forms.add(baseName(h.city));
+    }
+    return [...forms].filter((t) => placeKey(t) === key && !t.includes("(")).map((text) => ({ text, key }));
+  })
+  .sort((a, b) => b.text.length - a.text.length);

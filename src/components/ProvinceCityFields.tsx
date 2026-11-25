@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { citiesForProvince, CITY_PROVINCE, PROVINCES } from "@/lib/places";
+import { citiesForProvince, findCity, PROVINCES } from "@/lib/places";
 
 interface ProvinceCityFieldsProps {
   province: string;
@@ -34,7 +34,7 @@ export function ProvinceCityFields({
 }: ProvinceCityFieldsProps) {
   const optionsId = `${cityId}-options`;
   // Suggest towns from the saved province, or the one a known city implies, but never display an unsaved guess.
-  const cities = citiesForProvince(province || CITY_PROVINCE[city] || "");
+  const cities = citiesForProvince(province || findCity(city)?.province || "");
 
   return (
     <div className={layoutClassName}>
@@ -47,7 +47,7 @@ export function ProvinceCityFields({
           required={provinceRequired}
           onChange={(e) => {
             const next = e.target.value;
-            onChange({ province: next, city: CITY_PROVINCE[city] === next ? city : "" });
+            onChange({ province: next, city: city && findCity(city, next) ? city : "" });
           }}
         >
           <option value="">{provincePlaceholder}</option>
@@ -67,7 +67,7 @@ export function ProvinceCityFields({
           placeholder={province || city ? "Choose a suggestion or type a place" : "Choose a province first"}
           onChange={(e) => {
             const next = e.target.value;
-            onChange({ province: province || CITY_PROVINCE[next] || "", city: next });
+            onChange({ province: province || findCity(next)?.province || "", city: next });
           }}
         />
         <datalist id={optionsId}>
