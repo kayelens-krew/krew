@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Notice } from "@/components/kova/Notice";
 import { LeaveGuard } from "@/components/kova/Dialogs";
+import { FormSection } from "@/components/kova/Steps";
 import { RequireRole } from "@/app/RequireAuth";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
 import { friendlyError } from "@/lib/errors";
@@ -65,45 +66,60 @@ function ProjectEditor() {
       <form className="k-form-card k-form-width" onSubmit={(e) => void submit(e)} noValidate>
         <div className="k-stack">
           {error && <Notice tone="error">{error}</Notice>}
-          <div className="k-grid">
-            <div className="k-field k-span-all">
-              <label className="k-label" htmlFor="pr-name">Project name (required)</label>
-              <input id="pr-name" className="k-input" value={draft.name} maxLength={160} onChange={(e) => set("name", e.target.value)} />
+          <FormSection n={1} title="Project" hint="Only the name is required.">
+            <div className="k-grid">
+              <div className="k-field k-span-all">
+                <label className="k-label" htmlFor="pr-name">Project name (required)</label>
+                <input id="pr-name" className="k-input" value={draft.name} maxLength={160} onChange={(e) => set("name", e.target.value)} />
+              </div>
+              <div className="k-field">
+                <label className="k-label" htmlFor="pr-status">Status</label>
+                <select id="pr-status" className="k-select" value={draft.status} onChange={(e) => set("status", e.target.value as ProjectStatus)}>
+                  {(Object.keys(projectStatusLabel) as ProjectStatus[]).map((s) => <option key={s} value={s}>{projectStatusLabel[s]}</option>)}
+                </select>
+              </div>
             </div>
-            <ProvinceCityFields
-              province={draft.site_province}
-              city={draft.site_city}
-              onChange={(place) => setDraft((d) => ({ ...d, site_province: place.province, site_city: place.city }))}
-              provinceId="pr-province"
-              cityId="pr-city"
-              provinceLabel="Site province"
-              cityLabel="Site city or town"
-              layoutClassName="k-location-fields"
-            />
+          </FormSection>
+
+          <FormSection n={2} title="Site" hint="Pick the province first, then the city or town. Find workers starts from here.">
+            <div className="k-grid">
+              <ProvinceCityFields
+                province={draft.site_province}
+                city={draft.site_city}
+                onChange={(place) => setDraft((d) => ({ ...d, site_province: place.province, site_city: place.city }))}
+                provinceId="pr-province"
+                cityId="pr-city"
+                provinceLabel="Site province"
+                cityLabel="Site city or town"
+                layoutClassName="k-location-fields"
+              />
+              <div className="k-field k-span-all">
+                <label className="k-label" htmlFor="pr-address">Site address</label>
+                <input id="pr-address" className="k-input" value={draft.site_address} maxLength={300} onChange={(e) => set("site_address", e.target.value)} />
+              </div>
+            </div>
+          </FormSection>
+
+          <FormSection n={3} title="Schedule">
+            <div className="k-grid">
+              <div className="k-field">
+                <label className="k-label" htmlFor="pr-start">Start date</label>
+                <input id="pr-start" className="k-input" type="date" value={draft.start_date} onChange={(e) => set("start_date", e.target.value)} />
+              </div>
+              <div className="k-field">
+                <label className="k-label" htmlFor="pr-end">End date</label>
+                <input id="pr-end" className="k-input" type="date" value={draft.end_date} aria-invalid={datesBad} onChange={(e) => set("end_date", e.target.value)} />
+                {datesBad && <span className="k-field-error">The end date is before the start date.</span>}
+              </div>
+            </div>
+          </FormSection>
+
+          <FormSection n={4} title="Notes">
             <div className="k-field">
-              <label className="k-label" htmlFor="pr-status">Status</label>
-              <select id="pr-status" className="k-select" value={draft.status} onChange={(e) => set("status", e.target.value as ProjectStatus)}>
-                {(Object.keys(projectStatusLabel) as ProjectStatus[]).map((s) => <option key={s} value={s}>{projectStatusLabel[s]}</option>)}
-              </select>
+              <label className="k-label" htmlFor="pr-notes">Notes</label>
+              <textarea id="pr-notes" className="k-textarea" value={draft.notes} maxLength={4000} onChange={(e) => set("notes", e.target.value)} />
             </div>
-            <div className="k-field k-span-all">
-              <label className="k-label" htmlFor="pr-address">Site address</label>
-              <input id="pr-address" className="k-input" value={draft.site_address} maxLength={300} onChange={(e) => set("site_address", e.target.value)} />
-            </div>
-            <div className="k-field">
-              <label className="k-label" htmlFor="pr-start">Start date</label>
-              <input id="pr-start" className="k-input" type="date" value={draft.start_date} onChange={(e) => set("start_date", e.target.value)} />
-            </div>
-            <div className="k-field">
-              <label className="k-label" htmlFor="pr-end">End date</label>
-              <input id="pr-end" className="k-input" type="date" value={draft.end_date} aria-invalid={datesBad} onChange={(e) => set("end_date", e.target.value)} />
-              {datesBad && <span className="k-field-error">The end date is before the start date.</span>}
-            </div>
-          </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="pr-notes">Notes</label>
-            <textarea id="pr-notes" className="k-textarea" value={draft.notes} maxLength={4000} onChange={(e) => set("notes", e.target.value)} />
-          </div>
+          </FormSection>
         </div>
         <div className="k-form-actions">
           <button type="button" className="k-btn k-btn-outline" onClick={() => navigate(-1)}>Cancel</button>
