@@ -800,7 +800,7 @@ a.k-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: 
     display: block; position: fixed; inset: 0; z-index: 35; background: rgb(17 24 39 / .45); opacity: 0; pointer-events: none; transition: opacity .2s;
   }
   .k-sidebar-scrim.open { opacity: 1; pointer-events: auto; }
-  .k-topbar-menu { display: inline-flex; }
+  .k-topbar-menu { display: inline-grid; } /* keeps .k-icon-btn's centred icon */
   .k-topbar-brand { display: flex; align-items: center; min-width: 0; }
   .k-topbar-brand { text-decoration: none; }
   /* As KOVA on phones: logo and wordmark only. */
