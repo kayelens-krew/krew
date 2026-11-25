@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Notice } from "@/components/kova/Notice";
-import { Checklist } from "@/components/kova/Steps";
+import { Checklist, FormSection } from "@/components/kova/Steps";
 import { LeaveGuard } from "@/components/kova/Dialogs";
 import { RequireRole } from "@/app/RequireAuth";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
@@ -98,64 +98,81 @@ function ApplicationForm({ initial, aside, notes, parsed, text }: {
     <form className="k-form-card k-form-width" onSubmit={(e) => void submit(e)} noValidate>
       <div className="k-stack">
         {error && <Notice tone="error">{error}</Notice>}
-        <div className="k-grid">
-          <div className="k-field">
-            <label className="k-label" htmlFor="ap-name">Full name (required) {note("full_name")}</label>
-            <input id="ap-name" className="k-input" value={draft.full_name} maxLength={160} onChange={(e) => set("full_name", e.target.value)} />
+        <FormSection n={1} title="Personal details" hint="Only the name is required.">
+          <div className="k-grid">
+            <div className="k-field k-span-all">
+              <label className="k-label" htmlFor="ap-name">Full name (required) {note("full_name")}</label>
+              <input id="ap-name" className="k-input" value={draft.full_name} maxLength={160} onChange={(e) => set("full_name", e.target.value)} />
+            </div>
+            <div className="k-field">
+              <label className="k-label" htmlFor="ap-phone">Phone {note("phone")}</label>
+              <input id="ap-phone" className="k-input" type="tel" value={draft.phone} maxLength={40} onChange={(e) => set("phone", e.target.value)} />
+            </div>
+            <div className="k-field">
+              <label className="k-label" htmlFor="ap-email">Email {note("email")}</label>
+              <input id="ap-email" className="k-input" type="email" value={draft.email} maxLength={254} onChange={(e) => set("email", e.target.value)} />
+            </div>
           </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="ap-phone">Phone {note("phone")}</label>
-            <input id="ap-phone" className="k-input" type="tel" value={draft.phone} maxLength={40} onChange={(e) => set("phone", e.target.value)} />
-          </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="ap-email">Email {note("email")}</label>
-            <input id="ap-email" className="k-input" type="email" value={draft.email} maxLength={254} onChange={(e) => set("email", e.target.value)} />
-          </div>
-          <ProvinceCityFields
-            province={draft.province}
-            city={draft.city}
-            onChange={(place) => setDraft((d) => ({ ...d, ...place }))}
-            provinceId="ap-province"
-            cityId="ap-city"
-            provinceNote={note("province")}
-            cityNote={note("city")}
-            layoutClassName="k-location-fields"
-          />
-          <div className="k-field">
-            <label className="k-label" htmlFor="ap-exp">Experience in years {note("experience_years")}</label>
-            <input id="ap-exp" className="k-input" type="number" min={0} max={70} step={0.5} value={draft.experience_years} onChange={(e) => set("experience_years", e.target.value)} />
-          </div>
-        </div>
-        <p className="k-step-label" style={{ margin: "12px 0 0" }}>Requested skills {note("skill_ids")}</p>
-        <div className="k-skill-pick" role="group" aria-label="Requested skills">
-          {skills.map((s) => (
-            <button key={s.id} type="button" className="k-skill-chip" aria-pressed={draft.skill_ids.includes(s.id)}
-              onClick={() => set("skill_ids", draft.skill_ids.includes(s.id) ? draft.skill_ids.filter((x) => x !== s.id) : [...draft.skill_ids, s.id])}>
-              {s.label}
-            </button>
-          ))}
-        </div>
+        </FormSection>
 
-        <div className="k-grid">
+        <FormSection n={2} title="Where they live" hint="Pick the province first, then the city or town.">
+          <div className="k-grid">
+            <ProvinceCityFields
+              province={draft.province}
+              city={draft.city}
+              onChange={(place) => setDraft((d) => ({ ...d, ...place }))}
+              provinceId="ap-province"
+              cityId="ap-city"
+              provinceNote={note("province")}
+              cityNote={note("city")}
+              layoutClassName="k-location-fields"
+            />
+          </div>
+        </FormSection>
+
+        <FormSection n={3} title="Skills and experience" hint="Tap every skill they’re applying for. Needed before approving.">
+          <p className="k-step-label" style={{ margin: 0 }}>Requested skills {note("skill_ids")}</p>
+          <div className="k-skill-pick" role="group" aria-label="Requested skills">
+            {skills.map((s) => (
+              <button key={s.id} type="button" className="k-skill-chip" aria-pressed={draft.skill_ids.includes(s.id)}
+                onClick={() => set("skill_ids", draft.skill_ids.includes(s.id) ? draft.skill_ids.filter((x) => x !== s.id) : [...draft.skill_ids, s.id])}>
+                {s.label}
+              </button>
+            ))}
+          </div>
+          <div className="k-grid">
+            <div className="k-field">
+              <label className="k-label" htmlFor="ap-exp">Experience in years {note("experience_years")}</label>
+              <input id="ap-exp" className="k-input" type="number" min={0} max={70} step={0.5} value={draft.experience_years} onChange={(e) => set("experience_years", e.target.value)} />
+            </div>
+          </div>
+        </FormSection>
+
+        <FormSection n={4} title="Availability" hint="When they can start, and whether they’ll travel.">
+          <div className="k-grid">
+            <div className="k-field">
+              <label className="k-label" htmlFor="ap-from">Available from {note("available_from")}</label>
+              <input id="ap-from" className="k-input" type="date" value={draft.available_from} onChange={(e) => set("available_from", e.target.value)} />
+            </div>
+            <div className="k-field">
+              <label className="k-label" htmlFor="ap-anote">Availability note</label>
+              <input id="ap-anote" className="k-input" value={draft.availability_note} maxLength={500} onChange={(e) => set("availability_note", e.target.value)} />
+            </div>
+            <div className="k-field" style={{ justifyContent: "flex-end" }}>
+              <label className="k-check">
+                <input type="checkbox" checked={draft.willing_to_travel} onChange={(e) => set("willing_to_travel", e.target.checked)} />
+                Willing to travel
+              </label>
+            </div>
+          </div>
+        </FormSection>
+
+        <FormSection n={5} title="Notes">
           <div className="k-field">
-            <label className="k-label" htmlFor="ap-from">Available from {note("available_from")}</label>
-            <input id="ap-from" className="k-input" type="date" value={draft.available_from} onChange={(e) => set("available_from", e.target.value)} />
+            <label className="k-label" htmlFor="ap-notes">Notes</label>
+            <textarea id="ap-notes" className="k-textarea" value={draft.notes} maxLength={4000} onChange={(e) => set("notes", e.target.value)} />
           </div>
-          <div className="k-field">
-            <label className="k-label" htmlFor="ap-anote">Availability note</label>
-            <input id="ap-anote" className="k-input" value={draft.availability_note} maxLength={500} onChange={(e) => set("availability_note", e.target.value)} />
-          </div>
-          <div className="k-field" style={{ justifyContent: "flex-end" }}>
-            <label className="k-check">
-              <input type="checkbox" checked={draft.willing_to_travel} onChange={(e) => set("willing_to_travel", e.target.checked)} />
-              Willing to travel
-            </label>
-          </div>
-        </div>
-        <div className="k-field">
-          <label className="k-label" htmlFor="ap-notes">Notes</label>
-          <textarea id="ap-notes" className="k-textarea" value={draft.notes} maxLength={4000} onChange={(e) => set("notes", e.target.value)} />
-        </div>
+        </FormSection>
         <Checklist items={checklist} />
       </div>
       <div className="k-form-actions">

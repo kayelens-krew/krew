@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useId, type ReactNode } from "react";
 
 /** "1 Job — 2 Results — 3 Shortlist". Current step bold blue, others gray. */
 export function StepIndicator({ steps, current }: { steps: string[]; current: number }) {
@@ -63,5 +63,25 @@ export function Checklist({ items }: { items: { label: string; done: boolean }[]
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * One numbered part of a long form ("1 Personal details"), so people fill it in
+ * from top to bottom. A thin line separates it from the part before.
+ */
+export function FormSection({ n, title, hint, children }: { n: number; title: string; hint?: ReactNode; children: ReactNode }) {
+  const id = useId();
+  return (
+    <section className="k-form-section" aria-labelledby={id}>
+      <div className="k-form-section-head">
+        <span className="k-form-section-num" aria-hidden="true">{n}</span>
+        <div>
+          <h2 id={id} className="k-form-section-title">{title}</h2>
+          {hint && <p className="k-helper" style={{ margin: "2px 0 0" }}>{hint}</p>}
+        </div>
+      </div>
+      <div className="k-stack">{children}</div>
+    </section>
   );
 }
