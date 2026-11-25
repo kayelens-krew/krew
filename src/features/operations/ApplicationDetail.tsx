@@ -85,6 +85,8 @@ export function ApplicationDetailPage() {
               <div><dt>Experience</dt><dd>{a.experience_years != null ? `${a.experience_years} years` : "Not recorded"}</dd></div>
               <div><dt>Available from</dt><dd>{a.available_from ? formatDay(a.available_from) : "Not stated"}</dd></div>
               <div><dt>Received</dt><dd>{formatDate(new Date(a.created_at))}</dd></div>
+              {a.apply_links && <div><dt>Came through</dt><dd>Apply link “{a.apply_links.label}”</dd></div>}
+              {a.projects && a.project_id && <div><dt>Applied for</dt><dd><Link to={`/projects/${a.project_id}`}>{a.projects.name}</Link></dd></div>}
             </dl>
             <p className="k-step-label" style={{ margin: "24px 0 8px" }}>Requested skills</p>
             <span className="k-skills">{skillNames.length ? skillNames.map((s) => <span key={s} className="k-badge">{s}</span>) : <span className="k-helper">None — add a skill before approving</span>}</span>

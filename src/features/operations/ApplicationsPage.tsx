@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { CircleCheck, FileText, MessageSquareText, Plus, SearchX } from "lucide-react";
+import { CircleCheck, FileText, Link2, MessageSquareText, Plus, SearchX } from "lucide-react";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
@@ -57,6 +57,7 @@ export function ApplicationsPage() {
     <div className="applications-shell">
       <PageHeader eyebrow="Recruitment" title="Applications" description="Review people who want to join your workforce." back="/"
         actions={can.manageApplications(role) && (<>
+          <Link to="/applications/links" className="k-btn k-btn-outline"><Link2 size={18} aria-hidden="true" />Apply links</Link>
           <Link to="/applications/parse" className="k-btn k-btn-outline"><MessageSquareText size={18} aria-hidden="true" />Parse application</Link>
           <Link to="/applications/new" className="k-btn k-btn-primary"><Plus size={18} aria-hidden="true" />Add application</Link>
         </>)} />
