@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { ChevronRight, CircleAlert, CircleCheck, Clock, HardHat, ThumbsUp, type LucideIcon } from "lucide-react";
+import { ChevronRight, CircleAlert, CircleCheck, Clock, Flag, HardHat, ThumbsUp, type LucideIcon } from "lucide-react";
 
 /** The counts every staffing view needs: asked for, and where each reserved worker stands. */
 export interface StaffingCounts {
@@ -8,11 +8,14 @@ export interface StaffingCounts {
   proposed: number;
   confirmed: number;
   deployed: number;
+  /** Finished the job. They still count toward the need, so it doesn't reopen. */
+  completed: number;
   gap: number;
 }
 
-/** Stages in the order the bar fills: on site first, then confirmed, then proposed. */
-const STAGES: { key: "deployed" | "confirmed" | "proposed"; label: string; icon: LucideIcon }[] = [
+/** Stages in the order the bar fills: done first, then on site, confirmed, proposed. */
+const STAGES: { key: "completed" | "deployed" | "confirmed" | "proposed"; label: string; icon: LucideIcon }[] = [
+  { key: "completed", label: "done", icon: Flag },
   { key: "deployed", label: "deployed", icon: HardHat },
   { key: "confirmed", label: "confirmed", icon: ThumbsUp },
   { key: "proposed", label: "proposed", icon: Clock },
@@ -20,7 +23,7 @@ const STAGES: { key: "deployed" | "confirmed" | "proposed"; label: string; icon:
 
 /** A pill with an icon instead of the dot: short, filled or reserved. */
 export function NeedPill({ s }: { s: StaffingCounts }) {
-  const filled = s.confirmed + s.deployed >= s.headcount;
+  const filled = s.confirmed + s.deployed + s.completed >= s.headcount;
   const [tone, Icon, text] = s.gap > 0 ? ["error", CircleAlert, `${s.gap} short`] as const
     : filled ? ["success", CircleCheck, "Filled"] as const
     : ["warning", Clock, "Reserved"] as const;
@@ -32,7 +35,7 @@ export function NeedPill({ s }: { s: StaffingCounts }) {
  * segments are the workers still missing. Up to 12 segments, then a proportional bar.
  */
 export function StaffingBar({ s }: { s: StaffingCounts }) {
-  const total = Math.max(s.headcount, s.deployed + s.confirmed + s.proposed, 1);
+  const total = Math.max(s.headcount, s.completed + s.deployed + s.confirmed + s.proposed, 1);
   const parts = [...STAGES.map((st) => ({ key: st.key, n: s[st.key] })), { key: "missing", n: s.gap }];
   if (total <= 12) {
     const cells = parts.flatMap((p) => Array.from({ length: p.n }, () => p.key));
@@ -74,7 +77,7 @@ export function StageCounts({ s }: { s: StaffingCounts }) {
  * whole line is a link (Find workers, or the project) and ends in a chevron.
  */
 export function StaffingLine({ s, to, title }: { s: StaffingCounts; to?: string; title?: string }) {
-  const covered = s.deployed + s.confirmed + s.proposed;
+  const covered = s.completed + s.deployed + s.confirmed + s.proposed;
   const body = (
     <>
       <span className="k-need-head">
@@ -100,6 +103,7 @@ export function StaffingLine({ s, to, title }: { s: StaffingCounts; to?: string;
 export function StaffingLegend() {
   return (
     <p className="k-legend" aria-hidden="true">
+      <span><i className="k-meter-completed" /><Flag size={13} />Done</span>
       <span><i className="k-meter-deployed" /><HardHat size={13} />Deployed</span>
       <span><i className="k-meter-confirmed" /><ThumbsUp size={13} />Confirmed</span>
       <span><i className="k-meter-proposed" /><Clock size={13} />Proposed</span>

@@ -41,7 +41,6 @@ async function ended(worker: string, projectId: string, end: "completed" | "dism
   if (error) throw error;
   const step = (to: string, reason?: string, dismiss = false) =>
     deployer.client.rpc("transition_assignment", { p_assignment_id: id, p_to: to, p_reason: reason ?? null, p_dismiss: dismiss });
-  for (const to of ["confirmed", "deployed"]) { const r = await step(to); if (r.error) throw r.error; }
   if (end === "completed") await step("completed");
   if (end === "dismissed") await step("cancelled", "Left the site twice", true);
   if (end === "cancelled") await step("cancelled", "Project paused");

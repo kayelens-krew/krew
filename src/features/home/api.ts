@@ -54,6 +54,7 @@ export interface WorkerRequest {
   proposed: number;
   confirmed: number;
   deployed: number;
+  completed: number;
   gap: number;
   /** When the owner (or an Admin) last set this need. */
   requested_at: string;
@@ -66,7 +67,7 @@ export async function loadWorkerRequests(projectIds: string[]): Promise<WorkerRe
   if (projectIds.length === 0) return [];
   const [staffing, reqs] = await Promise.all([
     supabase.from("project_staffing")
-      .select("requirement_id, skill_id, skill_label, headcount, proposed, confirmed, deployed, gap, projects!inner(id, name, site_city, site_province, start_date, archived_at, status)")
+      .select("requirement_id, skill_id, skill_label, headcount, proposed, confirmed, deployed, completed, gap, projects!inner(id, name, site_city, site_province, start_date, archived_at, status)")
       .in("project_id", projectIds).gt("gap", 0).is("projects.archived_at", null).neq("projects.status", "completed"),
     supabase.from("project_requirements").select("id, created_at, updated_at").in("project_id", projectIds),
   ]);

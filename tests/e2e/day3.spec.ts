@@ -68,10 +68,10 @@ test("Admin staffs a project: need → find → propose → confirm → deploy �
   await page.getByRole("link", { name: "Find safety officers" }).click();
   await expect(page.getByText(`Finding workers for ${project}`)).toBeVisible();
   const row = page.getByRole("region", { name: "Matches" }).getByRole("row", { name: new RegExp(workerName) });
-  await row.getByRole("button", { name: "Propose" }).click();
-  await expect(status(page, `${workerName} proposed`)).toBeVisible();
+  await row.getByRole("button", { name: "Deploy" }).click();
+  await expect(status(page, `${workerName} deployed`)).toBeVisible();
   // A second click can't double-book: the button is now disabled and the database refuses anyway.
-  await expect(row.getByRole("button", { name: "Proposed" })).toBeDisabled();
+  await expect(row.getByRole("button", { name: "Deployed" })).toBeDisabled();
 
   // Filter by name so the row is on page 1 however many workers other tests created.
   await page.goto(`/workers?q=${encodeURIComponent(workerName)}`);
@@ -79,10 +79,7 @@ test("Admin staffs a project: need → find → propose → confirm → deploy �
 
   await page.goto("/assignments");
   const arow = page.getByRole("row", { name: new RegExp(workerName) });
-  await arow.getByRole("button", { name: "Mark confirmed" }).click();
-  await expect(arow.getByRole("button", { name: "Mark deployed" })).toBeVisible();
-  await arow.getByRole("button", { name: "Mark deployed" }).click();
-  await expect(arow.getByRole("button", { name: "Dismiss worker" })).toBeVisible();
+  await expect(arow.getByRole("button", { name: "Dismiss worker" })).toBeVisible(); // deployed straight away
   await arow.getByRole("button", { name: "Mark completed" }).click();
   // Completing asks whether you'd hire them again (0018); skipping is fine.
   await page.getByRole("dialog", { name: `Would you hire ${workerName} again?` }).getByRole("button", { name: "Skip for now" }).click();
@@ -99,7 +96,7 @@ test("Admin cancels with a reason; history keeps it", async ({ page }) => {
   const workerId = await fixtureWorker(workerName, "Surveyor");
   const { data: p } = await service.from("projects").insert({ name: uniqName("Cancel Site"), status: "active" }).select("id").single();
   const { data: s } = await service.from("skills").select("id").eq("label", "Surveyor").single();
-  // Propose through the real workflow function as the Admin.
+  // Deploy through the real workflow function as the Admin.
   await signIn(page, admin, `/projects/${p!.id}`);
   const res = await page.evaluate(async ([w, proj, skill]) => {
     const mod = await import("/src/lib/supabase.ts");
@@ -107,11 +104,11 @@ test("Admin cancels with a reason; history keeps it", async ({ page }) => {
   }, [workerId, p!.id, s!.id]);
   expect(res.error).toBeNull();
   await page.reload();
-  await page.getByRole("button", { name: "Cancel proposal" }).click();
+  await page.getByRole("button", { name: "Cancel assignment" }).click();
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(`Cancel ${workerName}`);
   await dialog.getByLabel("Reason (required)").fill("Client postponed the job");
-  await dialog.getByRole("button", { name: "Cancel proposal" }).click();
+  await dialog.getByRole("button", { name: "Cancel assignment" }).click();
   await expect(page.getByRole("region", { name: "Past assignments" })).toContainText("Client postponed the job");
 });
 

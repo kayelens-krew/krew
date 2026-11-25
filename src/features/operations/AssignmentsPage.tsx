@@ -37,7 +37,7 @@ export function AssignmentsPage() {
 
   return (
     <div className="assignments-shell">
-      <PageHeader eyebrow="Operations" title="Assignments" description="Track workers from proposal to completion." back="/" />
+      <PageHeader eyebrow="Operations" title="Assignments" description="Track workers from deployment to completion." back="/" />
       <div className="k-stack" style={{ marginBottom: 20 }}>
         {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
         {actionError && <Notice tone="error">{actionError}</Notice>}
@@ -69,7 +69,7 @@ export function AssignmentsPage() {
         {!data && loading && <p className="k-helper" role="status" style={{ padding: 25 }}>Loading…</p>}
         {data && data.rows.length === 0 && (
           <EmptyState icon={ClipboardList} title="No assignments here">
-            {showActions ? "Propose workers from Find workers or a project’s staffing needs." : "Assignments will appear here once workers are proposed."}
+            {showActions ? "Deploy workers from Find workers or a project’s staffing needs." : "Assignments will appear here once workers are deployed."}
           </EmptyState>
         )}
         {data && data.rows.length > 0 && (
