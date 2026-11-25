@@ -558,6 +558,22 @@ a.k-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: 
   width: min(100%, 440px); background: #fff; border: 0; border-radius: 20px; padding: 38px;
   box-shadow: 0 30px 70px rgb(9 18 54 / .35); display: grid;
 }
+/* Public apply form (/apply/:token): the sign-in card, wider, scrolling with the page. */
+.signin-shell:has(.k-apply-card) { place-items: start center; overflow: visible; }
+.k-apply-card { width: min(100%, 620px); margin: 24px 0; }
+.k-apply-card .k-signin-brand { margin-bottom: 26px; }
+.k-apply-en { font-weight: 400; color: var(--muted-foreground); }
+.k-apply-needed { font-size: 12px; font-weight: 700; color: var(--success-fg); }
+.k-apply-project {
+  margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--accent); display: grid; gap: 4px;
+}
+.k-apply-project span { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 14px; color: var(--secondary-foreground); }
+.k-apply-done-icon { color: var(--success); margin-bottom: 12px; }
+.k-apply-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.k-apply-link { border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; display: grid; gap: 10px; }
+.k-apply-link-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.k-apply-link-url { font-size: 13px; color: var(--secondary-foreground); }
+.k-apply-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 /* ---------- KREW lockup (as KOVA): company logo, heavy wide wordmark, full name below ---------- */
 .k-lockup { display: flex; align-items: center; min-width: 0; }
 .k-lockup-logo { width: auto; flex-shrink: 0; object-fit: contain; }

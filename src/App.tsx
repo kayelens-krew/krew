@@ -45,6 +45,8 @@ const router = createBrowserRouter([
   { path: "/join", element: <JoinPage /> },
   { path: "/forgot-password", element: <ForgotPasswordPage /> },
   { path: "/reset-password", element: <ResetPasswordPage /> },
+  // Public: workers apply through a link staff posted. No sign-in.
+  { path: "/apply/:token", ...screen(() => import("@/features/apply/ApplyPage"), (m) => m.ApplyPage) },
   {
     element: <RequireAuth><AppShell /></RequireAuth>,
     // Shown only if the very first screen opened is one that loads on demand.
@@ -60,6 +62,7 @@ const router = createBrowserRouter([
       { path: "/find", element: <Moved to="/workers/find" /> },
       { path: "/applications", ...screen(() => import("@/features/operations/ApplicationsPage"), (m) => m.ApplicationsPage) },
       { path: "/applications/new", ...screen(applicationEditor, (m) => m.ApplicationEditorPage) },
+      { path: "/applications/links", ...screen(() => import("@/features/apply/ApplyLinks"), (m) => m.ApplyLinksPage) },
       { path: "/applications/parse", ...screen(applicationEditor, (m) => m.ApplicationParsePage) },
       { path: "/applications/:id", ...screen(() => import("@/features/operations/ApplicationDetail"), (m) => m.ApplicationDetailPage) },
       { path: "/applications/:id/edit", ...screen(applicationEditor, (m) => m.ApplicationEditorPage) },

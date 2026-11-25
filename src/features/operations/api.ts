@@ -37,6 +37,11 @@ export interface Application {
   decided_at: string | null;
   decision_note: string | null;
   worker_id: string | null;
+  /** Set when the worker applied through an apply link. */
+  apply_link_id: string | null;
+  project_id: string | null;
+  apply_links?: { label: string } | null;
+  projects?: { name: string } | null;
   created_at: string;
   updated_at: string;
 }
@@ -64,7 +69,7 @@ export async function applicationCounts() {
 
 export async function getApplication(id: string) {
   const [app, events] = await Promise.all([
-    db().from("applications").select("*").eq("id", id).maybeSingle(),
+    db().from("applications").select("*, apply_links(label), projects(name)").eq("id", id).maybeSingle(),
     db().from("events").select("id, occurred_at, actor_name, action, summary, details")
       .eq("entity_type", "application").eq("entity_id", id).order("occurred_at", { ascending: false }),
   ]);

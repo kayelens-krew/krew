@@ -21,6 +21,7 @@ import {
 import { ActivityList, AssignmentActions } from "./shared";
 import { StaffingLegend, StaffingLine } from "./Staffing";
 import { ProjectTeam } from "./ProjectTeam";
+import { ApplyLinksPanel } from "@/features/apply/ApplyLinks";
 import { useProjectRights } from "./rights";
 
 export function ProjectDetailPage() {
@@ -197,6 +198,7 @@ export function ProjectDetailPage() {
 
         <div className="k-col">
           <ProjectTeam project={p} admin={admin} onDone={done} onError={setActionError} />
+          {canDeploy && !p.archived_at && p.status !== "completed" && <ApplyLinksPanel projectId={p.id} projectName={p.name} canEdit />}
           {data.shortlists.length > 0 && (
             <Panel title="Shortlists" count={data.shortlists.length}>
               <ul className="k-activity">{data.shortlists.map((s) => <li key={s.id}><Link to={`/shortlists/${s.id}`}>{s.name}</Link></li>)}</ul>
