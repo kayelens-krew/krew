@@ -1,6 +1,6 @@
-# CLAUDE.md — KREW
+# AGENTS.md — KREW
 
-Instructions for Claude Code (and anyone else) working in this repository. The project rules in [docs/rules.md](./docs/rules.md) are binding and take precedence over convenience. The [README](./README.md) is the onboarding guide; [docs/README.md](./docs/README.md) indexes every doc.
+Instructions for anyone working in this repository, people and coding assistants alike. The project rules in [docs/rules.md](./docs/rules.md) are binding and take precedence over convenience. The [README](./README.md) is the onboarding guide; [docs/README.md](./docs/README.md) indexes every doc.
 
 ## Essentials
 

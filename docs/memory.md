@@ -78,9 +78,9 @@ Applied shared-environment migrations are immutable; changes require new migrati
 
 This documentation update does not create a repository, commit, tag, changelog file, migration or deployment. Persistent saving of the original five files failed; their current copies were delivered as downloads. Versioning policy is detailed in architecture.md, release milestones in prd.md and mandatory practices in rules.md. design.md remains unchanged because the decision does not alter the interface specification.
 
-## Five-day Claude implementation plan — 2026-10-05
+## Five-day implementation plan — 2026-10-05
 
-User requested a file for each phase and stated they will build using Claude and need to finish in five days. Created a master plan plus five daily phase documents under phases/, with copyable Claude prompts, dependencies, tasks, acceptance gates and handoff requirements. Day 1 foundation/directory; Day 2 matching/parser; Day 3 operational workflows; Day 4 supporting features; Day 5 acceptance/fixes/testing release. No start date is assumed. This task writes planning files only; no app, repository, migrations or deployments were created. Existing documents are linked to the schedule.
+User requested a file for each phase and stated they will build it with a coding assistant and need to finish in five days. Created a master plan plus five daily phase documents under phases/, with copyable prompts, dependencies, tasks, acceptance gates and handoff requirements. Day 1 foundation/directory; Day 2 matching/parser; Day 3 operational workflows; Day 4 supporting features; Day 5 acceptance/fixes/testing release. No start date is assumed. This task writes planning files only; no app, repository, migrations or deployments were created. Existing documents are linked to the schedule.
 
 ## Design revision and starter kit — 2026-10-05
 
@@ -90,7 +90,7 @@ A starter repository was created as a ZIP: Vite + React + TypeScript, Tailwind C
 
 ## Implementation authorized — 2026-10-05
 
-The user approved the audit follow-up and asked to proceed through every phase with local testing. Building uses a local Supabase stack (Docker) for migrations and RLS tests; no cloud project is created or linked by Claude. The source briefing is now in `docs/workforce-system-briefing.md`. Gaps added from it: Admins cannot suspend or demote themselves; the User access screen has search and role/status filters; Home intentionally has no inline worker search because Find workers replaces the demo’s Overview filter.
+The user approved the audit follow-up and asked to proceed through every phase with local testing. Building uses a local Supabase stack (Docker) for migrations and RLS tests; no cloud project is created or linked at this stage. The source briefing is now in `docs/workforce-system-briefing.md`. Gaps added from it: Admins cannot suspend or demote themselves; the User access screen has search and role/status filters; Home intentionally has no inline worker search because Find workers replaces the demo’s Overview filter.
 
 ## Migration naming — 2026-10-05
 

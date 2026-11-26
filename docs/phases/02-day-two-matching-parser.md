@@ -33,6 +33,6 @@ Staff can search by job requirement, understand why workers match and review loc
 
 Document parser supported patterns/known gaps, availability default and matching order. Give Day 3 the parser result shape and eligibility-query integration point. Update progress/changelog. Tag v0.2.0 only after verified completion and authorized tagging.
 
-## Prompt to paste into Claude
+## Prompt to paste into the coding assistant
 
 > Implement Day 2 using docs/phases/02-day-two-matching-parser.md. Read the project docs and progress, inspect existing code and preserve the Day 1 implementation. Complete explainable skill/location/date/availability matching and a local rule-based English/Filipino/Taglish parser with human review. No paid AI, map API or fabricated fields. Contributor may save workers only. Verify the phase acceptance criteria and document the assignment-reservation integration dependency for Day 3. Update docs/progress.md, relevant docs and CHANGELOG.md with actual results and remaining limitations.

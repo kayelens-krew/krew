@@ -34,6 +34,6 @@ All remaining briefing modules are connected to real stored data, and shared UX 
 
 Produce a requirement-to-screen/test checklist for Day 5. Document any missing workflow as a blocker, not a cosmetic issue. Update progress/changelog and tag v0.4.0 only after acceptance and authorized tagging.
 
-## Prompt to paste into Claude
+## Prompt to paste into the coding assistant
 
 > Implement Day 4 using docs/phases/04-day-four-supporting-features.md. Read progress and the project specs, preserve existing operational workflows, and complete factual reports, notifications, Admin access management, View as, exports/printing, Help and shared UX states. Use real authorized data and free services only. Keep Contributor worker-only and account admin secrets out of the frontend. Prefer simple complete reports to elaborate charts. Verify the acceptance criteria and produce a requirement-to-screen/test checklist for Day 5. Update docs/progress.md and CHANGELOG.md with observed results and blockers.

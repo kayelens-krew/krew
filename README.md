@@ -115,7 +115,7 @@ The binding rules are in [docs/rules.md](./docs/rules.md); this is the practical
 - **Naming:** components and screen files in `PascalCase.tsx` (`WorkersPage.tsx`), hooks `useX`, other modules `camelCase.ts`; SQL in `snake_case`; migrations `NNNN_name.sql`; branches `feat/…`, `fix/…`, `chore/…`, `docs/…`; commits like `feat: deploy in one tap`.
 - **Adding a feature:** put it in the closest `src/features/<area>` (or a new folder), add its route in `src/App.tsx` with `screen(...)` and its nav entry in `src/app/navItems.ts`. Put shared UI in `src/components/kova`, shared logic in `src/lib`. A new shadcn primitive comes from the CLI (`npx shadcn@latest add dialog`; `components.json` is set to new-york + Tailwind 4) and stays untouched.
 - **Tests:** unit tests for pure logic, DB tests for every permission or integrity rule, an e2e spec for each new workflow ([testing.md](./docs/testing.md)).
-- **Docs are part of the change.** Update the affected docs and `CHANGELOG.md` in the same PR. [CLAUDE.md](./CLAUDE.md#documentation-and-code-quality-maintenance-rules) lists which doc goes with which change, and `npm run check:docs` catches the mechanical gaps.
+- **Docs are part of the change.** Update the affected docs and `CHANGELOG.md` in the same PR. [AGENTS.md](./AGENTS.md#documentation-and-code-quality-maintenance-rules) lists which doc goes with which change, and `npm run check:docs` catches the mechanical gaps.
 - **Never commit** `.env.local`, secret or service-role keys, passwords, real worker data, exports or backups. `.gitignore` covers the common cases, and `check:docs` scans for keys.
 
 ## Documentation
