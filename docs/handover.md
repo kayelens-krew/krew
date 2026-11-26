@@ -50,9 +50,9 @@ These are held by the project owner and aren't in the repository. Get each one t
 
 | Item | Status |
 | --- | --- |
-| `master` at `5bb612c` + this handover PR | Lint ✓, typecheck ✓, unit 70/70 ✓, build ✓, docs check ✓ (2026-11-26) |
+| `master` at `0a275be` (after the handover PR #33) | Lint ✓, typecheck ✓, unit 70/70 ✓, build ✓, docs check ✓ (2026-11-26) |
 | DB and e2e suites | Not rerun in this review (they need the local stack). Last recorded results in [progress.md](./progress.md) |
 | Cloud migrations | `0001`–`0022` applied (verified 2026-11-26) |
 | Unmerged work | Branch `feat/skill-years` with migration `0023_skill_years.sql`, uncommitted on the owner's machine. Not on `master`, not in the cloud |
-| Live site commit | To be confirmed: `vercel ls` / the Vercel dashboard shows which commit is live |
+| Live site commit | `0a275be` (master after PR #33), deployed 2026-11-26 with `vercel --prod`; checked: 200 on a deep link, `noindex` and `X-Frame-Options` headers, bundle points at the cloud project only |
 | Real email delivery, backups, legacy keys | Open; see [known-issues.md](./known-issues.md) S1, S2, O4 |
