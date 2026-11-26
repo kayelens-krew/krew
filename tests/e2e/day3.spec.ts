@@ -13,7 +13,7 @@ test("Admin: parse an application, approve it once, and land on the new worker",
   const last = randomUUID().replace(/-/g, "").slice(0, 10).replace(/\d/g, (d) => "ghijklmnop"[Number(d)]);
   await page.getByLabel("Message", { exact: true }).fill(`Good day po, ako si Maria Santos ${last}, mason 4 years, taga Capas Tarlac, 0917 321 6540, available bukas`);
   await page.getByRole("button", { name: "Parse application" }).click();
-  await expect(page.getByRole("button", { name: "Mason" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Main skill").locator("option:checked")).toHaveText("Mason");
   await page.getByRole("button", { name: "Save application" }).click();
   await expect(status(page, "Application added.")).toBeVisible();
   await expect(page.getByText("Sent ")).toBeVisible(); // original message kept

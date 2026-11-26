@@ -21,8 +21,8 @@ export interface ApplyAnswers {
   email: string;
   province: string;
   city: string;
-  skill_ids: string[];
-  experience_years: string;
+  /** One row per skill: which skill, and how many years they've done it. */
+  skills: { skill_id: string; years: string }[];
   available_from: string;
   willing_to_travel: boolean;
   notes: string;
@@ -31,7 +31,7 @@ export interface ApplyAnswers {
 }
 
 export const emptyAnswers = (): ApplyAnswers => ({
-  full_name: "", phone: "", email: "", province: "", city: "", skill_ids: [], experience_years: "",
+  full_name: "", phone: "", email: "", province: "", city: "", skills: [],
   available_from: "", willing_to_travel: false, notes: "", website: "",
 });
 
@@ -41,7 +41,14 @@ export async function getApplyInfo(token: string): Promise<ApplyInfo> {
 
 /** Sends the form. `already` is true when this number applied in the last day. */
 export async function submitApplication(token: string, answers: ApplyAnswers): Promise<{ ok: boolean; already?: boolean }> {
-  return must(await db().rpc("submit_application", { p_token: token, p: answers })) as { ok: boolean; already?: boolean };
+  const { skills, ...rest } = answers;
+  const chosen = skills.filter((s) => s.skill_id);
+  const p = {
+    ...rest,
+    skill_ids: chosen.map((s) => s.skill_id),
+    skill_years: Object.fromEntries(chosen.filter((s) => s.years.trim()).map((s) => [s.skill_id, s.years.trim()])),
+  };
+  return must(await db().rpc("submit_application", { p_token: token, p })) as { ok: boolean; already?: boolean };
 }
 
 // ---------------------------------------------------------------------------

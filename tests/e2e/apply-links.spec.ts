@@ -29,14 +29,20 @@ test("Admin posts an apply link; a worker applies from their phone with no accou
   await w.getByLabel("Mobile number").fill(phone());
   await w.getByLabel("Province").selectOption("Tarlac");
   await w.getByLabel("City o bayan").fill("Capas");
-  await w.getByRole("button", { name: "Mason" }).click();
-  await w.getByLabel(/Years of experience/).fill("6");
+  await w.getByLabel(/^Trabaho/).first().selectOption({ label: "Mason" });
+  await w.getByLabel(/Ilang taon/).first().fill("6");
+  await w.getByRole("button", { name: /Add another skill/ }).click();
+  await w.getByLabel(/^Trabaho 2/).selectOption({ label: "Carpenter" });
+  await w.getByLabel(/Ilang taon/).nth(1).fill("3");
   await w.getByRole("button", { name: /Ipadala/ }).click();
   await expect(w.getByRole("heading", { name: /Salamat/ })).toBeVisible();
   await ctx.close();
 
-  const { data } = await service.from("applications").select("id, status, city, province").eq("full_name", name).single();
-  expect(data).toMatchObject({ status: "new", city: "Capas", province: "Tarlac" });
+  const { data } = await service.from("applications").select("id, status, city, province, skill_years, experience_years").eq("full_name", name).single();
+  expect(data).toMatchObject({ status: "new", city: "Capas", province: "Tarlac", experience_years: 6 });
+  expect(Object.values(data!.skill_years).map(Number).sort()).toEqual([3, 6]); // years per skill; the longest is overall
+  await page.goto(`/applications/${data!.id}`);
+  await expect(page.getByText("Mason · 6 yrs")).toBeVisible();
   await page.goto(`/applications/${data!.id}`);
   await expect(page.getByText(`Apply link “${label}”`)).toBeVisible();
 

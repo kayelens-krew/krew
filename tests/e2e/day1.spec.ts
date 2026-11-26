@@ -50,8 +50,12 @@ test("Contributor adds a worker, it persists after reload, and the directory loa
   const name = uniqName("Romeo Santos");
   await page.getByLabel("Full name (required)").fill(name);
   await expect(page.getByText("Still needed: at least one skill")).toBeVisible();
-  await page.getByRole("button", { name: "Welder" }).click();
-  await page.getByRole("button", { name: "Steelman" }).click();
+  // Skills are rows: a dropdown and years each; the first is the main skill.
+  await page.getByLabel("Main skill").selectOption({ label: "Welder" });
+  await page.getByLabel("Years", { exact: true }).first().fill("6");
+  await page.getByRole("button", { name: "Add another skill" }).click();
+  await page.getByLabel("Skill 2", { exact: true }).selectOption({ label: "Steelman" });
+  await page.getByLabel("Years", { exact: true }).nth(1).fill("2");
   await page.getByLabel("Phone", { exact: true }).fill("0918 765 4321");
   await page.getByLabel("Province").first().selectOption("Tarlac");
   await page.getByLabel("City or town").first().fill("Capas");
@@ -97,7 +101,7 @@ test("Admin archives a worker with a reason and can restore it", async ({ page }
   await signIn(page, admin, "/workers/new");
   const name = uniqName("Archive Test");
   await page.getByLabel("Full name (required)").fill(name);
-  await page.getByRole("button", { name: "Mason" }).click();
+  await page.getByLabel("Main skill").selectOption({ label: "Mason" });
   await page.getByRole("button", { name: "Save worker" }).click();
   await expect(page.getByRole("heading", { name })).toBeVisible();
 

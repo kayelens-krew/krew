@@ -79,9 +79,10 @@ test("keyboard only: Contributor adds a worker", async ({ page }) => {
   const name = uniqName("Typed Tess");
   await tabTo(page, page.getByLabel("Full name (required)"));
   await page.keyboard.type(name);
-  const welder = page.getByRole("checkbox", { name: "Welder" }).or(page.getByRole("button", { name: "Welder", exact: true })).first();
-  await tabTo(page, welder, 120);
-  await page.keyboard.press("Space");
+  // The main-skill dropdown: typing picks the option.
+  await tabTo(page, page.getByLabel("Main skill"), 120);
+  await page.keyboard.type("Welder");
+  await expect(page.getByLabel("Main skill").locator("option:checked")).toHaveText("Welder");
   const save = page.getByRole("button", { name: /^Save worker|^Add worker/ }).first();
   await tabTo(page, save, 200);
   await page.keyboard.press("Enter");

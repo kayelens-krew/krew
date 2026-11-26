@@ -5,7 +5,8 @@
  * created or changed except the throwaway accounts, which are deleted at the end (they
  * are made so Admins aren't told someone is waiting for access).
  *
- *   KREW_SECRET_KEY=<service_role or sb_secret_ key> npm run check:live
+ *   KREW_SECRET_KEY=<sb_secret_ key> npm run check:live
+ *   (The legacy service_role key was turned off on 2026-11-19 and is refused.)
  *
  * Optional: KREW_SITE (default https://kc-workforce.vercel.app),
  *           KREW_SUPABASE_URL (default the testing project), KREW_HEADED=1.

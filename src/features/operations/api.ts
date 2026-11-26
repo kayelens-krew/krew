@@ -37,6 +37,8 @@ export interface Application {
   decided_at: string | null;
   decision_note: string | null;
   worker_id: string | null;
+  /** Years per skill, by skill id. */
+  skill_years: Record<string, number | string>;
   /** Set when the worker applied through an apply link. */
   apply_link_id: string | null;
   project_id: string | null;
@@ -78,11 +80,13 @@ export async function getApplication(id: string) {
 
 export interface ApplicationDraft {
   full_name: string; phone: string; email: string; province: string; city: string; skill_ids: string[];
+  /** Years per chosen skill, by skill id. */
+  skill_years: Record<string, string>;
   experience_years: string; willing_to_travel: boolean; available_from: string; availability_note: string; notes: string;
 }
 
 export const emptyApplication = (): ApplicationDraft => ({
-  full_name: "", phone: "", email: "", province: "", city: "", skill_ids: [], experience_years: "",
+  full_name: "", phone: "", email: "", province: "", city: "", skill_ids: [], skill_years: {}, experience_years: "",
   willing_to_travel: false, available_from: "", availability_note: "", notes: "",
 });
 
@@ -91,7 +95,9 @@ const nul = (s: string) => (s.trim() ? s.trim() : null);
 function applicationRow(d: ApplicationDraft) {
   return {
     full_name: d.full_name.trim(), phone: nul(d.phone), email: nul(d.email), province: nul(d.province), city: nul(d.city),
-    skill_ids: d.skill_ids, experience_years: d.experience_years.trim() ? Number(d.experience_years) : null,
+    skill_ids: d.skill_ids,
+    skill_years: Object.fromEntries(d.skill_ids.filter((id) => (d.skill_years[id] ?? "").trim()).map((id) => [id, Number(d.skill_years[id])])),
+    experience_years: d.experience_years.trim() ? Number(d.experience_years) : null,
     willing_to_travel: d.willing_to_travel, available_from: d.available_from || null,
     availability_note: nul(d.availability_note), notes: nul(d.notes),
   };

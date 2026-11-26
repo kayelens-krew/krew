@@ -6,7 +6,8 @@ export function SkillBadges({ skills, highlight }: { skills: SkillRef[]; highlig
     <span className="k-skills">
       {skills.map((s) => (
         <span key={s.id} className={`k-badge${highlight?.includes(s.id) ? " k-badge-primary" : ""}`}>
-          {s.label}{s.primary && <span className="sr-only"> (primary)</span>}
+          {s.label}{s.years != null && <span className="k-badge-years"> · {s.years} {Number(s.years) === 1 ? "yr" : "yrs"}</span>}
+          {s.primary && <span className="sr-only"> (primary)</span>}
         </span>
       ))}
     </span>

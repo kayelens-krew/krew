@@ -574,6 +574,13 @@ a.k-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: 
 .k-apply-link-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .k-apply-link-url { font-size: 13px; color: var(--secondary-foreground); }
 .k-apply-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+/* Skill + years rows (apply form) and per-skill years (staff forms). */
+.k-skill-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.k-skill-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 10px; align-items: end; }
+.k-skill-row-remove { width: 44px; padding: 0; font-size: 22px; }
+.k-skill-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 18px; }
+.k-skill-years .k-field { display: grid; grid-template-columns: minmax(0, 1fr) 90px; align-items: center; gap: 10px; }
+.k-skill-years .k-label { margin: 0; }
 /* ---------- KREW lockup (as KOVA): company logo, heavy wide wordmark, full name below ---------- */
 .k-lockup { display: flex; align-items: center; min-width: 0; }
 .k-lockup-logo { width: auto; flex-shrink: 0; object-fit: contain; }

@@ -47,7 +47,11 @@ export function ApplicationDetailPage() {
   }
   const admin = can.manageApplications(role);
   const open = a.status === "new" || a.status === "under_review";
-  const skillNames = a.skill_ids.map((s) => data.skills.find((x) => x.id === s)?.label ?? "Unknown skill");
+  const skillNames = a.skill_ids.map((s) => {
+    const label = data.skills.find((x) => x.id === s)?.label ?? "Unknown skill";
+    const y = a.skill_years?.[s];
+    return y != null && y !== "" ? `${label} · ${y} ${Number(y) === 1 ? "yr" : "yrs"}` : label;
+  });
 
   return (
     <div className="applications-shell">

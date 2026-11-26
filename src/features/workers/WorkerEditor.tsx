@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Plus, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Notice } from "@/components/kova/Notice";
 import { Checklist, FormSection } from "@/components/kova/Steps";
+import { SkillRowsField, fromRows, rowsFrom } from "./SkillYears";
 import { LeaveGuard } from "@/components/kova/Dialogs";
 import { RequireRole } from "@/app/RequireAuth";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
@@ -104,12 +105,8 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, so
     setLangInput("");
   };
 
-  const toggleSkill = (sid: string) => setDraft((d) => {
-    const has = d.skill_ids.includes(sid);
-    const skill_ids = has ? d.skill_ids.filter((x) => x !== sid) : [...d.skill_ids, sid];
-    const primary_skill_id = has && d.primary_skill_id === sid ? (skill_ids[0] ?? "") : d.primary_skill_id || sid;
-    return { ...d, skill_ids, primary_skill_id };
-  });
+  // Skill rows, main skill first.
+  const skillRows = rowsFrom(draft.skill_ids, draft.skill_years, draft.primary_skill_id);
 
   const checklist = [
     { label: "Name entered", done: Boolean(draft.full_name.trim()) },
@@ -118,7 +115,6 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, so
     { label: "Province or city", done: Boolean(draft.province.trim() || draft.city.trim()) },
   ];
   const canSave = checklist[0].done && checklist[1].done && !saving;
-  const selectedSkills = useMemo(() => skills.filter((s) => draft.skill_ids.includes(s.id)), [skills, draft.skill_ids]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -197,25 +193,13 @@ export function WorkerEditor({ initial, aside, fieldNotes, onSaved, embedded, so
           </div>
         </FormSection>
 
-        <FormSection n={3} title="Skills and experience" hint="Tap every skill they have. At least one is required.">
+        <FormSection n={3} title="Skills and experience" hint="Choose each skill and how many years they've done it. The first is their main skill. At least one is required.">
           <p className="k-step-label" style={{ margin: 0 }}>Skills (at least one) {note("skill_ids")}</p>
-          <div className="k-skill-pick" role="group" aria-label="Skills">
-            {skills.map((s) => (
-              <button key={s.id} type="button" className="k-skill-chip" aria-pressed={draft.skill_ids.includes(s.id)}
-                onClick={() => toggleSkill(s.id)}>{s.label}</button>
-            ))}
-          </div>
+          <SkillRowsField skills={skills} idPrefix="w" value={skillRows}
+            onChange={(rows) => setDraft((d) => ({ ...d, ...fromRows(rows), primary_skill_id: rows[0]?.skill_id ?? "" }))} />
           <div className="k-grid">
-            {selectedSkills.length > 1 && (
-              <div className="k-field">
-                <label className="k-label" htmlFor="w-primary">Primary skill</label>
-                <select id="w-primary" className="k-select" value={draft.primary_skill_id} onChange={(e) => set("primary_skill_id", e.target.value)}>
-                  {selectedSkills.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-                </select>
-              </div>
-            )}
             <div className="k-field">
-              <label className="k-label" htmlFor="w-exp">Experience in years {note("experience_years")}</label>
+              <label className="k-label" htmlFor="w-exp">Total years in construction {note("experience_years")}</label>
               <input id="w-exp" className="k-input" type="number" inputMode="decimal" min={0} max={70} step={0.5}
                 value={draft.experience_years} onChange={(e) => set("experience_years", e.target.value)} />
             </div>

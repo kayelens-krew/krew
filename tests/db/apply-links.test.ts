@@ -132,3 +132,48 @@ describe("apply links", () => {
     expect(after).toEqual({ token: before!.token, label: "Renamed" });
   });
 });
+
+describe("years per skill (0023)", () => {
+  it("the form saves years for each skill; the longest is the overall; approving copies them to the worker", async () => {
+    const l = await link(admin);
+    const name = uniq("Years Person");
+    expect((await send(l.token, { full_name: name, skill_ids: [mason, scaffolder], skill_years: { [mason]: "6", [scaffolder]: "2.5" } })).error).toBeNull();
+    const { data: app } = await service.from("applications").select("id, skill_years, experience_years").eq("full_name", name).single();
+    expect(app!.skill_years).toEqual({ [mason]: 6, [scaffolder]: 2.5 });
+    expect(app!.experience_years).toBe(6);
+    const { data: ok, error } = await admin.client.rpc("approve_application", { p_application_id: app!.id, p_note: null });
+    expect(error).toBeNull();
+    const { data: w } = await admin.client.from("worker_directory").select("skills").eq("id", ok.worker_id).single();
+    const years = Object.fromEntries((w!.skills as { id: string; years: number | null }[]).map((s) => [s.id, s.years]));
+    expect(years).toEqual({ [mason]: 6, [scaffolder]: 2.5 });
+  });
+
+  it("refuses years out of range or not a number", async () => {
+    const l = await link(admin);
+    expect(expectDenied(await send(l.token, { skill_years: { [mason]: "99" } })).message).toMatch(/0 to 70/);
+    expect(expectDenied(await send(l.token, { skill_years: { [mason]: "lots" } })).message).toMatch(/0 to 70/);
+  });
+
+  it("save_worker keeps years per skill, and leaves them alone when a caller doesn't send any", async () => {
+    const { data: id, error } = await admin.client.rpc("save_worker", {
+      p_worker: { full_name: uniq("Saved Years"), skill_years: { [mason]: "4" } },
+      p_skill_ids: [mason, scaffolder], p_primary_skill_id: mason, p_work_areas: [], p_worker_id: null, p_expected_updated_at: null, p_source: null,
+    });
+    expect(error).toBeNull();
+    const read = async () => {
+      const { data } = await service.from("worker_skills").select("skill_id, years").eq("worker_id", id);
+      return Object.fromEntries(data!.map((r) => [r.skill_id, r.years]));
+    };
+    expect(await read()).toEqual({ [mason]: 4, [scaffolder]: null });
+    const { data: cur } = await service.from("workers").select("full_name, updated_at").eq("id", id).single();
+    await admin.client.rpc("save_worker", {
+      p_worker: { full_name: cur!.full_name }, p_skill_ids: [mason, scaffolder], p_primary_skill_id: mason, p_work_areas: [],
+      p_worker_id: id, p_expected_updated_at: cur!.updated_at, p_source: null,
+    });
+    expect(await read()).toEqual({ [mason]: 4, [scaffolder]: null });
+    expectDenied(await admin.client.rpc("save_worker", {
+      p_worker: { full_name: cur!.full_name, skill_years: { [mason]: "80" } }, p_skill_ids: [mason], p_primary_skill_id: mason, p_work_areas: [],
+      p_worker_id: id, p_expected_updated_at: null, p_source: null,
+    }));
+  });
+});

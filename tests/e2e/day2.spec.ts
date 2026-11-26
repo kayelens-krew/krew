@@ -20,7 +20,7 @@ test("Contributor parses a Taglish message, reviews flagged fields and saves wit
   await expect(page.getByLabel("Province").first()).toHaveValue("Metro Manila");
   await expect(page.getByLabel(/Available from/)).toHaveValue("2026-10-12");
   await expect(page.getByLabel(/Phone/)).toHaveValue("");
-  await expect(page.getByRole("button", { name: "Welder" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Main skill").locator("option:checked")).toHaveText("Welder");
 
   // Reviewer adds the missing phone, then saves.
   await page.getByLabel(/Phone/).fill("0917 222 3333");
