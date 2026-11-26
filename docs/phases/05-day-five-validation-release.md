@@ -36,6 +36,6 @@ For a passing release, record exact commit, immutable v1.0.0 tag when authorized
 - Compatibility/recovery notes and backup instructions.
 - No real worker data or secrets in repository, generated downloads or logs.
 
-## Prompt to paste into Claude
+## Prompt to paste into the coding assistant
 
 > Execute Day 5 using docs/phases/05-day-five-validation-release.md. Freeze new features, inspect all progress and run acceptance against the actual app and database. Fix security, data-integrity and main-workflow failures first. Verify direct role restrictions, concurrent assignments, duplicate approvals, full lifecycle, mobile/keyboard UX, export and printing. Use only free services. If authorized and provider terms permit the testing use, deploy the reviewed commit to Vercel and verify the live flows. Otherwise report the exact deployment blocker. Update setup instructions, docs/progress.md, CHANGELOG.md and release evidence. Never label an unverified or incomplete build v1.0.0, and do not claim commercial-production readiness.

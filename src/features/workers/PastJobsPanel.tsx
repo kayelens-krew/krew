@@ -6,7 +6,7 @@ import { ConfirmDialog, InfoDialog } from "@/components/kova/Dialogs";
 import { ProvinceCityFields } from "@/components/ProvinceCityFields";
 import { useScreenData } from "@/hooks/useScreenData";
 import { friendlyError, must } from "@/lib/errors";
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/supabase";
 import { formatDay } from "@/lib/time";
 
 export interface PastJob {
@@ -33,11 +33,6 @@ const toDraft = (j: PastJob): Draft => ({
   role: j.role ?? "", start_date: j.start_date ?? "", end_date: j.end_date ?? "", notes: j.notes ?? "",
 });
 const nul = (s: string) => s.trim() || null;
-
-function db() {
-  if (!supabase) throw new Error("Supabase is not configured");
-  return supabase;
-}
 
 async function listPastJobs(workerId: string) {
   return must(await db().from("worker_past_jobs").select("*").eq("worker_id", workerId)

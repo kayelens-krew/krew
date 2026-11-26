@@ -1,104 +1,134 @@
 # KREW — Kayelen’s Records & Employee Workspace
 
-Worker directory, matching and workforce operations for Kayelen’s Construction. Built in phases — see `docs/progress.md` for what is done and verified.
+KREW is the internal workforce system of **Kayelen’s Construction**. Before it, there was no reliable list of workers, so when a job came up it was hard to find someone with the right skill, near the site, who was free. KREW keeps that list and runs the work around it:
 
-## What’s here
+- **Worker directory**: skills, location, work areas, availability (with freshness), week plan, photos, certifications, past jobs and rehire notes
+- **Find workers**: match by skills, location and start date, with reasons, never a made-up score
+- **Intake**: parse informal Filipino/English/Taglish messages, import spreadsheets, and take applications through public **apply links**
+- **Applications → workers**: review, approve (creates the worker once) or reject
+- **Projects and assignments**: staffing needs, shortlists, contact log, and Proposed → Confirmed → Deployed → Completed / Cancelled
+- **Dashboard, reports, notifications** (live), activity history and CSV export
+- **Accounts**: username sign-in, email invites, forgot-password by email, five roles enforced in the database
+
+It's used by Kayelen’s office staff and site people in five roles: Admin, Contributor, Project owner, Deployer and Viewer. Workers themselves only see the public apply form. It is currently a **private testing deployment** at https://kc-workforce.vercel.app; `v1.0.0` waits on the supervisor's live testing.
+
+## Technology
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | React 18, TypeScript 5.6, Vite 7, React Router 7 (data router, lazy screens) |
+| UI | Tailwind CSS 4, shadcn/ui (new-york) primitives in `src/components/ui`, KOVA components in `src/components/kova`, lucide-react icons, self-hosted Inter |
+| Backend | Supabase: Postgres with Row Level Security, SQL functions, Auth, Storage, Realtime, pg_cron, and Deno Edge Functions. No app server |
+| Email | Gmail over SMTP from Edge Functions |
+| Hosting | Vercel Hobby (static SPA), deployed by hand |
+| Tests | Vitest (unit, DB/RLS), Playwright (end to end) |
+| Constraint | Free services only ([rules.md §2](./docs/rules.md#2-cost-and-deployment)) |
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 20 or newer (developed on 26; CI uses 22) and npm
+- Docker Desktop, running
+- Supabase CLI (`npm i -g supabase`, or use `npx supabase`)
+- Git. On Windows, run Vitest from an uppercase drive path (`D:\…`); see [troubleshooting](./docs/troubleshooting.md)
+
+### Run it locally
+
+```bash
+git clone https://github.com/zylestial/kayelens-workforce.git
+cd kayelens-workforce
+npm install
+supabase start                 # local Supabase in Docker (ports 553xx)
+npm run db:reset               # applies every migration + fictional seed data
+cp .env.example .env.local     # then set the two values below
+```
+
+In `.env.local`, set `VITE_SUPABASE_URL=http://127.0.0.1:55321` and `VITE_SUPABASE_PUBLISHABLE_KEY` to the publishable key that `supabase status` prints. Then:
+
+```bash
+# PowerShell: $env:LOCAL_TEST_PASSWORD="choose-one"   (bash: export LOCAL_TEST_PASSWORD=…)
+npm run seed:users             # local logins: admin, contributor, owner, deployer, viewer
+npm run dev                    # http://localhost:5173
+```
+
+Sign in with one of those usernames and the password you chose. Invites and password-reset emails need the Edge Functions served locally ([testing.md](./docs/testing.md#edge-functions-and-email-locally)).
+
+### Checks
+
+```bash
+npm run lint && npm run typecheck && npm test && npm run build && npm run check:docs
+npm run test:db                # needs the local stack
+npm run test:e2e               # needs the local stack; npx playwright install chromium once
+```
+
+More in [docs/testing.md](./docs/testing.md). Deploying and the cloud are covered in [docs/deployment.md](./docs/deployment.md).
+
+## Project structure
 
 | Path | Contents |
 | --- | --- |
-| `docs/` | prd, architecture, design (revision 2), rules, memory, progress, the consolidated role user guide, and `phases/` with the daily plans and Claude prompts |
-| `src/styles/globals.css` | All KOVA tokens and patterns (topbar, page header, panels, tables → mobile cards, pill tabs, forms, pills, notices, steps, sticky bar, checklist, empty state, popover, date tiles, print) |
-| `src/components/kova/` | PageHeader, Panel, Notice (8-second success dismiss), StatusPill, EmptyState, PillTabs, StepIndicator, StickyActionBar, Checklist |
-| `src/app/` | Shell: topbar (refresh with "Updated …" tooltip, notifications popover capped at 9+, help, sign out), footer |
-| `src/hooks/` | `useRefresh` (15-second throttle on automatic reloads, keeps data on failure) and `useUnsavedChanges` (beforeunload + router blocker) |
-| `src/lib/` | Supabase client (public config only), UI role map, Manila-time helpers |
-| `src/features/` | Role-preview home and `/style-guide` showing every pattern with fictional sample rows |
-| `supabase/` | `config.toml` (local stack), numbered `migrations/` (`NNNN_name.sql`), fictional `seed.sql` |
-| `tests/` | `unit/` (Vitest), `db/` (permission tests with real sessions), `e2e/` (Playwright) |
+| `src/main.tsx`, `src/App.tsx` | Entry point and the route table (lazy-loaded screens, old-address redirects) |
+| `src/app/` | Shell: sidebar, top bar (refresh, notifications, help, sign out), `RequireAuth`, route error/reload, nav items |
+| `src/features/<area>/` | One folder per module: its screens (`*Page.tsx`), parts, and `api.ts` with all its Supabase calls |
+| `src/components/kova/` | Shared KOVA components: PageHeader, Panel, Notice, StatusPill, EmptyState, Tabs, Steps, Dialogs, WorkerAvatar… |
+| `src/components/ui/` | Generated shadcn/ui primitives. **Don't edit**; style through composition and `globals.css` |
+| `src/components/ProvinceCityFields.tsx` | Province/city picker shared by every location form |
+| `src/hooks/` | `useRefresh` (15 s throttled reloads, keeps data on failure), `useScreenData`, `useSettings`, `useUnsavedChanges` |
+| `src/lib/` | Supabase client and `db()`, `errors.ts` (`friendlyError`, `must`), `roles.ts` (UI-only capability map), `auth.tsx`, places (PSGC list), Manila time, CSV, availability |
+| `src/styles/globals.css` | All design tokens and screen patterns |
+| `supabase/migrations/` | Numbered SQL migrations `NNNN_name.sql`: the whole schema, RLS and functions |
+| `supabase/functions/` | Edge Functions `invites`, `join`, `account-email`, `set-password`, plus `_shared/` |
+| `supabase/seed.sql`, `config.toml` | Fictional local seed; local stack and cloud auth settings |
+| `scripts/` | `create-admin`, `seed-local-users`, `live-check`, `check-docs` |
+| `tests/` | `unit/` (Vitest), `db/` (RLS with real sessions), `e2e/` (Playwright) |
+| `docs/` | All documentation; start at [docs/README.md](./docs/README.md) |
 
-## Role user guides
+## Modules
 
-See [docs/user-guide.md](./docs/user-guide.md) for the Admin, Contributor, and Viewer role guide.
+| Module | Folder | Routes | Requirement |
+| --- | --- | --- | --- |
+| Dashboard | `features/home` | `/` | FR-08 |
+| Workers: directory, profile, editor, import, availability, week plan, photos, past jobs | `features/workers` | `/workers…` | FR-01 |
+| Find workers / matching | `features/matching`, `operations/FindWorkersRoute` | `/workers/find` | FR-02 |
+| Parse a message | `features/parser` | `/workers/parse`, `/applications/parse` | FR-04 |
+| Applications and apply links | `features/operations`, `features/apply` | `/applications…`, public `/apply/:token` | FR-05 |
+| Projects & sites, shortlists, assignments | `features/operations` | `/projects…`, `/shortlists/:id`, `/assignments` | FR-03, FR-06, FR-07 |
+| Reports and export | `features/reports` | `/reports` | FR-08 |
+| Notifications | `features/notifications` | top bar | FR-10 |
+| Sign in, join, forgot/reset password | `features/auth` | `/sign-in`, `/join`, `/forgot-password`, `/reset-password` | FR-09 |
+| User access, skills, profile | `features/access`, `features/skills`, `features/settings` | `/settings/access`, `/settings/skills`, `/profile` | FR-09 |
+| Style guide | `features/styleguide` | `/style-guide` | — |
 
-## Run it locally
+How each works for users: [docs/user-guide.md](./docs/user-guide.md). The requirements: [docs/prd.md](./docs/prd.md).
 
-Needs Node 20+, Docker Desktop and the Supabase CLI.
+## Development guidelines
 
-```bash
-npm install
-supabase start               # local Supabase in Docker (ports 553xx)
-supabase db reset            # migrations + fictional sample data
-# .env.local: VITE_SUPABASE_URL=http://127.0.0.1:55321 and the local PUBLISHABLE_KEY from `supabase status`
-npm run seed:users           # needs $env:LOCAL_TEST_PASSWORD set first; creates 3 local test logins
-npm run dev                  # http://localhost:5173
-```
+The binding rules are in [docs/rules.md](./docs/rules.md); this is the practical summary.
 
-Checks: `npm run build`, `npm run lint`, `npm test`, `npm run test:db`, `npm run test:e2e`.
+- **Permissions live in the database.** Every restriction is an RLS policy, grant or a check inside a SQL function. `src/lib/roles.ts` only hides buttons; it grants nothing. A new rule needs a migration *and* a `tests/db` test with a real session.
+- **Multi-row or rule-heavy writes go through a SQL function** (`security definer`, fixed `search_path`, role check, input validation, minimal grants) so they run in one transaction. Simple single-table writes can use RLS directly.
+- **Data access sits in `src/features/<area>/api.ts`.** Use `db()` from `@/lib/supabase`, and `must(await db().from(…))` or `must(await db().rpc(…))`. Screens call these functions, never Supabase directly.
+- **Errors:** catch in the screen and show `friendlyError(e)` in an inline `Notice` (no toasts). Our SQL functions raise readable messages with codes `22023`/`P0001`/`P0002`/`42501`; `friendlyError` passes those through and hides raw database text.
+- **Validation:** the database is the final check (column checks, functions). Forms add friendly checks before sending. Disable the submit button while saving and reset it in `finally`.
+- **Screens:** loading, empty, error, saving and no-access states; `useRefresh` / `useScreenData` for loading; `useUnsavedChanges` for forms; KOVA components and `globals.css` for the look ([design.md](./docs/design.md)); plain sentence-case text.
+- **Naming:** components and screen files in `PascalCase.tsx` (`WorkersPage.tsx`), hooks `useX`, other modules `camelCase.ts`; SQL in `snake_case`; migrations `NNNN_name.sql`; branches `feat/…`, `fix/…`, `chore/…`, `docs/…`; commits like `feat: deploy in one tap`.
+- **Adding a feature:** put it in the closest `src/features/<area>` (or a new folder), add its route in `src/App.tsx` with `screen(...)` and its nav entry in `src/app/navItems.ts`. Put shared UI in `src/components/kova`, shared logic in `src/lib`. A new shadcn primitive comes from the CLI (`npx shadcn@latest add dialog`; `components.json` is set to new-york + Tailwind 4) and stays untouched.
+- **Tests:** unit tests for pure logic, DB tests for every permission or integrity rule, an e2e spec for each new workflow ([testing.md](./docs/testing.md)).
+- **Docs are part of the change.** Update the affected docs and `CHANGELOG.md` in the same PR. [AGENTS.md](./AGENTS.md#documentation-and-code-quality-maintenance-rules) lists which doc goes with which change, and `npm run check:docs` catches the mechanical gaps.
+- **Never commit** `.env.local`, secret or service-role keys, passwords, real worker data, exports or backups. `.gitignore` covers the common cases, and `check:docs` scans for keys.
 
-## Add shadcn/ui components
+## Documentation
 
-`components.json` is set to new-york with Tailwind CSS 4. Generate components as needed and leave their source untouched:
+| | |
+| --- | --- |
+| Index of all docs | [docs/README.md](./docs/README.md) |
+| Taking over the project | [docs/handover.md](./docs/handover.md) |
+| How it's built | [architecture.md](./docs/architecture.md), [database.md](./docs/database.md), [api.md](./docs/api.md) |
+| Running it | [deployment.md](./docs/deployment.md), [testing.md](./docs/testing.md), [troubleshooting.md](./docs/troubleshooting.md) |
+| What it does | [prd.md](./docs/prd.md), [user-guide.md](./docs/user-guide.md), [design.md](./docs/design.md) |
+| Rules and history | [rules.md](./docs/rules.md), [memory.md](./docs/memory.md), [progress.md](./docs/progress.md), [CHANGELOG.md](./CHANGELOG.md), [known-issues.md](./docs/known-issues.md) |
 
-```bash
-npx shadcn@latest add dialog alert-dialog
-```
+## Troubleshooting
 
-Style them through composition and `globals.css`, per `docs/rules.md`.
-
-## Cloud testing environment
-
-- Site: https://kc-workforce.vercel.app (also reachable at kayelens-workforce.vercel.app; Vercel Hobby, private testing, `noindex`).
-- Database: Supabase project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`). Its auth settings live in `supabase/config.toml` under `[remotes.testing]`. Preview changes with `supabase config diff`. `config push` applies without asking in non-interactive shells.
-- Vercel environment variables (Production and Preview): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_` key). Nothing else goes in the browser.
-- Migrations: `supabase link --project-ref wuzutyxmpxkjurkxtreo`, then `supabase db push --linked --dry-run` and `supabase db push --linked`. Never push `seed.sql` to the cloud.
-- Keep-alive: `.github/workflows/keep-alive.yml` calls the `join` Edge Function once a day so the free project doesn't pause. Run it by hand from GitHub → Actions → Keep database awake.
-- Scheduled jobs: `pg_cron` runs `private.send_certification_alerts()` daily at 07:00 Manila (migration `0017`).
-
-### Accounts
-
-Sign-up is off. People sign in with a **username only**; the sign-in page refuses email addresses. Behind the scenes Supabase stores each username as `<username>@accounts.kayelens.internal`. Usernames use lowercase letters, numbers, dots, underscores or hyphens.
-
-1. **First Admin** (once, in a terminal signed in with `supabase login`): `npm run create:admin`. It asks for a username, name and password; the password is never shown.
-2. **Everyone else, by email invite (as in KOVA):** an Admin opens **User access → Invite people**, enters one or more email addresses and a role, and sends. Each person gets an email with a one-time link (7 days) to `/join`, where they choose their own name, username and password and are signed in with the role the Admin picked. **Waiting to join** lists unused invites with **Resend** (a new link; the old one stops working) and **Cancel invite**. Their email is kept in `profiles.contact_email`, only so the same address can't be invited twice. The `invites` (Admin only) and `join` (public; the token is the proof) Edge Functions do the work; only the sha256 of each link's token is stored (migration `0015`).
-3. **Forgotten passwords:** on Sign in, **Forgot your password?** emails a one-time link (1 hour) to the account's email, by username or email (the `account-email` Edge Function, migration `0019`). Invited accounts have an email; an Admin adds one to older accounts with **User access → Add email**. The answer is the same whether or not the account exists, and there are limits of 3 links an hour per account and 20 requests per 15 minutes per network. An Admin can still use **Set password** (the `set-password` Edge Function) and pass the new password on. Both sign the person out everywhere.
-
-
-### Email invites
-
-Invites are sent by KREW itself over SMTP, not by Supabase Auth's mailer (its free sender only reaches the project's team members). In the cloud this is a Gmail account with an **App password**:
-
-1. On the Gmail account that should send the invites, turn on 2-Step Verification, then create an App password at <https://myaccount.google.com/apppasswords>.
-2. Set the secrets on the Supabase project (the password is typed only into this command, never into a file in the repo):
-   ```
-   supabase secrets set --project-ref wuzutyxmpxkjurkxtreo SMTP_HOST=smtp.gmail.com SMTP_PORT=465 SMTP_USER=<the gmail address> SMTP_PASS=<the app password> APP_URL=https://kc-workforce.vercel.app
-   ```
-   `MAIL_FROM` is optional; it defaults to `KREW · Kayelen's Construction <SMTP_USER>`. Use port 465: Supabase blocks 25 and 587.
-3. Apply migration `0015` (`supabase db push --linked`) and deploy the functions: `supabase functions deploy invites join --project-ref wuzutyxmpxkjurkxtreo`.
-
-Without `SMTP_HOST` and `APP_URL`, **Invite people** says email isn't set up and sends nothing. Gmail allows about 500 emails a day; each Admin can send 100 invites an hour.
-
-**Locally**, emails go to the stack's Mailpit (http://127.0.0.1:55324). Create `supabase/functions/.env` (git-ignored) with `SMTP_HOST=<Mailpit's container IP>` (`docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' supabase_inbucket_kayelens-workforce`; the edge runtime can't resolve container names), `SMTP_PORT=1025` and `APP_URL=http://localhost:5173`, then run `supabase functions serve --env-file supabase/functions/.env`. The invite DB and e2e tests read the emails from Mailpit.
-
-## Backups
-
-Don't rely on Supabase for backups on the free plan (check **Database → Backups** in the dashboard to see what's offered), and Git is not a backup of worker data. Before real worker data goes in, and then weekly and before every migration, take a manual dump. This follows Supabase's "Backup and restore using the CLI" guide.
-
-1. In the Supabase dashboard, open **Connect** and copy the **Session pooler** connection string. Put it in an environment variable rather than pasting it into a command, for example `$env:KREW_DB_URL = "<connection string>"` in PowerShell.
-2. Create a folder **outside this repository**, for example `D:\Backups\krew\2026-11-16`, and run from there:
-   ```
-   npx supabase db dump --db-url "$env:KREW_DB_URL" -f roles.sql --role-only
-   npx supabase db dump --db-url "$env:KREW_DB_URL" -f schema.sql
-   npx supabase db dump --db-url "$env:KREW_DB_URL" -f data.sql --use-copy --data-only
-   ```
-3. Keep at least the last four dumps somewhere private (an encrypted drive or private cloud folder). They contain personal data and account records.
-4. **Check that a dump restores** at least once: restore it into the local stack (`supabase db reset`, then load `data.sql` with `psql`) and open the app against it. A backup that has never been restored is unverified.
-
-Recovery: prefer a forward-fix migration. Restoring an older app version doesn't undo database migrations (see `docs/architecture.md`).
-
-## Next step
-
-See `docs/progress.md` → Handoff for the next phase.
-
-## Never commit
-
-`.env.local`, service-role keys, passwords, real worker data, exports or backups. `.gitignore` covers the common cases.
+The common ones: Vitest fails on `d:\` (use `D:\`); "The app isn't connected to its database" (check `.env.local`); DB tests refuse to run (start the local stack); merged changes not live (run `vercel --prod`); live site has no data (the free project paused). Full list: [docs/troubleshooting.md](./docs/troubleshooting.md).

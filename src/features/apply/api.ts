@@ -1,10 +1,5 @@
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/supabase";
 import { must } from "@/lib/errors";
-
-function db() {
-  if (!supabase) throw new Error("The app isn’t connected to its database.");
-  return supabase;
-}
 
 /** What the public form needs: the link's project (if any) and the skills to pick from. */
 export interface ApplyInfo {

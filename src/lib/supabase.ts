@@ -35,3 +35,13 @@ export const isSupabaseConfigured = Boolean(url && key && !url.includes("your-pr
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(url!, key!, { auth: { persistSession: true, autoRefreshToken: true } })
   : null;
+
+/**
+ * The client, for data functions that can't work without it. Throws when
+ * VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY aren't set; screens show
+ * that through friendlyError like any other failed request.
+ */
+export function db(): SupabaseClient {
+  if (!supabase) throw new Error("The app isn’t connected to its database.");
+  return supabase;
+}

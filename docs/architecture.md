@@ -1,7 +1,22 @@
 # Architecture — KREW (Kayelen’s Records & Employee Workspace)
 
-Status: implementation specification; no application built or deployed.
-Updated: 2026-10-05. Timezone: Asia/Manila.
+Status: built and running as a private testing deployment (see `progress.md`). This file started as the specification (2026-10-05) and is kept in line with the implementation. Column-level detail is in `database.md`, callable functions in `api.md`.
+Updated: 2026-11-26. Timezone: Asia/Manila.
+
+```mermaid
+flowchart TB
+  subgraph Browser["Browser: React SPA (src/)"]
+    Screens["features/*/ screens"] --> Api["features/*/api.ts<br/>db(), must(), friendlyError()"]
+  end
+  Api -->|"tables / views (RLS)"| PG[("Postgres<br/>public + private schemas")]
+  Api -->|"rpc: workflow functions"| PG
+  Api -->|functions.invoke| Edge["Edge Functions<br/>invites · join · account-email · set-password"]
+  Api -->|signed URLs| Storage["Storage: worker-photos"]
+  PG -->|"notifications (Realtime)"| Screens
+  Edge -->|secret key| PG
+  Edge --> SMTP["Gmail SMTP"]
+  PG --> Events["events → notifications trigger"]
+```
 
 ## Purpose and scope
 
@@ -47,6 +62,13 @@ Use UUID primary keys, foreign keys, created_at/updated_at timestamps, and actor
 | contact_attempts | worker, shortlist/project context, actor, time, outcome, notes |
 | events | append-only actor, action, entity, timestamp and minimal change details |
 | notifications | event reference, intended recipient, read_at |
+| app_settings | Admin settings, e.g. `availability_fresh_days` |
+| worker_intake_sources | original message, message date, parser version, evidence and warnings behind a parsed worker |
+| worker_days | week plan: one Free / Busy / On leave status per worker per day |
+| account_invites | email invites (role, sha256 of the link token, expiry, accepted/cancelled) |
+| password_reset_tokens / password_reset_requests | hashed one-hour reset links and the per-network request log for rate limits |
+| apply_links | public apply links (random token, label, optional project, on/off); applications record which link they came through |
+| private.certification_alerts | expiry alerts already sent, so the daily job doesn't repeat them |
 
 Shortlists, contact outcomes, structured work areas and availability confirmation extend the source workflow to address the stated matching problem. Store operational history as records rather than an entire mutable workspace JSON blob. Avoid storing passwords outside Supabase Auth.
 
@@ -62,11 +84,41 @@ Implement a protected active-profile lookup for policies. Role and active status
 
 Lock/recheck the pending application, require Admin, create a linked available worker once, copy reviewed fields and skills, set application Approved and write the event/notification atomically. Enforce uniqueness on workers.source_application_id. Retries return the existing result or a clear already-approved response. Rejection retains the application.
 
+```mermaid
+stateDiagram-v2
+  [*] --> New: added by staff, parsed, or sent through an apply link
+  New --> UnderReview: Start review
+  New --> Approved: approve_application
+  UnderReview --> Approved: approve_application (creates one worker)
+  New --> Rejected: reject_application (reason)
+  UnderReview --> Rejected: reject_application (reason)
+  Approved --> [*]
+  Rejected --> [*]
+```
+
+Applications through an apply link (`submit_application`, anonymous) arrive as New with the link and project recorded. Limits run in the database: one per mobile number a day (`+63` and `09` count as the same), 300 a day per link and 1000 a day in total, plus a hidden bot field in the form.
+
 ### Worker reservation and assignment lifecycle
 
 Active statuses are Proposed, Confirmed and Deployed. A partial unique index on assignments.worker_id for active statuses prevents multiple active reservations. Creation and transitions run through functions that lock the worker and relevant assignment, enforce role/state rules, and write history in the same transaction.
 
 Allowed transitions: Proposed → Confirmed → Deployed → Completed; Proposed/Confirmed/Deployed → Cancelled. Dismissal is cancellation with a reason. Worker assignability requires Available status, no archive/inactive flag, date compatibility and no active assignment. Completion/cancellation releases the reservation. Preserve an explicit unavailable/inactive override rather than overwriting it. Contributor edits cannot bypass active reservation checks or alter assignment-owned fields.
+
+Since migration `0021` (2026-11-25, user decision), `create_assignment` deploys directly: a new assignment starts as Deployed. Older Proposed/Confirmed assignments still move on as before. A staffing need counts Completed workers as filled, so it doesn't reopen when they finish; a cancelled or dismissed worker reopens it. Finishing or dismissing asks for a rehire note (`review_assignment`, migration `0018`).
+
+```mermaid
+stateDiagram-v2
+  [*] --> Deployed: create_assignment (since 0021)
+  Proposed --> Confirmed: confirm (rechecks eligibility)
+  Confirmed --> Deployed: deploy (rechecks eligibility)
+  Deployed --> Completed: complete (releases worker)
+  Proposed --> Cancelled: cancel / dismiss (reason)
+  Confirmed --> Cancelled: cancel / dismiss (reason)
+  Deployed --> Cancelled: cancel / dismiss (reason)
+  Completed --> [*]
+  Cancelled --> [*]
+  note right of Proposed: Proposed and Confirmed exist only on older assignments
+```
 
 Use one active assignment per worker regardless of future date overlap, consistent with the briefing. More permissive date-based scheduling is outside this release.
 
@@ -86,7 +138,7 @@ Use paginated queries and indexes on searchable fields/statuses. Search by norma
 
 ## Account operations and deployment
 
-Initial accounts and first Admin are established using controlled Supabase dashboard/setup operations. Role changes and app-access suspension use restricted Admin database functions, protecting the final active Admin and preventing self-suspension or self-demotion (retained from the source backend). Automated invitations are not promised: verify a free, secure delivery path first; otherwise use dashboard provisioning. Never expose an administrative key to implement account creation in-browser.
+Initial accounts and first Admin are established using controlled Supabase dashboard/setup operations. Role changes and app-access suspension use restricted Admin database functions, protecting the final active Admin and preventing self-suspension or self-demotion (retained from the source backend). Since migration `0015`, everyone after the first Admin (`npm run create:admin`) joins by email invite through the `invites` and `join` Edge Functions, which send Gmail SMTP mail and hold the secret key server-side; forgotten passwords use the `account-email` function (`0019`). See `deployment.md` → Accounts. Never expose an administrative key to implement account creation in-browser.
 
 Expected source layout: src/components/ui (generated components), src/features, src/lib, src/styles/globals.css, supabase/migrations and security/workflow tests. Keep SQL migrations versioned. Separate demo seed records from real data. Configure Vercel SPA route fallback, Supabase allowed origins/redirect URLs and only public frontend configuration. Test locally before a testing deployment. Secrets and real worker records must not enter git or build logs.
 
@@ -102,7 +154,7 @@ Only the attached briefing has been inspected. Referenced HTML/JS/Firebase files
 
 Keep application source, these five documents under `/docs`, and SQL migrations under `/supabase/migrations` in one private GitHub repository. Git provides document history; retain stable filenames instead of numbered copies. Never commit actual worker records, database exports, credentials or service-role keys.
 
-Use `main` for the working, tested baseline and short-lived branches such as `feature/worker-search` or `fix/availability-filter`. Review and validate changes before merging. A pull request should describe behavior, affected permissions/schema, validation and any migration requirements. Update relevant documentation in the same commit as the implementation change.
+Use `master` for the working, tested baseline and short-lived branches such as `feature/worker-search` or `fix/availability-filter`. Review and validate changes before merging. A pull request should describe behavior, affected permissions/schema, validation and any migration requirements. Update relevant documentation in the same commit as the implementation change.
 
 Name SQL migrations with a zero-padded four-digit sequence and a short snake_case name: `NNNN_name.sql`, for example `0004_notifications.sql`. Take the next unused number; never reuse or renumber one. Version schema, indexes, RLS policies and database functions together. Apply and verify migrations in the intended testing environment before deploying code that requires them. Once applied to a shared environment, a migration is immutable; corrections are new migrations. Record the applied migration state alongside release notes.
 
@@ -114,4 +166,4 @@ For rollback, restore a known compatible application commit only after checking 
 
 ## Five-day execution package
 
-See `phases/00-five-day-plan.md` and its five daily phase files for the implementation sequence and Claude handoffs. Phases implement this architecture without changing the free-only, authorization or integrity requirements. The target is a testing build; a deadline does not waive release gates.
+See `phases/00-five-day-plan.md` and its five daily phase files for the implementation sequence and handoffs. Phases implement this architecture without changing the free-only, authorization or integrity requirements. The target is a testing build; a deadline does not waive release gates.

@@ -33,6 +33,6 @@ Run authorization checks with actual test-user sessions; an Admin/service-role c
 
 Update progress, changelog and relevant docs. Record migration filenames and test accounts by role only, without passwords. Explain how Day 2 should call worker search and parser draft save. Tag v0.1.0 only after the gate passes and tagging is authorized.
 
-## Prompt to paste into Claude
+## Prompt to paste into the coding assistant
 
 > Implement Day 1 using docs/phases/01-day-one-foundation.md. First read the five project documents and master five-day plan, inspect the repository and check prerequisites. Build the actual persistent workflows, not just a prototype UI. Use free services only. Enforce Admin/Contributor/Viewer permissions in Supabase, with Contributor limited to workers. Follow the KOVA design and keep generated shadcn components untouched. Complete the phase acceptance checks, report evidence and unresolved issues, and update docs/progress.md and CHANGELOG.md. Do not claim cloud changes or tests succeeded unless verified. Request only access/configuration that actually blocks the work; never ask me to paste secrets into code or chat.

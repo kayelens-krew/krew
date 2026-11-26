@@ -1,4 +1,4 @@
-# Five-day implementation plan for Claude
+# Five-day implementation plan
 
 Project: KREW — Kayelen’s Records & Employee Workspace (originally “Kayelen’s Construction Workforce System”).
 Target: complete agreed scope as a testing build in five working days.
@@ -6,9 +6,9 @@ Planning date: 2026-10-05, Asia/Manila. Day labels are relative; no start date i
 
 ## How to use this package
 
-Put architecture.md, design.md, prd.md, memory.md and rules.md in the repository’s `/docs` directory. Put these phase files in `/docs/phases`. In Claude, open the repository and give it the prompt at the end of the current phase file. Work in one repository across all days. Each phase depends on the previous phase’s verified result. Do not ask Claude to independently rebuild the app every day.
+Put architecture.md, design.md, prd.md, memory.md and rules.md in the repository’s `/docs` directory. Put these phase files in `/docs/phases`. In the coding assistant, open the repository and give it the prompt at the end of the current phase file. Work in one repository across all days. Each phase depends on the previous phase’s verified result. Do not ask the assistant to independently rebuild the app every day.
 
-Each prompt instructs Claude to inspect the existing repository, report actual state and implement the phase. It must not assume earlier work exists simply because a plan says so. Record completed work and blockers in `/docs/progress.md`. Keep secrets out of prompts and committed files.
+Each prompt instructs the assistant to inspect the existing repository, report actual state and implement the phase. It must not assume earlier work exists simply because a plan says so. Record completed work and blockers in `/docs/progress.md`. Keep secrets out of prompts and committed files.
 
 ## Scope and feasibility
 
