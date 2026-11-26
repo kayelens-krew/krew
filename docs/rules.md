@@ -92,7 +92,7 @@ Preserve unrelated work. Do not add payroll, attendance, automatic messaging, OC
 
 - Use one private GitHub repository for source, `/docs` and `/supabase/migrations` when implementation is requested. Do not create a repository or push changes merely because these documents specify the workflow.
 - Keep main working and tested. Use short-lived feature/fix branches, review changes and validate meaningful risks before merging.
-- Keep stable document filenames. Update affected requirements, architecture, design and memory in the same commit as related implementation changes. The full doc-per-change list is in `CLAUDE.md` → Documentation and Code Quality Maintenance Rules, and `npm run check:docs` must pass.
+- Keep stable document filenames. Update affected requirements, architecture, design and memory in the same commit as related implementation changes. The full doc-per-change list is in `AGENTS.md` → Documentation and Code Quality Maintenance Rules, and `npm run check:docs` must pass.
 - Write concise commits describing intent, for example `fix: prevent duplicate worker reservations`.
 - Store ordered SQL migrations named `NNNN_name.sql` (zero-padded four-digit sequence, snake_case name, e.g. `0004_notifications.sql`) for schema, indexes, RLS and functions. Never edit, rename or delete a migration already applied to a shared environment; add a corrective migration.
 - Check migration order and UI/schema compatibility before deploying. Frontend preview builds do not automatically isolate database changes. Use fictional test data and avoid paid environment creation.

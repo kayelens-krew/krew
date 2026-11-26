@@ -37,6 +37,6 @@ Use meaningful concurrent requests and direct API permission checks, not only se
 
 Record function contracts, migrations, status transition tests and concurrent-request results. Leave event data usable by Day 4 notifications/reports. Update progress/changelog and relevant docs. Tag v0.3.0 only after the gate passes and tagging is authorized.
 
-## Prompt to paste into Claude
+## Prompt to paste into the coding assistant
 
 > Implement Day 3 using docs/phases/03-day-three-operations.md. Inspect existing schema and progress, then connect the full applications/projects/assignments workflow to Supabase. Admin controls all these writes; Contributor remains worker-only. Use transactional database functions, unique constraints and RLS to make approval and reservation concurrency-safe. Integrate active reservations into Day 2 matching. Add shortlists and manual contact outcomes without automatic messaging. Run the phase’s direct API and concurrent-operation checks, fix critical failures and record evidence in docs/progress.md and CHANGELOG.md. Preserve historical data and never edit already-applied migrations.

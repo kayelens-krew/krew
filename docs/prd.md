@@ -149,4 +149,4 @@ Additional acceptance checks: a release is traceable to an immutable Git tag; it
 
 ## Five-day delivery target
 
-The user intends to implement this project using Claude within five working days. Use `phases/00-five-day-plan.md` and daily phase files. Days 1–4 implement the planned v0.1.0–v0.4.0 milestones; Day 5 is reserved for acceptance, fixes and a Vercel testing release. This is an aggressive target, not a production-readiness promise. Preserve the full agreed scope and report incomplete requirements explicitly; do not claim v1.0.0 if acceptance is incomplete.
+The user intends to implement this project within five working days. Use `phases/00-five-day-plan.md` and daily phase files. Days 1–4 implement the planned v0.1.0–v0.4.0 milestones; Day 5 is reserved for acceptance, fixes and a Vercel testing release. This is an aggressive target, not a production-readiness promise. Preserve the full agreed scope and report incomplete requirements explicitly; do not claim v1.0.0 if acceptance is incomplete.

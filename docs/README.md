@@ -31,6 +31,6 @@ Start with the [root README](../README.md). Taking the project over? Use [handov
 | [memory.md](./memory.md) | Decisions and the reasons for them |
 | [progress.md](./progress.md) | Current state (migrations, deploy, tags) and a dated log of verified work |
 | [../CHANGELOG.md](../CHANGELOG.md) | User-visible changes per release |
-| [../CLAUDE.md](../CLAUDE.md) | Instructions for Claude Code, including the documentation maintenance rules |
+| [../AGENTS.md](../AGENTS.md) | Working instructions, including the documentation maintenance rules |
 | [workforce-system-briefing.md](./workforce-system-briefing.md) | The original BuildCrew demo briefing that set the scope (historical) |
 | [phases/](./phases/00-five-day-plan.md) | The original five-day build plan (historical) |

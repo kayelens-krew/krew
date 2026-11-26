@@ -15,7 +15,7 @@
 - [ ] Application changes reviewed
 - [ ] Code quality reviewed (no dead code, debug output or duplication left behind)
 - [ ] Tests updated where necessary (`tests/db` for permissions and integrity, `tests/e2e` for workflows, `tests/unit` for logic)
-- [ ] Documentation reviewed (CLAUDE.md → Documentation and Code Quality Maintenance Rules)
+- [ ] Documentation reviewed (AGENTS.md → Documentation and Code Quality Maintenance Rules)
 - [ ] API documentation updated, if applicable (`docs/api.md`)
 - [ ] Database documentation updated, if applicable (`docs/database.md`, migration table)
 - [ ] User manual updated, if applicable (`docs/user-guide.md`)

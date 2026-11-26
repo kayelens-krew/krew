@@ -166,4 +166,4 @@ For rollback, restore a known compatible application commit only after checking 
 
 ## Five-day execution package
 
-See `phases/00-five-day-plan.md` and its five daily phase files for the implementation sequence and Claude handoffs. Phases implement this architecture without changing the free-only, authorization or integrity requirements. The target is a testing build; a deadline does not waive release gates.
+See `phases/00-five-day-plan.md` and its five daily phase files for the implementation sequence and handoffs. Phases implement this architecture without changing the free-only, authorization or integrity requirements. The target is a testing build; a deadline does not waive release gates.

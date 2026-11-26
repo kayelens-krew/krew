@@ -14,13 +14,13 @@ For a developer taking over KREW. Tick an item only after you've done or checked
 | What are the modules, and how does each feature work? | [README → Modules](../README.md#modules), [prd.md](./prd.md) (FR-01–FR-10), [user-guide.md](./user-guide.md) |
 | What are the business rules? | [architecture.md → Transactional workflows](./architecture.md#transactional-workflows), [rules.md §4–5](./rules.md#4-database-integrity) |
 | How do roles and permissions work? | [user-guide.md → Roles at a glance](./user-guide.md#roles-at-a-glance), [architecture.md → Access model](./architecture.md#access-model) |
-| How do I add or change a feature? | [README → Development guidelines](../README.md#development-guidelines), [CLAUDE.md](../CLAUDE.md) |
+| How do I add or change a feature? | [README → Development guidelines](../README.md#development-guidelines), [AGENTS.md](../AGENTS.md) |
 | How do I test it? | [testing.md](./testing.md) |
 | How do I deploy it, and how is it configured? | [deployment.md](./deployment.md) |
 | How do I troubleshoot problems? | [troubleshooting.md](./troubleshooting.md) |
 | What are the known issues? | [known-issues.md](./known-issues.md) |
 | Why was something decided this way? | [memory.md](./memory.md), [progress.md](./progress.md) log |
-| Which docs do I update when I change something? | [CLAUDE.md → Documentation and Code Quality Maintenance Rules](../CLAUDE.md#documentation-and-code-quality-maintenance-rules) |
+| Which docs do I update when I change something? | [AGENTS.md → Documentation and Code Quality Maintenance Rules](../AGENTS.md#documentation-and-code-quality-maintenance-rules) |
 
 ## Access to hand over
 

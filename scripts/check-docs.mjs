@@ -8,7 +8,7 @@
 //   - a ```mermaid block doesn't start with a known diagram type
 //   - CHANGELOG.md has no "## Unreleased" section
 //   - a tracked file looks like it holds a secret
-// It can't tell whether the prose is still true; that's the reviewer's job (CLAUDE.md).
+// It can't tell whether the prose is still true; that's the reviewer's job (AGENTS.md).
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,7 +20,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const exists = (p) => fs.existsSync(path.join(root, p));
 
 const REQUIRED = [
-  "README.md", "CLAUDE.md", "CHANGELOG.md",
+  "README.md", "AGENTS.md", "CHANGELOG.md",
   "docs/README.md", "docs/architecture.md", "docs/database.md", "docs/api.md",
   "docs/deployment.md", "docs/testing.md", "docs/troubleshooting.md", "docs/known-issues.md",
   "docs/handover.md", "docs/prd.md", "docs/user-guide.md", "docs/design.md", "docs/rules.md",
@@ -147,7 +147,7 @@ for (const f of files) {
 if (problems.length) {
   console.error(`Documentation check: ${problems.length} problem(s)\n`);
   for (const p of problems) console.error(`  - ${p}`);
-  console.error("\nSee CLAUDE.md → Documentation and Code Quality Maintenance Rules.");
+  console.error("\nSee AGENTS.md → Documentation and Code Quality Maintenance Rules.");
   process.exit(1);
 }
 console.log(`Documentation check passed: ${markdown.length} Markdown files, ${migrations.length} migrations, ${granted.size} public functions, ${files.length} files scanned for secrets.`);
