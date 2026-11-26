@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/supabase";
 import { must } from "@/lib/errors";
 
 export interface NotificationItem {
@@ -11,11 +11,6 @@ export interface NotificationItem {
   summary: string;
   actor_name: string | null;
   details: Record<string, unknown>;
-}
-
-function db() {
-  if (!supabase) throw new Error("Supabase is not configured");
-  return supabase;
 }
 
 export async function loadNotifications() {

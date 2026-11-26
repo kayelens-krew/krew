@@ -1,45 +1,16 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/supabase";
 import { friendlyError, must } from "@/lib/errors";
 
 /** Private bucket; files are `<worker id>/<file id>.jpg` (migration 0014). */
 export const PHOTO_BUCKET = "worker-photos";
-const MAX_SIDE = 512;
 const URL_TTL_SECONDS = 60 * 60;
 
-function db() {
-  if (!supabase) throw new Error("Supabase is not configured");
-  return supabase;
-}
-
 /**
- * Shrinks a picked image to at most 512px on its longest side and re-encodes it as JPEG,
- * so a phone photo becomes ~50–100 KB. This also drops the original's EXIF data (location).
+ * Uploads a prepared 512px JPEG from PhotoCropDialog (re-encoding there also drops the
+ * original's EXIF data, such as location), points the worker at it, then deletes the
+ * previous file.
  */
-export async function resizePhoto(file: File): Promise<Blob> {
-  if (!file.type.startsWith("image/")) throw new PhotoError("Choose an image file (JPG, PNG or WebP).");
-  const bitmap = await createImageBitmap(file).catch(() => {
-    throw new PhotoError("This image couldn’t be opened. Try a JPG or PNG.");
-  });
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new PhotoError("This browser can’t prepare the photo.");
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-  if (!blob) throw new PhotoError("This browser can’t prepare the photo.");
-  return blob;
-}
-
-/** Uploads a new photo, points the worker at it, then deletes the previous file. */
-export async function uploadWorkerPhoto(workerId: string, file: File) {
-  await uploadPreparedPhoto(workerId, await resizePhoto(file));
-}
-
-/** Uploads an already prepared JPEG (e.g. from the crop dialog). */
 export async function uploadPreparedPhoto(workerId: string, blob: Blob) {
   const path = `${workerId}/${crypto.randomUUID()}.jpg`;
   const storage = db().storage.from(PHOTO_BUCKET);
