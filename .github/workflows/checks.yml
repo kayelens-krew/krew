@@ -1,0 +1,40 @@
+# Checks that need no database or secrets: lint, types, unit tests, build and the
+# documentation check. The DB (RLS) and end-to-end suites need Docker and a local
+# Supabase stack, so they're run on a developer machine before merging (docs/testing.md).
+# This workflow doesn't deploy anything; deploys stay manual (docs/deployment.md).
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Documentation
+        run: npm run check:docs
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build

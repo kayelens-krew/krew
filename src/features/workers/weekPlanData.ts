@@ -1,14 +1,9 @@
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/supabase";
 import { must } from "@/lib/errors";
 
 import type { DayStatus } from "./weekDates";
 
 export * from "./weekDates";
-
-function db() {
-  if (!supabase) throw new Error("Supabase is not configured");
-  return supabase;
-}
 
 /** Plans for these workers between two days (inclusive), as worker id → day → status. */
 export async function listPlans(workerIds: string[], from: string, to: string) {

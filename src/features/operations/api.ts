@@ -1,11 +1,6 @@
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/supabase";
 import { must } from "@/lib/errors";
 import { likeEscape, type SkillRef } from "@/features/workers/api";
-
-function db() {
-  if (!supabase) throw new Error("Supabase is not configured");
-  return supabase;
-}
 
 // ---------------------------------------------------------------------------
 // Applications

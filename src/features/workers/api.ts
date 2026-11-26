@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/supabase";
 import { must } from "@/lib/errors";
 
 export type Availability = "available" | "unavailable" | "inactive";
@@ -71,11 +71,6 @@ export const availabilityLabel: Record<Availability, string> = {
   unavailable: "Unavailable",
   inactive: "Inactive",
 };
-
-function db() {
-  if (!supabase) throw new Error("Supabase is not configured");
-  return supabase;
-}
 
 /** Escape LIKE wildcards so user input is matched literally. */
 export const likeEscape = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);

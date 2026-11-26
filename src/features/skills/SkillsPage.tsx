@@ -11,14 +11,9 @@ import { RequireRole } from "@/app/RequireAuth";
 import { useScreenData } from "@/hooks/useScreenData";
 import { friendlyError, must } from "@/lib/errors";
 import { can } from "@/lib/roles";
-import { supabase } from "@/lib/supabase";
+import { db } from "@/lib/supabase";
 
 interface Skill { id: string; label: string; active: boolean; aliases: string[]; workers: number }
-
-function db() {
-  if (!supabase) throw new Error("Supabase is not configured");
-  return supabase;
-}
 
 async function listSkills(): Promise<Skill[]> {
   return must(await db().from("skill_dictionary").select("id, label, active, aliases, workers").order("label")) as Skill[];
