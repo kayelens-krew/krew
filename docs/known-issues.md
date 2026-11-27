@@ -12,7 +12,7 @@ No open functional bugs are known. The 2026-11-26 audit ran lint, typecheck, the
 
 | # | Issue | Where | Impact | Priority | Recommended action | Verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| S1 | Legacy JWT API keys are still enabled, and the service_role JWT was once printed into a local terminal session (2026-10-06 incident). The owner accepted the risk | Supabase dashboard → API keys | Anyone holding that key bypasses RLS | **High before real data** | Disable the legacy JWT keys (the app and scripts use only `sb_publishable_` / `sb_secret_`) before real worker data goes in | Verified (progress.md, 2026-10-06) |
+| S1 | **Resolved 2026-11-19:** the legacy service_role JWT (printed into a local terminal session in the 2026-10-06 incident) was turned off; `scripts/live-check.mjs` now refuses it. The app and scripts use only `sb_publishable_` / `sb_secret_` keys | Supabase dashboard → API keys | — | Done | Keep legacy JWT keys off | Per the note in `scripts/live-check.mjs`; confirm in the dashboard |
 | S2 | No backup has been taken and restored yet (the owner put it off in 2026-11) | [deployment.md → Backups](./deployment.md#backups) | Worker data could be lost; the free plan has no backup guarantee | High before real data | Take and test-restore a dump; then weekly and before every migration | Owner's statement; confirm before go-live |
 | S3 | Edge Function CORS is `*` | `supabase/functions/_shared/http.ts` | Low: Admin functions need an Admin bearer token, and public ones are token-proofed and rate-limited | Low | Restrict to the site origin once hosting is final | Verified; accepted 2026-11-16 |
 | S4 | `set-password` returns the auth server's raw error text to the Admin | `supabase/functions/set-password/index.ts:56` | Admin sees an untranslated message; no secrets | Low | Map to a plain message like `account-email` does; needs a function deploy | Verified |
@@ -68,3 +68,4 @@ None of these is a bug. Refactor them only together with a feature that touches 
 | 2026-11-26 | Unused `uploadWorkerPhoto` / `resizePhoto` (replaced by the crop dialog) | Removed |
 | 2026-11-26 | Unused `src/lib/utils.ts` and the `clsx` / `tailwind-merge` dependencies (the shadcn components use the `cn` package) | Removed |
 | 2026-11-26 | progress.md and architecture.md described an older state (migrations to 0015; "no application built") | Updated |
+| 2026-11-19 | S1: legacy service_role key still enabled | Turned off by the owner (recorded 2026-11-26) |

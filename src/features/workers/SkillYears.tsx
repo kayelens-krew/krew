@@ -93,7 +93,7 @@ export function SkillRowsField({ skills, value, onChange, idPrefix, needed, labe
       </ul>
       {rows.length < Math.min(max, skills.length) && (
         <div>
-          <button type="button" className="k-btn k-btn-outline" disabled={shown > 0 && value.length > 0}
+          <button type="button" className="k-btn k-btn-outline k-skill-add" disabled={shown > 0 && value.length > 0}
             onClick={() => setBlank((b) => b + 1)}>
             <Plus size={16} aria-hidden="true" />{labels.add}
           </button>
