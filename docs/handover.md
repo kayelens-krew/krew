@@ -50,9 +50,9 @@ These are held by the project owner and aren't in the repository. Get each one t
 
 | Item | Status |
 | --- | --- |
-| `master` at `0e02d1b` (after the handover PR #33) | Lint ✓, typecheck ✓, unit 70/70 ✓, build ✓, docs check ✓ (2026-11-26) |
+| `master` at `e05eb30` (after the skill-years PR #37) | Lint ✓, typecheck ✓, unit 70/70 ✓, build ✓, docs check ✓, DB 113/113, e2e all specs (2026-11-27) |
 | DB and e2e suites | Not rerun in this review (they need the local stack). Last recorded results in [progress.md](./progress.md) |
-| Cloud migrations | `0001`–`0022` applied (verified 2026-11-26) |
-| Unmerged work | Branch `feat/skill-years` with migration `0023_skill_years.sql`, uncommitted on the owner's machine. Not on `master`, not in the cloud |
-| Live site commit | `0e02d1b` (master after PR #33), deployed 2026-11-26 with `vercel --prod`; checked: 200 on a deep link, `noindex` and `X-Frame-Options` headers, bundle points at the cloud project only |
+| Cloud migrations | `0001`–`0023` applied (`0023` pushed and verified 2026-11-27) |
+| Unmerged work | None |
+| Live site commit | `e05eb30` (master after PR #37, years for each skill), deployed 2026-11-27 with `vercel --prod`; checked: production alias points at it, 200 on a deep link, live CSS has the phone fix, cloud has the new `years` / `skill_years` columns |
 | Real email delivery, backups | Open; see [known-issues.md](./known-issues.md) S2, O4. Legacy service_role key turned off 2026-11-19 (S1) |
