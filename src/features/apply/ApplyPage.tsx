@@ -4,6 +4,7 @@ import { CircleCheck, MapPin } from "lucide-react";
 import { Notice } from "@/components/kova/Notice";
 import { FormSection } from "@/components/kova/Steps";
 import { ProvinceCityFields } from "@/components/ProvinceCityFields";
+import { SkillRowsField } from "@/features/workers/SkillYears";
 import { Brand } from "@/features/auth/shared";
 import { friendlyError } from "@/lib/errors";
 import { formatDay } from "@/lib/time";
@@ -14,6 +15,17 @@ import { emptyAnswers, getApplyInfo, submitApplication, type ApplyAnswers, type 
  * it only ever creates a New application for staff to review. Labels are in Filipino
  * with English below, for workers who read either.
  */
+/** Filipino first, English after, for the public form. */
+const APPLY_LABELS = {
+  skill: (i: number) => <>{i === 0 ? "Trabaho" : `Trabaho ${i + 1}`} <span className="k-apply-en">Skill</span></>,
+  years: <>Ilang taon? <span className="k-apply-en">Years</span></>,
+  choose: "Pumili / Choose…",
+  add: "Magdagdag ng trabaho / Add another skill",
+  remove: (i: number) => `Tanggalin / Remove skill ${i + 1}`,
+  needed: "Kailangan ngayon / Needed now",
+  others: "Iba pa / Others",
+};
+
 export function ApplyPage() {
   const { token = "" } = useParams();
   const [info, setInfo] = useState<ApplyInfo | null>(null);
@@ -37,7 +49,7 @@ export function ApplyPage() {
   const missing = {
     name: a.full_name.trim().length < 2,
     phone: digits.length < 10 || digits.length > 13,
-    skills: a.skill_ids.length === 0,
+    skills: !a.skills.some((s) => s.skill_id),
   };
   const ok = !missing.name && !missing.phone && !missing.skills;
 
@@ -134,21 +146,10 @@ export function ApplyPage() {
               provinceId="ap-province" cityId="ap-city" cityLabel="City o bayan" layoutClassName="k-stack" />
           </FormSection>
 
-          <FormSection n={3} title="Anong trabaho ang alam mo?" hint="Your skills. Pindutin lahat ng alam mo (kahit isa).">
-            <div className="k-skill-pick" role="group" aria-label="Skills" aria-invalid={tried && missing.skills}>
-              {skills.map((s) => (
-                <button key={s.id} type="button" className="k-skill-chip" aria-pressed={a.skill_ids.includes(s.id)}
-                  onClick={() => set("skill_ids", a.skill_ids.includes(s.id) ? a.skill_ids.filter((x) => x !== s.id) : [...a.skill_ids, s.id])}>
-                  {s.label}{needed.has(s.id) && <span className="k-apply-needed"> · kailangan ngayon</span>}
-                </button>
-              ))}
-            </div>
-            {tried && missing.skills && <span className="k-field-error">Pumili ng kahit isang skill. Choose at least one skill.</span>}
-            <div className="k-field">
-              <label className="k-label" htmlFor="ap-exp">Ilang taon ka nang nagtatrabaho? <span className="k-apply-en">Years of experience</span></label>
-              <input id="ap-exp" className="k-input" style={{ maxWidth: 140 }} type="number" inputMode="decimal" min={0} max={70} step={0.5}
-                value={a.experience_years} onChange={(e) => set("experience_years", e.target.value)} />
-            </div>
+          <FormSection n={3} title="Anong trabaho ang alam mo?" hint="Your skills. Pumili ng trabaho at ilagay kung ilang taon mo na itong ginagawa. Choose a skill and how many years.">
+            <SkillRowsField skills={skills} idPrefix="ap" needed={needed} invalid={tried && missing.skills}
+              value={a.skills.filter((r) => r.skill_id)} onChange={(rows) => set("skills", rows)} labels={APPLY_LABELS} />
+            {tried && missing.skills && <span className="k-field-error">Pumili ng kahit isang trabaho. Choose at least one skill.</span>}
           </FormSection>
 
           <FormSection n={4} title="Kailan ka puwedeng magsimula?" hint="When can you start? Iwanang blangko kung puwede na ngayon.">

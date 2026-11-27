@@ -21,7 +21,7 @@ Granted to `authenticated` unless noted. "Admin" means the function refuses anyo
 | Function | Who | Does | Migration |
 | --- | --- | --- | --- |
 | `my_access()` | Any signed-in | The caller's role, active flag and extras | 0001 |
-| `save_worker(...)` | Can edit workers | Create or update a worker with skills, areas and optional intake source, atomically. Takes the expected `updated_at` (stale edit → `PT409`) | 0010 |
+| `save_worker(...)` | Can edit workers | Create or update a worker with skills, areas and optional intake source, atomically. Takes the expected `updated_at` (stale edit → `PT409`). Years per skill in `p_worker.skill_years` | 0023 |
 | `find_worker_duplicates(...)` | Can edit workers | Same phone/email or similar name; never merges | 0001 |
 | `archive_worker` / `restore_worker` | Admin | Reason required; blocked while the worker is reserved | 0003 / 0001 |
 | `confirm_worker_availability(...)` | Can edit workers | Confirm availability (server time, session actor) | 0002 |
@@ -30,7 +30,7 @@ Granted to `authenticated` unless noted. "Admin" means the function refuses anyo
 | `set_worker_day` / `copy_worker_week` | Can edit workers | Week plan (Free / Busy / On leave) | 0020 |
 | `expiring_certifications()` | Any active (invoker; Home shows it to people who edit workers) | Certifications expiring within 30 days, or expired in the last 30 | 0017 |
 | `export_workers()` | Admin | CSV export rows; logs `workers.exported` | 0010 |
-| `approve_application` / `reject_application` | Admin | Approve creates exactly one worker (retry-safe); reject needs a reason | 0003 |
+| `approve_application` / `reject_application` | Admin | Approve creates exactly one worker (retry-safe); reject needs a reason. Approve copies each skill's years | 0023 / 0003 |
 | `create_assignment(...)` | Admin, or Deployer on the project | Deploy a worker (since 0021 it always creates the assignment as Deployed). Locks the worker and rechecks eligibility | 0021 |
 | `transition_assignment(...)` | Admin, or Deployer on the project | Legal moves only; cancel/dismiss need a reason | 0013 |
 | `review_assignment(...)` | Admin, or Deployer on the project | Rehire yes/no and note on a finished assignment | 0018 |
@@ -43,7 +43,7 @@ Granted to `authenticated` unless noted. "Admin" means the function refuses anyo
 | `set_contact_email(...)` | Admin | Add or change an account's email | 0019 |
 | `record_password_reset(...)` | Admin (called by `set-password`) | Logs the reset through the Admin's own session | 0009 |
 | `apply_link_info(token)` | **anon** + authenticated | Label, project and still-needed skills of an active apply link | 0022 |
-| `submit_application(token, ...)` | **anon** + authenticated | Public application through an apply link. Limits: one per mobile number a day, 300 a day per link, 1000 a day overall | 0022 |
+| `submit_application(token, ...)` | **anon** + authenticated | Public application through an apply link. Limits: one per mobile number a day, 300 a day per link, 1000 a day overall. Takes years per skill | 0023 |
 | `finish_invite(...)` | **service_role** (`join`) | Set the new account's role and access from the invite | 0015 |
 | `end_user_sessions(...)` | **service_role** | Sign a person out everywhere | 0016 |
 | `record_email_password_reset(...)` | **service_role** (`account-email`) | Log a reset done by email link | 0019 |

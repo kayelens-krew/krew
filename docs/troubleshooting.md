@@ -12,6 +12,7 @@ Problems that have actually come up, with what fixed them. Add new ones here whe
 | App refuses to start: "holds a secret/service-role key" | A secret key was put in `VITE_SUPABASE_PUBLISHABLE_KEY`. Use the `sb_publishable_` key |
 | `npm run test:db` says "DB tests only run against a local Supabase stack" | `supabase start` isn't running, or `supabase status` points elsewhere |
 | DB or e2e tests slow down or match the wrong row | Leftover test data. `npm run db:reset` |
+| DB tests fail at setup with `fetch failed` / `AuthRetryableFetchError`, or time out at 30 s, while `curl http://127.0.0.1:55321/auth/v1/health` works | The local stack stalls under load, especially with other projects' Supabase stacks running in the same Docker (only ~3.7 GB by default). `supabase stop` + `supabase start` + `npm run db:reset` (then update Mailpit's IP), stop stacks you aren't using, and rerun the failed files on their own |
 | Invite / reset tests time out waiting for email | Edge Functions aren't being served, or Mailpit's IP changed after a restart. Redo [testing.md → Edge Functions](./testing.md#edge-functions-and-email-locally) |
 | `supabase functions serve` fails on the newest CLI | Use `npx supabase@2.122.1 functions serve --env-file supabase/functions/.env` |
 | Ports clash with another Supabase project | This one uses 553xx (`supabase/config.toml`); stop the other stack or change the ports |

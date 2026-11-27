@@ -301,6 +301,23 @@ with **Can also edit workers**) can do the following on a worker's profile.
 The **Work history** panel lists the worker's KREW assignments automatically,
 with each site, its dates and how many days they were on site.
 
+## Years for each skill
+
+Each skill a worker has can carry its own number of years.
+
+- **Add or edit a worker:** in **Skills and experience**, choose each skill from
+  the list and enter how many years they've done it. The first row is their
+  main skill; use **Add another skill** for more. **Total years in
+  construction** is still asked separately.
+- **Applications:** the same rows appear when adding or editing an application.
+  Workers applying through an apply link are asked "Ilang taon?" for each skill,
+  and their longest one also fills in their overall experience.
+- **Approving an application** copies each skill's years to the new worker.
+- Years show next to each skill, for example **Mason · 5 yrs**, wherever a
+  worker's skills are listed, and on the application's details.
+
+Years are optional: a skill without years is still saved.
+
 ## Import workers from a spreadsheet
 
 Anyone who can edit workers can add many at once from **Workers → More → Add many from a file**. Select **Download a sample file** for a list to fill in.

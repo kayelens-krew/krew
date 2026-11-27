@@ -7,6 +7,8 @@ export interface SkillRef {
   id: string;
   label: string;
   primary?: boolean;
+  /** Years in this skill, when known. */
+  years?: number | null;
 }
 
 export interface WorkerRow {
@@ -182,6 +184,8 @@ export interface WorkerDraft {
   notes: string;
   skill_ids: string[];
   primary_skill_id: string;
+  /** Years per chosen skill, by skill id ("" when not known). */
+  skill_years: Record<string, string>;
   areas: { province: string; city: string }[];
   daily_rate: string;
   has_own_tools: boolean;
@@ -194,7 +198,7 @@ export interface WorkerDraft {
 export const emptyDraft = (): WorkerDraft => ({
   full_name: "", phone: "", email: "", province: "", city: "", willing_to_travel: false, experience_years: "",
   availability: "available", available_from: "", confirm_availability: false, notes: "",
-  skill_ids: [], primary_skill_id: "", areas: [],
+  skill_ids: [], primary_skill_id: "", skill_years: {}, areas: [],
   daily_rate: "", has_own_tools: false, languages: [], certifications: [], emergency_contact_name: "", emergency_contact_phone: "",
 });
 
@@ -205,6 +209,7 @@ export function draftFromWorker(w: WorkerRow, areas: WorkArea[]): WorkerDraft {
     availability: w.availability, available_from: w.available_from ?? "", confirm_availability: false,
     notes: w.notes ?? "", skill_ids: w.skills.map((s) => s.id),
     primary_skill_id: w.skills.find((s) => s.primary)?.id ?? "",
+    skill_years: Object.fromEntries(w.skills.filter((s) => s.years != null).map((s) => [s.id, String(s.years)])),
     areas: areas.map((a) => ({ province: a.province, city: a.city ?? "" })),
     daily_rate: w.daily_rate?.toString() ?? "", has_own_tools: w.has_own_tools, languages: w.languages ?? [],
     certifications: (w.certifications ?? []).map((c) => ({ name: c.name, expires_on: c.expires_on ?? "" })),
@@ -231,6 +236,7 @@ export async function saveWorker(d: WorkerDraft, id?: string, expectedUpdatedAt?
       daily_rate: d.daily_rate.trim() || null, has_own_tools: d.has_own_tools, languages: d.languages,
       certifications: d.certifications.filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), expires_on: c.expires_on || null })),
       emergency_contact_name: d.emergency_contact_name, emergency_contact_phone: d.emergency_contact_phone,
+      skill_years: Object.fromEntries(d.skill_ids.filter((id) => (d.skill_years[id] ?? "").trim()).map((id) => [id, d.skill_years[id].trim()])),
     },
     p_skill_ids: d.skill_ids,
     p_primary_skill_id: d.primary_skill_id || d.skill_ids[0] || null,

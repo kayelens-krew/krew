@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { PageHeader } from "@/components/kova/PageHeader";
 import { Notice } from "@/components/kova/Notice";
 import { Checklist, FormSection } from "@/components/kova/Steps";
+import { SkillRowsField, fromRows, rowsFrom } from "@/features/workers/SkillYears";
 import { LeaveGuard } from "@/components/kova/Dialogs";
 import { RequireRole } from "@/app/RequireAuth";
 import { useUnsavedChanges } from "@/hooks/useUnsavedChanges";
@@ -48,7 +49,7 @@ function ApplicationForm({ initial, aside, notes, parsed, text }: {
           if (app.status === "approved" || app.status === "rejected") throw Object.assign(new Error("Decided applications can’t be edited."), { code: "P0001" });
           const d: ApplicationDraft = {
             full_name: app.full_name, phone: app.phone ?? "", email: app.email ?? "", province: app.province ?? "", city: app.city ?? "",
-            skill_ids: app.skill_ids, experience_years: app.experience_years?.toString() ?? "", willing_to_travel: app.willing_to_travel,
+            skill_ids: app.skill_ids, skill_years: Object.fromEntries(Object.entries(app.skill_years ?? {}).map(([k, v]) => [k, String(v)])),experience_years: app.experience_years?.toString() ?? "", willing_to_travel: app.willing_to_travel,
             available_from: app.available_from ?? "", availability_note: app.availability_note ?? "", notes: app.notes ?? "",
           };
           if (!cancelled) { setDraft(d); setBaseline(JSON.stringify(d)); }
@@ -130,19 +131,13 @@ function ApplicationForm({ initial, aside, notes, parsed, text }: {
           </div>
         </FormSection>
 
-        <FormSection n={3} title="Skills and experience" hint="Tap every skill they’re applying for. Needed before approving.">
+        <FormSection n={3} title="Skills and experience" hint="Choose each skill they’re applying for and how many years they’ve done it. Needed before approving.">
           <p className="k-step-label" style={{ margin: 0 }}>Requested skills {note("skill_ids")}</p>
-          <div className="k-skill-pick" role="group" aria-label="Requested skills">
-            {skills.map((s) => (
-              <button key={s.id} type="button" className="k-skill-chip" aria-pressed={draft.skill_ids.includes(s.id)}
-                onClick={() => set("skill_ids", draft.skill_ids.includes(s.id) ? draft.skill_ids.filter((x) => x !== s.id) : [...draft.skill_ids, s.id])}>
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <SkillRowsField skills={skills} idPrefix="ap" value={rowsFrom(draft.skill_ids, draft.skill_years)}
+            onChange={(rows) => setDraft((d) => ({ ...d, ...fromRows(rows) }))} />
           <div className="k-grid">
             <div className="k-field">
-              <label className="k-label" htmlFor="ap-exp">Experience in years {note("experience_years")}</label>
+              <label className="k-label" htmlFor="ap-exp">Total years in construction {note("experience_years")}</label>
               <input id="ap-exp" className="k-input" type="number" min={0} max={70} step={0.5} value={draft.experience_years} onChange={(e) => set("experience_years", e.target.value)} />
             </div>
           </div>

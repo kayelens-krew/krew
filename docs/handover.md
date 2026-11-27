@@ -43,7 +43,7 @@ These are held by the project owner and aren't in the repository. Get each one t
 - [ ] Serve the Edge Functions locally and send yourself an invite through Mailpit
 - [ ] Sign in as each of the five seeded roles and walk through [user-guide.md](./user-guide.md)
 - [ ] Run `supabase migration list --linked` and confirm it matches [database.md](./database.md#migrations)
-- [ ] Read [known-issues.md](./known-issues.md), especially S1 and S2, and agree with the owner when they'll be done
+- [ ] Read [known-issues.md](./known-issues.md), especially S2 and O4, and agree with the owner when they'll be done
 - [ ] Do one small change end to end: branch → code, test and docs → PR (CI green) → merge → `vercel --prod` → progress.md
 
 ## State at last review (2026-11-26)
@@ -55,4 +55,4 @@ These are held by the project owner and aren't in the repository. Get each one t
 | Cloud migrations | `0001`–`0022` applied (verified 2026-11-26) |
 | Unmerged work | Branch `feat/skill-years` with migration `0023_skill_years.sql`, uncommitted on the owner's machine. Not on `master`, not in the cloud |
 | Live site commit | `0e02d1b` (master after PR #33), deployed 2026-11-26 with `vercel --prod`; checked: 200 on a deep link, `noindex` and `X-Frame-Options` headers, bundle points at the cloud project only |
-| Real email delivery, backups, legacy keys | Open; see [known-issues.md](./known-issues.md) S1, S2, O4 |
+| Real email delivery, backups | Open; see [known-issues.md](./known-issues.md) S2, O4. Legacy service_role key turned off 2026-11-19 (S1) |

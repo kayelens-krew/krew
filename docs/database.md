@@ -53,10 +53,10 @@ erDiagram
 | `events` | Append-only activity log: actor (from the session), action, entity, summary and minimal details. Feeds notifications, history and reports | 0001 |
 | `skills`, `skill_aliases` | The skill dictionary and the words (English/Filipino) that map to each skill. Admin-managed | 0001, 0007 |
 | `workers` | The worker directory: contact, location, travel, experience, explicit availability (`available`/`unavailable`/`inactive`), `available_from`, confirmation time, rate/tools/languages/certifications, emergency contact, `photo_path`, archive fields, `source_application_id` | 0001, 0010, 0014 |
-| `worker_skills`, `worker_work_areas` | Each worker's skills (unique pair) and the provinces/cities they'll work in | 0001 |
+| `worker_skills`, `worker_work_areas` | Each worker's skills (unique pair, with `years` per skill since 0023) and the provinces/cities they'll work in | 0001, 0023 |
 | `app_settings` | Key/value settings; currently `availability_fresh_days` (default 7, 1–90) | 0002 |
 | `worker_intake_sources` | The original message a worker was parsed from, with parser version, evidence and warnings | 0002 |
-| `applications` | Applicants: details, skills, original message, status (`new`, `under_review`, `approved`, `rejected`), decision fields, `apply_link_id` / `project_id` for link applications | 0003, 0022 |
+| `applications` | Applicants: details, skills, original message, status (`new`, `under_review`, `approved`, `rejected`), decision fields, `apply_link_id` / `project_id` for link applications, `skill_years` (`{skill_id: years}`) | 0003, 0022, 0023 |
 | `projects`, `project_requirements` | Projects/sites and their staffing needs (skill + headcount, unique per project) | 0003 |
 | `assignments` | A worker on a project: status (`proposed`, `confirmed`, `deployed`, `completed`, `cancelled`), stage timestamps, cancel reason, `dismissed`, rehire answer. No direct writes, no deletes | 0003, 0018 |
 | `shortlists`, `shortlist_items` | Saved candidate lists for a job; don't reserve anyone | 0003 |
@@ -76,7 +76,7 @@ All views are `security_invoker`, so the caller's RLS applies.
 
 | View | Used for |
 | --- | --- |
-| `worker_directory` | Workers with skills, search columns, `needs_confirmation`, `active_assignment` and filter columns. Rebuilt in 0002, 0003 and 0010 |
+| `worker_directory` | Workers with skills, search columns, `needs_confirmation`, `active_assignment` and filter columns. Rebuilt in 0002, 0003, 0010 and 0023 (skills carry their years) |
 | `project_staffing` | Needed vs filled per requirement (Completed counts as filled since 0021) |
 | `assignment_list` | Assignments joined with worker/project/skill names |
 | `my_notifications` | The caller's own notifications |
@@ -126,6 +126,7 @@ Applied to the cloud testing project: **0001–0022** (checked with `supabase mi
 | 0020 | `0020_worker_week_plan.sql` | `worker_days`, `set_worker_day`, `copy_worker_week` |
 | 0021 | `0021_direct_deploy.sql` | `create_assignment` can deploy directly; filled requests stay closed |
 | 0022 | `0022_apply_links.sql` | `apply_links`, public `apply_link_info` / `submit_application` with limits |
+| 0023 | `0023_skill_years.sql` | Years for each skill: `worker_skills.years`, `applications.skill_years`; `save_worker`, `approve_application`, `submit_application` and `worker_directory` carry them |
 
 `npm run check:docs` fails if a migration file is missing from this table.
 
