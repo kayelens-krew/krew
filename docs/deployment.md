@@ -77,7 +77,8 @@ They live in `supabase/config.toml`, under `[remotes.testing]` for the cloud. Pu
 | `vite.config.ts` | `@` alias to `src/`, Tailwind plugin, vendor chunk split (`react`, `supabase`, `radix`, `icons`, `vendor`) |
 | `supabase/config.toml` | Local stack ports, Storage on, Edge Functions (`verify_jwt = false`, checked in code), cloud auth under `[remotes.testing]` |
 | `.github/workflows/keep-alive.yml` | Daily ping so the free project doesn't pause |
-| `.github/workflows/checks.yml` | Lint, typecheck, unit tests, build and docs check on pull requests |
+| `.github/workflows/checks.yml` | Lint, typecheck, unit tests, build and docs check, plus the DB suite, on pull requests and `master`; e2e on `master` and by hand ([testing.md](./testing.md)). Skips docs-only changes |
+| `scripts/ci-local-stack.sh` | CI only: starts the local Supabase stack, serves the Edge Functions and writes `.env.local` |
 
 ## Deploying the site
 
@@ -94,6 +95,8 @@ Netlify deploys the `release` branch of the company's GitHub repository. Merging
 If a tab is open during a deploy, opening a not-yet-loaded screen reloads once to pick up the new files (`src/app/RouteError.tsx`).
 
 ### Moving to Netlify
+
+**State (2026-12-03):** the `kc-krew` project exists on KREW's Netlify account and the first deploy was made from a PC (`npm run deploy`). It was created from the CLI, so it isn't connected to GitHub yet. Do step 2 by connecting the existing project (**Project configuration → Build & deploy → Continuous deployment → Link repository**, the company repo, branch `release`) rather than importing a new one, then step 3. Linking may start a build (15 credits); `release` already matches what's live. Step 5 is done: Auth points at the Netlify site and `APP_URL` is set. Steps 6–7 are still to do. Since then `supabase config diff` has one expected difference, the Twilio SMS provider ([known-issues.md](./known-issues.md) O8); anything else is new and needs checking before a push. If the site answers 401, see [troubleshooting.md](./troubleshooting.md#cloud--live-site).
 
 The full checklist, with who does what, is in the owner's handover doc; the repository steps are in [handover.md → Copying the code to the company](./handover.md#copying-the-code-to-the-company).
 

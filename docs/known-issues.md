@@ -21,7 +21,8 @@ No open functional bugs are known. The 2026-11-26 audit ran lint, typecheck, the
 
 | # | Issue | Impact | Priority | Recommended action | Verified |
 | --- | --- | --- | --- | --- | --- |
-| O1 | Hosting is moving from Vercel Hobby (non-commercial only) to Netlify Free on its own account (decided 2026-12-03). The repo side is done; the Netlify account, first deploy, Auth URLs and `APP_URL` are still to do ([deployment.md → Moving to Netlify](./deployment.md#moving-to-netlify)) | Until then the live site is still Vercel Hobby | Medium | Finish the move, then mark this resolved and delete the Vercel project | Verified (repo) |
+| O1 | Hosting is moving from Vercel Hobby (non-commercial only) to Netlify Free on its own account (decided 2026-12-03). Done 2026-12-03: the Netlify account, first deploy, Auth URLs and `APP_URL`. Still to do: connect the Netlify project to GitHub, a signed-in check on the new site, tell users, delete the Vercel project ([deployment.md → Moving to Netlify](./deployment.md#moving-to-netlify)) | Pushing `release` doesn't deploy yet | Medium | Finish those steps, then mark this resolved | Verified 2026-12-03 |
+| O8 | The cloud project has a Twilio SMS provider switched on. Phone sign-in is off, so nothing can send SMS, and KREW doesn't use SMS. `supabase config push` can't switch the provider off, so `config diff` always shows `auth.sms.twilio.enabled` | One expected difference in every `config diff` | Low | Turn off Twilio in the dashboard (**Authentication → Sign In / Providers → Phone**). Until then, treat that one line as expected | Verified 2026-12-03 |
 | O2 | Deploys happen only when `release` is moved up to `master` (15 Netlify credits each); merges into `master` don't deploy, on purpose | Merged work can sit undeployed | Medium | Batch deploys and keep the progress.md "current deploy" line up to date. Keep branch deploys and Deploy Previews off in Netlify | Verified (repo) |
 | O3 | Free Supabase project pauses after ~1 week idle | Site can't load data | Mitigated | Keep-alive workflow runs daily; restore from the dashboard if it fails | Verified |
 | O4 | Real Gmail delivery of invites and resets hasn't been confirmed end to end on the live site | Invites may fail silently for real addresses | Medium | Send a real invite and reset to an outside address and confirm receipt | To be confirmed |
@@ -33,7 +34,7 @@ No open functional bugs are known. The 2026-11-26 audit ran lint, typecheck, the
 
 | # | Issue | Where | Priority | Recommended action | Verified |
 | --- | --- | --- | --- | --- | --- |
-| T1 | DB and e2e suites need Docker and a local Supabase, so CI doesn't run them | `.github/workflows/checks.yml` | Medium | Run them locally before every merge; consider a CI job with `supabase start` later | Verified |
+| T1 | DB and e2e suites need Docker and a local Supabase. CI now runs them on a throwaway stack (added 2026-12-03, not yet seen green on GitHub); e2e runs only on `master` and by hand, to save Actions minutes | `.github/workflows/checks.yml` | Medium | Run e2e locally, or by hand in Actions, before merging a PR that changes screens. Move this to Resolved once both jobs have passed on GitHub | Not yet run in CI |
 | T2 | Edge Functions (Deno) aren't linted or type-checked by `npm run lint` / `typecheck` | `eslint.config.js` ignores `supabase/functions` | Low | Add `deno check` / `deno lint` if Deno is available | Verified |
 | T3 | Local test runs leave data behind | Local DB | Low | `npm run db:reset` | Verified |
 | T4 | Vitest needs an uppercase drive path on Windows and the `vmThreads` pool on Node 26 | `vitest.config.ts` | Low | See [troubleshooting.md](./troubleshooting.md) | Verified |
