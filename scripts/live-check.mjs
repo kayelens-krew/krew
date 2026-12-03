@@ -8,7 +8,7 @@
  *   KREW_SECRET_KEY=<sb_secret_ key> npm run check:live
  *   (The legacy service_role key was turned off on 2026-11-19 and is refused.)
  *
- * Optional: KREW_SITE (default https://kc-workforce.vercel.app),
+ * Optional: KREW_SITE (default https://kc-krew.netlify.app),
  *           KREW_SUPABASE_URL (default the testing project), KREW_HEADED=1.
  * Never commit the key; pass it in the environment for one run.
  */
@@ -16,7 +16,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "@playwright/test";
 
-const SITE = process.env.KREW_SITE ?? "https://kc-workforce.vercel.app";
+const SITE = process.env.KREW_SITE ?? "https://kc-krew.netlify.app";
 const SUPABASE_URL = process.env.KREW_SUPABASE_URL ?? "https://wuzutyxmpxkjurkxtreo.supabase.co";
 const KEY = process.env.KREW_SECRET_KEY;
 if (!KEY) {

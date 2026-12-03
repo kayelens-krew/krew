@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "test:e2e": "playwright test",
     "check:live": "node scripts/live-check.mjs",
-    "check:docs": "node scripts/check-docs.mjs"
+    "check:docs": "node scripts/check-docs.mjs",
+    "deploy": "node scripts/deploy-netlify.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

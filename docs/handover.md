@@ -28,23 +28,40 @@ These are held by the project owner and aren't in the repository. Get each one t
 
 | Item | Status |
 | --- | --- |
-| GitHub repository (`zylestial/kayelens-workforce`, private) | Exists; access is granted by the owner |
+| GitHub repository | The owner's `zylestial/kayelens-workforce` (private) stays; the company gets its own copy (below) |
 | Supabase project `kayelens-workforce` (dashboard + CLI login) | Exists; CLI access verified 2026-11-26 (`migration list --linked`) |
-| Vercel project `kayelens-workforce` | Exists; deploys are manual |
+| Netlify site `kc-krew` on KREW's own free Netlify account | To create (2026-12-03); deploys are manual, 15 of 300 monthly credits each. The old Vercel project is deleted after the move |
 | Gmail account and App password used for SMTP | Set as Supabase secrets by the owner 2026-11-18 |
 | A KREW Admin account on the live site | First Admin exists (`npm run create:admin`); new Admins are invited |
 
 ## Developer checklist
 
 - [ ] Read README, then `rules.md`, `architecture.md`, `database.md` and `api.md`
-- [ ] Get access to GitHub, Supabase and Vercel from the owner
+- [ ] Get access to GitHub, Supabase and Netlify from the owner
 - [ ] Local setup: `npm install`, `supabase start`, `npm run db:reset`, `.env.local`, `npm run seed:users`, `npm run dev`
 - [ ] All checks pass locally: `lint`, `typecheck`, `test`, `build`, `check:docs`, `test:db`, `test:e2e`
 - [ ] Serve the Edge Functions locally and send yourself an invite through Mailpit
 - [ ] Sign in as each of the five seeded roles and walk through [user-guide.md](./user-guide.md)
 - [ ] Run `supabase migration list --linked` and confirm it matches [database.md](./database.md#migrations)
 - [ ] Read [known-issues.md](./known-issues.md), especially S2 and O4, and agree with the owner when they'll be done
-- [ ] Do one small change end to end: branch → code, test and docs → PR (CI green) → merge → `vercel --prod` → progress.md
+- [ ] Do one small change end to end: branch → code, test and docs → PR (CI green) → merge → `npm run deploy` (only if it's worth 15 credits) → progress.md
+
+## Copying the code to the company
+
+The owner's GitHub repository stays theirs. The company gets a full copy (every branch, tag and the history) in a repository it owns, and its computers clone from that.
+
+1. The company makes a free GitHub account, creates an **empty private** repository (no README, licence or .gitignore), for example `kayelens-workforce`, and adds the owner as a collaborator.
+2. The owner copies everything into it, from any folder outside this repository:
+   ```
+   git clone --mirror https://github.com/zylestial/kayelens-workforce.git krew-mirror.git
+   cd krew-mirror.git
+   git push --mirror https://github.com/<company>/kayelens-workforce.git
+   ```
+   Check that the branch and tag counts match on both sides, then delete `krew-mirror.git`.
+3. On the company's computer: install the [prerequisites](../README.md#prerequisites), then `git clone https://github.com/<company>/kayelens-workforce.git` and follow [README → Run it locally](../README.md#run-it-locally).
+4. Things that aren't in Git and have to be set up on that computer: `.env.local` (from `.env.example`), `supabase login` and `supabase link --project-ref wuzutyxmpxkjurkxtreo`, `npx netlify-cli login` and `npx netlify-cli link`. Secrets are never copied as files; each person signs in with their own access.
+5. GitHub Actions on the company copy: **Keep database awake** needs no secrets, but check it's enabled under **Actions** (GitHub turns scheduled workflows off on copies until someone enables them).
+6. Once the company copy is the one in use, point the old remote at it on the owner's machine (`git remote set-url origin …`) or keep both, and decide which one PRs go to.
 
 ## State at last review (2026-11-26)
 

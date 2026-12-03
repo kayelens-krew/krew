@@ -4,13 +4,13 @@ Instructions for anyone working in this repository, people and coding assistants
 
 ## Essentials
 
-- **Stack:** React + TypeScript + Vite SPA on Vercel; Supabase (Postgres + RLS + SQL functions, Auth, Storage, Realtime, Edge Functions). No app server. Free services only.
+- **Stack:** React + TypeScript + Vite SPA on Netlify (Free, its own account); Supabase (Postgres + RLS + SQL functions, Auth, Storage, Realtime, Edge Functions). No app server. Free services only.
 - **Authorization is in the database.** Never rely on `src/lib/roles.ts` or hidden buttons; every rule needs RLS / grants / a function check and a `tests/db` test.
 - **Data access** goes through `src/features/<area>/api.ts` using `db()` and `must()`; show errors with `friendlyError()` in an inline `Notice`.
 - **Migrations** are `supabase/migrations/NNNN_name.sql` and immutable once applied to the cloud. Fix with a new migration.
 - **Don't edit** `src/components/ui/` (generated shadcn primitives).
 - **Never** commit or print secrets, service-role keys, passwords or real worker data. Never push `supabase/seed.sql` to the cloud.
-- **Ask first** before anything that touches shared systems: `supabase db push`, `supabase secrets set`, `supabase config push`, deploying Edge Functions, sending real emails. The project owner's standing instructions on shipping (commit → PR → merge → `vercel --prod`) are recorded outside the repo; follow what they've told you.
+- **Ask first** before anything that touches shared systems: `supabase db push`, `supabase secrets set`, `supabase config push`, deploying Edge Functions, sending real emails. The project owner's standing instructions on shipping (commit → PR → merge; deploying with `npm run deploy` costs Netlify credits, see docs/deployment.md) are recorded outside the repo; follow what they've told you.
 - **Uncommitted work belongs to someone.** Inspect it; don't overwrite, revert or discard it.
 
 ## Commands
@@ -52,5 +52,5 @@ These are mandatory for every development task. **A task isn't complete until th
 | `supabase/functions/*` | api.md, deployment.md (if secrets or deploy steps changed), CHANGELOG |
 | `src/features/*` screens | user-guide.md, CHANGELOG; prd.md if a requirement changed |
 | `src/lib/roles.ts` or any policy | user-guide.md roles table, architecture.md access model |
-| `vercel.json`, `vite.config.ts`, `supabase/config.toml`, `.env.example`, workflows | deployment.md |
+| `netlify.toml`, `vite.config.ts`, `supabase/config.toml`, `.env.example`, workflows | deployment.md |
 | `package.json` scripts or test setup | testing.md, README |

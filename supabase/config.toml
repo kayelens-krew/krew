@@ -432,13 +432,14 @@ enabled = true
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
-# Cloud testing project (Vercel site). Only values that differ from local development.
+# Cloud testing project (Netlify site). Only values that differ from local development.
 [remotes.testing]
 project_id = "wuzutyxmpxkjurkxtreo"
 
 [remotes.testing.auth]
-site_url = "https://kc-workforce.vercel.app"
-additional_redirect_urls = ["https://kc-workforce.vercel.app/**", "https://kayelens-workforce.vercel.app/**"]
+site_url = "https://kc-krew.netlify.app"
+# The vercel.app entries keep the old site working during the move; remove them once it is deleted.
+additional_redirect_urls = ["https://kc-krew.netlify.app/**", "https://kc-workforce.vercel.app/**", "https://kayelens-workforce.vercel.app/**"]
 
 # Keep the cloud project's own defaults for these (local development differs).
 [remotes.testing.auth.email]

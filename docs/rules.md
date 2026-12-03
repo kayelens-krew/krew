@@ -12,7 +12,7 @@ Updated: 2026-10-05. These rules apply to future implementation of this project.
 
 ## 2. Cost and deployment
 
-- Use Supabase and Vercel for the agreed testing setup, with free services only.
+- Use Supabase and Netlify (Free plan) for the agreed setup, with free services only.
 - Do not enable billing, paid plans, paid APIs, paid AI, paid templates, SMS or paid email services.
 - Verify current terms and free limits before deployment. Testing is not a blanket exemption from commercial-use restrictions.
 - If a necessary feature cannot be delivered free, explain the constraint and propose a free approach. Do not silently remove it or incur costs.

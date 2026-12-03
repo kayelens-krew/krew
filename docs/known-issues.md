@@ -21,12 +21,13 @@ No open functional bugs are known. The 2026-11-26 audit ran lint, typecheck, the
 
 | # | Issue | Impact | Priority | Recommended action | Verified |
 | --- | --- | --- | --- | --- | --- |
-| O1 | Vercel Hobby is for non-commercial use; KREW is a business tool. Chosen for private testing only | Production hosting not approved | Medium | Decide production hosting (Cloudflare Pages was suggested) before go-live. The owner said to stay on Hobby until the system is refined | Verified |
-| O2 | Deploys are manual (`vercel --prod`); Vercel isn't connected to GitHub | Merged work can sit undeployed | Medium | Keep the progress.md "current deploy" line up to date, or connect Git when hosting is final | Verified |
+| O1 | Hosting is moving from Vercel Hobby (non-commercial only) to Netlify Free on its own account (decided 2026-12-03). The repo side is done; the Netlify account, first deploy, Auth URLs and `APP_URL` are still to do ([deployment.md → Moving to Netlify](./deployment.md#moving-to-netlify)) | Until then the live site is still Vercel Hobby | Medium | Finish the move, then mark this resolved and delete the Vercel project | Verified (repo) |
+| O2 | Deploys are manual (`npm run deploy`) and cost 15 Netlify credits each; Netlify isn't connected to GitHub, on purpose | Merged work can sit undeployed | Medium | Batch deploys and keep the progress.md "current deploy" line up to date. If Git is connected later, turn off automatic builds | Verified |
 | O3 | Free Supabase project pauses after ~1 week idle | Site can't load data | Mitigated | Keep-alive workflow runs daily; restore from the dashboard if it fails | Verified |
 | O4 | Real Gmail delivery of invites and resets hasn't been confirmed end to end on the live site | Invites may fail silently for real addresses | Medium | Send a real invite and reset to an outside address and confirm receipt | To be confirmed |
 | O5 | `v1.0.0` waits on the supervisor's live testing of the signed-in flows | No full-scope acceptance yet | Medium | Run the acceptance criteria in [prd.md](./prd.md) on the live site | Verified (progress.md) |
 | O6 | Gmail sending limit is about 500 emails a day; 100 invites an hour per Admin | Bulk invites need spreading out | Low | Fine at current scale | Verified (code) |
+| O7 | Netlify Free has 300 credits a month and stops every site on the account when they run out | Site offline until the next month | Medium | KREW has its own account (not KOVA's); deploy only when needed; check **Usage** after busy weeks | Verified (plan terms, 2026-12) |
 
 ## Testing and tooling
 

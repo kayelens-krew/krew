@@ -1,10 +1,10 @@
 # Deployment and configuration — KREW
 
-KREW is a static single-page app (Vite build) on Vercel, backed by one Supabase project. There is no app server. Everything here needs the project owner's go-ahead: deploying, pushing migrations, setting secrets and sending email all touch shared, live systems ([rules.md §1](./rules.md#1-scope-and-source-of-truth)).
+KREW is a static single-page app (Vite build) on Netlify's Free plan, backed by one Supabase project. There is no app server. Everything here needs the project owner's go-ahead: deploying, pushing migrations, setting secrets and sending email all touch shared, live systems ([rules.md §1](./rules.md#1-scope-and-source-of-truth)).
 
 ```mermaid
 flowchart LR
-  Browser["Browser (React SPA)"] -->|static files| Vercel["Vercel Hobby<br/>kc-workforce.vercel.app"]
+  Browser["Browser (React SPA)"] -->|static files| Netlify["Netlify Free<br/>kc-krew.netlify.app"]
   Browser -->|"PostgREST, RPC, Realtime, Storage<br/>(publishable key + user session)"| Supabase["Supabase project<br/>kayelens-workforce"]
   Browser -->|functions.invoke| Edge["Edge Functions<br/>invites, join, account-email, set-password"]
   Edge -->|secret key| Supabase
@@ -17,15 +17,29 @@ flowchart LR
 
 | | Local | Cloud testing |
 | --- | --- | --- |
-| Site | `npm run dev` → http://localhost:5173 | https://kc-workforce.vercel.app (also kayelens-workforce.vercel.app). Vercel Hobby, private testing, `noindex` |
+| Site | `npm run dev` → http://localhost:5173 | https://kc-krew.netlify.app. Netlify Free, on its own account (not KOVA's), `noindex` |
 | Database | Supabase CLI stack in Docker: API `127.0.0.1:55321`, DB `55322`, Studio `55323`, Mailpit `55324` | Supabase project `kayelens-workforce` (ref `wuzutyxmpxkjurkxtreo`, Sydney, free plan, no sample data) |
 | Data | Fictional `supabase/seed.sql` plus `npm run seed:users` | Real accounts only; **never push `seed.sql`** |
 
-Vercel Hobby is for non-commercial use. The owner chose it for private testing (decision of 2026-10-06 in [memory.md](./memory.md)). Production hosting is an open decision ([known-issues.md](./known-issues.md)).
+The site moves from Vercel Hobby (non-commercial use only) to Netlify (decided 2026-12-03, [memory.md](./memory.md); steps in [Moving to Netlify](#moving-to-netlify)). The old https://kc-workforce.vercel.app keeps its last build until the Vercel project is deleted.
+
+### Netlify credits
+
+The Free plan gives **300 credits a month** and **stops every site on the account** when they run out, until the next month. KREW has its own Netlify account so it can never use up KOVA's credits, and the same rules apply:
+
+| Use | Cost |
+| --- | --- |
+| A production deploy | 15 credits |
+| Serving the site | about 1.6 credits per 1,000 web requests, plus bandwidth |
+| Server functions | None. KREW has none; its backend is Supabase |
+
+- Test locally. Deploy only changes people need (fixes, features), batched into one deploy. A docs-only change never gets a deploy.
+- Netlify isn't connected to GitHub, so a merge never deploys by itself. If someone connects it later, turn off automatic builds, or every push costs 15 credits.
+- Check **Netlify → Usage** after a busy week.
 
 ## Configuration
 
-### Browser (`.env.local`, Vercel env vars)
+### Browser (`.env.local`, Netlify env vars)
 
 Copy `.env.example` to `.env.local`. Only public values go here: anything prefixed `VITE_` ends up in the bundle.
 
@@ -34,7 +48,7 @@ Copy `.env.example` to `.env.local`. Only public values go here: anything prefix
 | `VITE_SUPABASE_URL` | Local: `http://127.0.0.1:55321`. Cloud: `https://wuzutyxmpxkjurkxtreo.supabase.co` |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | The `sb_publishable_…` key (`supabase status` locally; dashboard → API keys in the cloud) |
 
-`src/lib/supabase.ts` refuses to start if this holds a secret or service-role key, and trims whitespace and byte-order marks. Set the same two values in Vercel for Production and Preview. Nothing else goes in the browser.
+`src/lib/supabase.ts` refuses to start if this holds a secret or service-role key, and trims whitespace and byte-order marks. Set the same two values, with the cloud values, in Netlify (**Project configuration → Environment variables**). Nothing else goes in the browser.
 
 ### Edge Function secrets
 
@@ -44,20 +58,21 @@ Set with `supabase secrets set --project-ref wuzutyxmpxkjurkxtreo NAME=value …
 | --- | --- |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Gmail SMTP (`smtp.gmail.com`, `465`). Supabase blocks ports 25 and 587 |
 | `MAIL_FROM` | Optional; defaults to `KREW · Kayelen's Construction <SMTP_USER>` |
-| `APP_URL` | Base for links in emails: `https://kc-workforce.vercel.app` (local `http://localhost:5173`) |
+| `APP_URL` | Base for links in emails: `https://kc-krew.netlify.app` (local `http://localhost:5173`) |
 | `SUPABASE_*` | Provided by Supabase; don't set them |
 
 Without `SMTP_HOST` and `APP_URL`, **Invite people** and **Forgot your password?** say email isn't set up and send nothing.
 
 ### Supabase Auth settings
 
-They live in `supabase/config.toml`, under `[remotes.testing]` for the cloud. Public sign-up is off, the site URL and redirects point at the Vercel site, and the minimum password length is 8. Preview a change with `supabase config diff`. **Careful:** `supabase config push` applies without asking in non-interactive shells. It once overwrote cloud settings (see the 2026-10-06 entry in [progress.md](./progress.md)).
+They live in `supabase/config.toml`, under `[remotes.testing]` for the cloud. Public sign-up is off, the site URL and redirects point at the Netlify site (the old vercel.app addresses stay allowed until that site is deleted), and the minimum password length is 8. Preview a change with `supabase config diff`. **Careful:** `supabase config push` applies without asking in non-interactive shells. It once overwrote cloud settings (see the 2026-10-06 entry in [progress.md](./progress.md)).
 
 ### Other config files
 
 | File | What it controls |
 | --- | --- |
-| `vercel.json` | SPA rewrite to `index.html` and security headers (`X-Frame-Options: DENY`, `nosniff`, referrer and permissions policy, `X-Robots-Tag: noindex`) |
+| `netlify.toml` | Build command and `dist` folder, SPA fallback to `index.html`, security headers (`X-Frame-Options: DENY`, `nosniff`, referrer and permissions policy, `X-Robots-Tag: noindex`), long caching for `/assets/*` |
+| `scripts/deploy-netlify.mjs` | `npm run deploy`, the checked production deploy (below) |
 | `vite.config.ts` | `@` alias to `src/`, Tailwind plugin, vendor chunk split (`react`, `supabase`, `radix`, `icons`, `vendor`) |
 | `supabase/config.toml` | Local stack ports, Storage on, Edge Functions (`verify_jwt = false`, checked in code), cloud auth under `[remotes.testing]` |
 | `.github/workflows/keep-alive.yml` | Daily ping so the free project doesn't pause |
@@ -65,15 +80,29 @@ They live in `supabase/config.toml`, under `[remotes.testing]` for the cloud. Pu
 
 ## Deploying the site
 
-Vercel **isn't connected to GitHub**: merging to `master` doesn't update the site.
+Netlify **isn't connected to GitHub**: merging to `master` doesn't update the site. Each deploy costs 15 credits, so ask the owner first and say how many credits are left.
+
+Once per machine: `npx netlify-cli login` (as the KREW Netlify account), then `npx netlify-cli link` and pick `kc-krew`. The link is kept in `.netlify/` (git-ignored).
 
 1. `git checkout master && git pull`
 2. Run the checks ([testing.md](./testing.md)).
 3. If the change needs a migration or function, deploy those first (below), since the old site keeps working against an added column but new code can't work without it.
-4. `vercel --prod` from the repository root (the `.vercel/` folder links it to the `kayelens-workforce` project).
+4. `npm run deploy`. It stops unless you're on a clean master that matches GitHub. It builds with the site's Netlify env vars and refuses a build that points at the local stack or holds a secret key. Only then does it upload `dist`.
 5. Record the commit in [progress.md](./progress.md) → Current state.
 
+Deploying from Windows works. KREW is plain static files, so the Next.js build problems KOVA had on Netlify don't apply.
+
 If a tab is open during a deploy, opening a not-yet-loaded screen reloads once to pick up the new files (`src/app/RouteError.tsx`).
+
+### Moving to Netlify
+
+1. Make a free Netlify account for KREW (a company address, not KOVA's account).
+2. `npx netlify-cli login`, then `npx netlify-cli sites:create --name kc-krew` and `npx netlify-cli link`.
+3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the Netlify dashboard. Type them there, or set them from Git Bash; never pipe them in from PowerShell, which adds a byte-order mark.
+4. `npm run deploy`, then open https://kc-krew.netlify.app and a deep link such as `/workers`.
+5. With the owner's okay, run `supabase config diff`, then `supabase config push`, so Auth allows the new address. Then run `supabase secrets set --project-ref wuzutyxmpxkjurkxtreo APP_URL=https://kc-krew.netlify.app` so email links point at it.
+6. `KREW_SITE=https://kc-krew.netlify.app npm run check:live`, then tell users the new address. They sign in again there.
+7. Later, delete the Vercel project and drop the vercel.app entries from `supabase/config.toml`.
 
 ## Database migrations
 
@@ -106,7 +135,7 @@ Sign-up is off. People sign in with a **username only**; the sign-in page refuse
 1. On the Gmail account that should send the invites, turn on 2-Step Verification, then create an App password at <https://myaccount.google.com/apppasswords>.
 2. Set the secrets. Type the password only into this command, never into a file in the repo:
    ```
-   supabase secrets set --project-ref wuzutyxmpxkjurkxtreo SMTP_HOST=smtp.gmail.com SMTP_PORT=465 SMTP_USER=<the gmail address> SMTP_PASS=<the app password> APP_URL=https://kc-workforce.vercel.app
+   supabase secrets set --project-ref wuzutyxmpxkjurkxtreo SMTP_HOST=smtp.gmail.com SMTP_PORT=465 SMTP_USER=<the gmail address> SMTP_PASS=<the app password> APP_URL=https://kc-krew.netlify.app
    ```
 3. Deploy the functions (above).
 
@@ -135,5 +164,5 @@ Don't rely on Supabase for backups on the free plan (check **Database → Backup
 
 ## Rollback
 
-- **Site:** redeploy an earlier commit (`git checkout <commit> && vercel --prod`) or promote an earlier deployment in the Vercel dashboard. First check that the commit still works with the current database schema.
+- **Site:** in the Netlify dashboard, open **Deploys**, pick an earlier deploy and choose **Publish deploy**. This rebuilds nothing. First check that the commit still works with the current database schema.
 - **Database:** prefer a forward-fix migration. Restoring an older site doesn't undo migrations. Destructive recovery needs a verified backup.
