@@ -95,6 +95,8 @@ If a tab is open during a deploy, opening a not-yet-loaded screen reloads once t
 
 ### Moving to Netlify
 
+**State (2026-12-03):** the `kc-krew` project exists on KREW's Netlify account and the first deploy was made from a PC (`npm run deploy`). It was created from the CLI, so it isn't connected to GitHub yet. Do step 2 by connecting the existing project (**Project configuration → Build & deploy → Continuous deployment → Link repository**, the company repo, branch `release`) rather than importing a new one, then step 3. Linking may start a build (15 credits); `release` already matches what's live. Steps 5–7 are still to do. If the site answers 401, see [troubleshooting.md](./troubleshooting.md#cloud--live-site).
+
 The full checklist, with who does what, is in the owner's handover doc; the repository steps are in [handover.md → Copying the code to the company](./handover.md#copying-the-code-to-the-company).
 
 1. Copy the repository to the company's GitHub and create the `release` branch at `master` ([handover.md](./handover.md#copying-the-code-to-the-company)).
