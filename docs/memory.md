@@ -100,6 +100,10 @@ User standardized migration filenames to `NNNN_name.sql` (zero-padded four-digit
 
 Told that Vercel Hobby is limited to non-commercial personal use and that this is an internal tool for a business, the user chose to deploy the private testing site to Vercel Hobby anyway. The site keeps `noindex` and the security headers in `vercel.json`. This is not a commercial-production approval; production hosting remains an open decision. The app's Supabase project is in a separate Supabase account from the CLI's default login, whose only project ("kc-kova") belongs to another app and must not be used.
 
+## Netlify hosting — 2026-12-03
+
+The owner moved KREW from Vercel Hobby (non-commercial only) to Netlify's Free plan, with the same credit rules as KOVA so the 300 monthly credits aren't wasted. Decisions: a **separate** free Netlify account for KREW, not KOVA's, because Free stops every site on an account when credits run out and KOVA alone uses most of its 300; the address `kc-krew.netlify.app`; Netlify isn't connected to GitHub, and deploys are manual (`npm run deploy`, 15 credits each), batched, and only for changes people need, never for docs. The repository is mirrored to a company-owned GitHub repo (the owner's copy stays), so the company's PC clones from there. This supersedes the 2026-10-06 testing hosting decision below.
+
 ## KOVA look — 2026-10-06
 
 The user asked to sign in with a username only (no email) and to copy kc-kova's sign-in page and app shell (sidebar, header, dashboard). Accounts are stored as `<username>@accounts.kayelens.internal`. design.md → Shell holds the revised spec. Arial and sentence case were kept from rules.md/design.md rather than KOVA's Inter and title case; switch them if the user prefers. (Superseded for the font on 2026-11-17, see below.)

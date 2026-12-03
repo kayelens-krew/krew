@@ -21,9 +21,9 @@ Problems that have actually come up, with what fixed them. Add new ones here whe
 
 | Symptom | Cause and fix |
 | --- | --- |
-| A merged change isn't on the live site | Vercel isn't connected to GitHub. Run `vercel --prod` from `master` ([deployment.md](./deployment.md#deploying-the-site)) |
+| A merged change isn't on the live site | Netlify isn't connected to GitHub. Run `npm run deploy` from `master` (15 credits; ask first) ([deployment.md](./deployment.md#deploying-the-site)) |
 | Live site can't load any data; Keep database awake fails | The free Supabase project paused. Restore it in the dashboard |
-| Every request says "offline" although the network is fine | An env value has a byte-order mark or whitespace (PowerShell piping added U+FEFF once). Set Vercel env values from Git Bash or the dashboard; the app also trims them now |
+| Every request says "offline" although the network is fine | An env value has a byte-order mark or whitespace (PowerShell piping added U+FEFF once). Set Netlify env values from Git Bash or the dashboard; the app also trims them now |
 | Invite people / Forgot password says email isn't set up | `SMTP_HOST` or `APP_URL` secret missing on the project |
 | Gmail refuses to send | App password wrong or revoked, 2-Step Verification off, or the ~500/day limit was hit. Use port 465 |
 | A cloud auth setting changed by itself | `supabase config push` applies without asking in non-interactive shells. Check with `supabase config diff` first |

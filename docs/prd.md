@@ -14,7 +14,7 @@ Success measures to collect during testing: time from job requirement to usable 
 
 ## Confirmed constraints
 
-- Supabase backend; Vercel testing deployment.
+- Supabase backend; Netlify (Free plan) hosting for the static site.
 - All services must remain free; no paid AI, APIs, upgrades or required paid tooling.
 - Five roles: Admin, Contributor, Project owner, Deployer and Viewer (Project owner and Deployer added 2026-11-17). Contributor adds/edits workers only.
 - Retain the full attached briefing’s workflow, not just a directory MVP.

@@ -97,4 +97,4 @@ if (updateError) {
 }
 
 console.log(`\nCreated Admin "${username}".`);
-console.log("Sign in at https://kc-workforce.vercel.app with that username and your password.");
+console.log("Sign in at https://kc-krew.netlify.app with that username and your password.");

@@ -28,7 +28,7 @@ Create a persistent worker directory so Kayelen’s Construction can find availa
 | --- | --- |
 | Web client | React + TypeScript + Vite |
 | UI | Tailwind CSS 4, untouched shadcn/ui new-york components, lucide-react |
-| Hosting | Vercel, testing deployment only |
+| Hosting | Netlify Free plan (static files only), on its own account |
 | Database | Supabase Postgres, free plan only |
 | Identity | Supabase Auth |
 | Authorization | Postgres Row Level Security (RLS), SQL privileges and validated database functions |
@@ -37,7 +37,7 @@ Create a persistent worker directory so Kayelen’s Construction can find availa
 
 The browser uses the Supabase client with its public project URL and publishable key. All exposed database objects require appropriate permissions. Never ship a service-role key to the browser. Critical multi-record mutations use database functions inside transactions; they do not depend on a continuously running Node server or paid service.
 
-Vercel is selected for testing, not approved for commercial production. Confirm current provider terms, quotas and actual test eligibility before deployment. Do not enable paid upgrades, paid APIs or billing to overcome a limit. Account email delivery and password recovery must be verified against free service restrictions before claiming they work.
+Netlify (Free plan) hosts the static site (decided 2026-12-03), replacing Vercel Hobby, which is for non-commercial use only. The account holds only KREW, so its 300 monthly credits are KREW's alone; each production deploy costs 15. Confirm current provider terms, quotas and actual test eligibility before deployment. Do not enable paid upgrades, paid APIs or billing to overcome a limit. Account email delivery and password recovery must be verified against free service restrictions before claiming they work.
 
 ## Data model
 
@@ -140,7 +140,7 @@ Use paginated queries and indexes on searchable fields/statuses. Search by norma
 
 Initial accounts and first Admin are established using controlled Supabase dashboard/setup operations. Role changes and app-access suspension use restricted Admin database functions, protecting the final active Admin and preventing self-suspension or self-demotion (retained from the source backend). Since migration `0015`, everyone after the first Admin (`npm run create:admin`) joins by email invite through the `invites` and `join` Edge Functions, which send Gmail SMTP mail and hold the secret key server-side; forgotten passwords use the `account-email` function (`0019`). See `deployment.md` → Accounts. Never expose an administrative key to implement account creation in-browser.
 
-Expected source layout: src/components/ui (generated components), src/features, src/lib, src/styles/globals.css, supabase/migrations and security/workflow tests. Keep SQL migrations versioned. Separate demo seed records from real data. Configure Vercel SPA route fallback, Supabase allowed origins/redirect URLs and only public frontend configuration. Test locally before a testing deployment. Secrets and real worker records must not enter git or build logs.
+Expected source layout: src/components/ui (generated components), src/features, src/lib, src/styles/globals.css, supabase/migrations and security/workflow tests. Keep SQL migrations versioned. Separate demo seed records from real data. Configure the SPA route fallback (`netlify.toml`), Supabase allowed origins/redirect URLs and only public frontend configuration. Test locally before a testing deployment. Secrets and real worker records must not enter git or build logs.
 
 ## Validation gates
 
@@ -160,7 +160,7 @@ Name SQL migrations with a zero-padded four-digit sequence and a short snake_cas
 
 Use Git release tags in `vMAJOR.MINOR.PATCH` form. During initial development, milestone tags are v0.1.0 through v0.4.0; v1.0.0 denotes acceptance of the full agreed scope. After v1.0.0, increase major for breaking changes, minor for backward-compatible features and patch for backward-compatible fixes. Tags identify completed source states, not planned work, and must not be moved or reused.
 
-Maintain a root `CHANGELOG.md` with an Unreleased section and dated release entries for features, fixes, breaking changes and migration notes. Connect each deployment to its exact commit and, when tagged, release version. Vercel preview builds are for branch review when available within the agreed free setup. Supabase schema changes are not isolated automatically by a frontend preview; previews must use compatible test schema and fictional data. Do not create extra paid database environments.
+Maintain a root `CHANGELOG.md` with an Unreleased section and dated release entries for features, fixes, breaking changes and migration notes. Connect each deployment to its exact commit and, when tagged, release version. Netlify deploys are manual and cost credits, so branches are reviewed locally, not in preview builds. Supabase schema changes are not isolated automatically by a frontend preview; previews must use compatible test schema and fictional data. Do not create extra paid database environments.
 
 For rollback, restore a known compatible application commit only after checking database compatibility. Prefer forward corrective migrations; restoring an older frontend does not reverse a database migration. Destructive changes require a recoverable backup and an explicit recovery plan. Git is not a worker-data backup, and backups must remain outside the repository.
 
