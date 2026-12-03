@@ -451,6 +451,11 @@ otp_length = 8
 enroll_enabled = true
 verify_enabled = true
 
+# The cloud pooler's own sizes (checked with `supabase config diff` on 2026-12-03); local development differs.
+[remotes.testing.db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
 # Turned off by an accidental config push on 2026-10-06; re-enabling needs a paid plan. Unused by this app.
 [remotes.testing.storage.analytics]
 enabled = false
