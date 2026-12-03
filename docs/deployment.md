@@ -34,7 +34,7 @@ The Free plan gives **300 credits a month** and **stops every site on the accoun
 | Server functions | None. KREW has none; its backend is Supabase |
 
 - Test locally. Deploy only changes people need (fixes, features), batched into one deploy. A docs-only change never gets a deploy.
-- Netlify isn't connected to GitHub, so a merge never deploys by itself. If someone connects it later, turn off automatic builds, or every push costs 15 credits.
+- Netlify builds only the `release` branch of the company's GitHub copy. Branch deploys and Deploy Previews are off in the Netlify settings, so merges into `master` and pull requests cost nothing. Keep them off.
 - Check **Netlify → Usage** after a busy week.
 
 ## Configuration
@@ -71,8 +71,9 @@ They live in `supabase/config.toml`, under `[remotes.testing]` for the cloud. Pu
 
 | File | What it controls |
 | --- | --- |
-| `netlify.toml` | Build command and `dist` folder, SPA fallback to `index.html`, security headers (`X-Frame-Options: DENY`, `nosniff`, referrer and permissions policy, `X-Robots-Tag: noindex`), long caching for `/assets/*` |
-| `scripts/deploy-netlify.mjs` | `npm run deploy`, the checked production deploy (below) |
+| `netlify.toml` | Build command (`npm run build`, then `scripts/check-bundle.mjs`) and `dist` folder, SPA fallback to `index.html`, security headers (`X-Frame-Options: DENY`, `nosniff`, referrer and permissions policy, `X-Robots-Tag: noindex`), long caching for `/assets/*` |
+| `scripts/check-bundle.mjs` | Fails a build whose bundle has no cloud Supabase URL, the local stack's URL, a secret key or a JWT |
+| `scripts/deploy-netlify.mjs` | `npm run deploy`, the fallback deploy from a PC (below) |
 | `vite.config.ts` | `@` alias to `src/`, Tailwind plugin, vendor chunk split (`react`, `supabase`, `radix`, `icons`, `vendor`) |
 | `supabase/config.toml` | Local stack ports, Storage on, Edge Functions (`verify_jwt = false`, checked in code), cloud auth under `[remotes.testing]` |
 | `.github/workflows/keep-alive.yml` | Daily ping so the free project doesn't pause |
@@ -80,26 +81,26 @@ They live in `supabase/config.toml`, under `[remotes.testing]` for the cloud. Pu
 
 ## Deploying the site
 
-Netlify **isn't connected to GitHub**: merging to `master` doesn't update the site. Each deploy costs 15 credits, so ask the owner first and say how many credits are left.
+Netlify deploys the `release` branch of the company's GitHub repository. Merging into `master` doesn't update the site; moving `release` up to `master` does, and costs 15 credits. Ask the owner first and say how many credits are left.
 
-Once per machine: `npx netlify-cli login` (as the KREW Netlify account), then `npx netlify-cli link` and pick `kc-krew`. The link is kept in `.netlify/` (git-ignored).
-
-1. `git checkout master && git pull`
-2. Run the checks ([testing.md](./testing.md)).
-3. If the change needs a migration or function, deploy those first (below), since the old site keeps working against an added column but new code can't work without it.
-4. `npm run deploy`. It stops unless you're on a clean master that matches GitHub. It builds with the site's Netlify env vars and refuses a build that points at the local stack or holds a secret key. Only then does it upload `dist`.
+1. Merge the work into `master` as usual (pull request, checks green).
+2. If the change needs a migration or function, deploy those first (below), since the old site keeps working against an added column but new code can't work without it.
+3. Deploy: on GitHub, open a pull request from `master` into `release` and merge it, or run `git checkout master && git pull && git push origin master:release`.
+4. Netlify builds with its env vars, runs `scripts/check-bundle.mjs` (a build that points at the local stack or holds a secret key fails and publishes nothing), and publishes. Watch **Deploys** until it says Published.
 5. Record the commit in [progress.md](./progress.md) → Current state.
 
-Deploying from Windows works. KREW is plain static files, so the Next.js build problems KOVA had on Netlify don't apply.
+**Fallback from a PC** (if the Git connection is broken): `npx netlify-cli login` and `npx netlify-cli link` once, then `npm run deploy` on a clean master that matches GitHub. It builds locally with the site's env vars, runs the same check and uploads `dist`. Also 15 credits.
 
 If a tab is open during a deploy, opening a not-yet-loaded screen reloads once to pick up the new files (`src/app/RouteError.tsx`).
 
 ### Moving to Netlify
 
-1. Make a free Netlify account for KREW (a company address, not KOVA's account).
-2. `npx netlify-cli login`, then `npx netlify-cli sites:create --name kc-krew` and `npx netlify-cli link`.
-3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the Netlify dashboard. Type them there, or set them from Git Bash; never pipe them in from PowerShell, which adds a byte-order mark.
-4. `npm run deploy`, then open https://kc-krew.netlify.app and a deep link such as `/workers`.
+The full checklist, with who does what, is in the owner's handover doc; the repository steps are in [handover.md → Copying the code to the company](./handover.md#copying-the-code-to-the-company).
+
+1. Copy the repository to the company's GitHub and create the `release` branch at `master` ([handover.md](./handover.md#copying-the-code-to-the-company)).
+2. Make a free Netlify account for KREW (signed up with the company GitHub, not KOVA's account). **Import an existing project** from the company repo, branch `release`, with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set on the import screen. Never pipe env values in from PowerShell, which adds a byte-order mark.
+3. Rename the project to `kc-krew`. Under **Build & deploy → Continuous deployment → Branches and deploy contexts**: production branch `release`, branch deploys **only the production branch**, Deploy Previews **off**.
+4. The import's first build is the first deploy. Open https://kc-krew.netlify.app and a deep link such as `/workers`.
 5. With the owner's okay, run `supabase config diff`, then `supabase config push`, so Auth allows the new address. Then run `supabase secrets set --project-ref wuzutyxmpxkjurkxtreo APP_URL=https://kc-krew.netlify.app` so email links point at it.
 6. `KREW_SITE=https://kc-krew.netlify.app npm run check:live`, then tell users the new address. They sign in again there.
 7. Later, delete the Vercel project and drop the vercel.app entries from `supabase/config.toml`.

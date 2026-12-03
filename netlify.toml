@@ -1,9 +1,11 @@
 # Netlify (Free plan) hosting for KREW: a static Vite build, no server functions.
-# Every production deploy costs 15 of the plan's 300 monthly credits, so deploy by hand
-# (`npm run deploy`), batched, and only for changes people need. See docs/deployment.md.
+# Netlify builds only the `release` branch (set in the Netlify UI, with branch deploys and
+# Deploy Previews off). Each production deploy costs 15 of the plan's 300 monthly credits, so
+# release moves up to master only for changes people need, batched. See docs/deployment.md.
 
 [build]
-  command = "npm run build"
+  # The bundle check fails the build if the env vars point at the local stack or hold a secret key.
+  command = "npm run build && node scripts/check-bundle.mjs"
   publish = "dist"
 
 [build.environment]

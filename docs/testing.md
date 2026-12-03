@@ -10,7 +10,7 @@
 | `npm run test:db` | `tests/db`: RLS and workflow rules with real signed-in sessions | Local stack (`supabase start`, `npm run db:reset`) |
 | `npm run test:e2e` | `tests/e2e`: Playwright (Chromium) against `npm run dev` and the local stack | Local stack, `npx playwright install chromium` once |
 | `npm run check:live` | Read-only tour of the live site per role, using throwaway accounts it deletes afterwards | `KREW_SECRET_KEY` for that run only. The owner runs it |
-| `npm run deploy` | Not a test: the Netlify production deploy. Refuses anything but a clean, pushed master and a bundle that points at the cloud with no secret key ([deployment.md](./deployment.md#deploying-the-site)) | Netlify login and link; 15 credits, so ask first |
+| `npm run deploy` | Not a test: the fallback Netlify deploy from a PC (the usual way is pushing `master` to `release`). Refuses anything but a clean, pushed master; the build runs `scripts/check-bundle.mjs` ([deployment.md](./deployment.md#deploying-the-site)) | Netlify login and link; 15 credits, so ask first |
 
 CI (`.github/workflows/checks.yml`) runs lint, typecheck, unit tests, build and the docs check on every pull request and push to `master`. The DB and e2e suites need Docker and a local Supabase, so they run on a developer machine before merging.
 
