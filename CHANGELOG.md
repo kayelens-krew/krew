@@ -31,6 +31,7 @@ All notable changes are recorded here. Versions follow the milestones in `docs/p
 ### Internal
 - **Handover documentation.** New `docs/README.md` index, `database.md` (ERD, tables, migration index), `api.md` (RPC and Edge Functions), `deployment.md`, `testing.md`, `troubleshooting.md`, `known-issues.md`, `handover.md`, and a root `AGENTS.md` with documentation maintenance rules. The README is now the onboarding guide; its cloud, email and backup sections moved to `deployment.md`. No app behaviour changed.
 - `npm run check:docs` checks links, migration and API coverage, Mermaid blocks and likely secrets. A GitHub Actions **Checks** workflow runs lint, typecheck, unit tests, build and the docs check on pull requests, and there's a PR template with a documentation checklist.
+- `npm run reset:admin-password` sets a new password for an Admin who can't sign in, from a terminal signed in to Supabase. It shares its setup with `create:admin` (`scripts/cloud-admin.mjs`).
 - Code cleanup: one shared `db()` in `src/lib/supabase.ts` instead of eight copies; unused photo-resize code and `src/lib/utils.ts` removed; `clsx` and `tailwind-merge` dependencies dropped.
 
 ## v0.7.0 — 2026-11-18

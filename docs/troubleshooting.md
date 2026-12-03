@@ -22,6 +22,7 @@ Problems that have actually come up, with what fixed them. Add new ones here whe
 | Symptom | Cause and fix |
 | --- | --- |
 | A merged change isn't on the live site | Netlify deploys only the `release` branch. Push `master` to `release` (15 credits; ask first) ([deployment.md](./deployment.md#deploying-the-site)) |
+| "That username and password don't match" for the only Admin | The password is wrong; nothing else gives this message. Use **Forgot your password?** if the account has an email, otherwise `npm run reset:admin-password` ([deployment.md → Accounts](./deployment.md#accounts)) |
 | Live site can't load any data; Keep database awake fails | The free Supabase project paused. Restore it in the dashboard |
 | Every request says "offline" although the network is fine | An env value has a byte-order mark or whitespace (PowerShell piping added U+FEFF once). Set Netlify env values from Git Bash or the dashboard; the app also trims them now |
 | Invite people / Forgot password says email isn't set up | `SMTP_HOST` or `APP_URL` secret missing on the project |
