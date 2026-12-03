@@ -40,14 +40,21 @@ people responsible for the full workforce workflow.
 
 #### Manage user access
 
-1. Open **User access** from the Admin section.
-2. Review account names, roles and access status.
+1. Open **Settings** at the bottom of the menu. **User access** is the first tab.
+2. Pick a list on the left: **All accounts**, one role (Admins, Contributors,
+   Project owners, Deployers, Viewers), **Can edit workers**, **No access**
+   (waiting to be let in, or suspended) or **Pending invites**. Each shows how many
+   it holds. The list opens on the right with its own search and an
+   **Active / No access / All** filter; it starts on Active. **Search every list**
+   at the top of the left column finds a person or invite in any list. On a phone
+   the lists come first; pick one, and use **All lists** to go back.
 3. Select **Invite people**, enter their email addresses (one per line, or
    separated by commas), choose the role, and select **Send invite**.
 4. Each person gets an email with a link that works for 7 days. They choose
    their own name, username and password, and can then sign in. Until they do,
-   they appear under **Waiting to join**, where you can **Resend** the email
-   (the earlier link stops working) or **Cancel invite**.
+   they appear under **Pending invites** (KREW opens it after you send), where
+   you can **Resend** the email (the earlier link stops working) or
+   **Cancel invite**. A yellow banner says when an invite has expired.
 5. Use **Set password** when a user needs a password reset. It also signs them
    out on every phone or computer, within a minute, so the old password stops
    working everywhere. Users can also change their password in **Your profile**,
@@ -111,8 +118,12 @@ Approval is protected against duplicate worker creation.
 
 #### Maintain skills and review reports
 
-- Use **Skills** to maintain the canonical skill names used by search and
-  matching. Keep labels consistent and avoid unnecessary duplicates.
+- Use **Settings → Skills** to maintain the canonical skill names used by search and
+  matching. Keep labels consistent and avoid unnecessary duplicates. It's laid out
+  like User access: **All skills** has **Add skill**; **No parser words** (skills the
+  message parser can only find by their exact name) and **Turned off** are under
+  Needs attention. Open a skill with **Edit** to rename it, add or remove the words
+  people use for it, or turn it off.
 - Use **Reports** and exports to review workforce status and operational
   activity.
 

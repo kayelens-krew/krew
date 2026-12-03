@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Plus, Tags, X } from "lucide-react";
+import { Plus, SearchX, Tags, X } from "lucide-react";
 import { SettingsHeader } from "@/features/settings/SettingsHeader";
-import { Panel } from "@/components/kova/Panel";
+import { ListLayout, PaneHead, PaneTools, SearchResults } from "@/features/settings/SettingsLists";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
 import { EmptyState } from "@/components/kova/EmptyState";
@@ -11,6 +11,7 @@ import { RequireRole } from "@/app/RequireAuth";
 import { useScreenData } from "@/hooks/useScreenData";
 import { friendlyError, must } from "@/lib/errors";
 import { can } from "@/lib/roles";
+import { SKILL_VIEWS, matchesSearch } from "@/lib/settingsViews";
 import { db } from "@/lib/supabase";
 
 interface Skill { id: string; label: string; active: boolean; aliases: string[]; workers: number }
@@ -40,113 +41,180 @@ export function SkillsPage() {
   return <RequireRole allow={can.manageSkills}><SkillDictionary /></RequireRole>;
 }
 
+type SkillStatus = "on" | "off" | "all";
+const SKILL_STATUSES = [
+  { value: "on", label: "In use" },
+  { value: "off", label: "Turned off" },
+  { value: "all", label: "All" },
+] as const;
+
+/** Settings → Skills, laid out like KOVA's Vehicles: views on the left, the open one on the right. */
 function SkillDictionary() {
   const { data, error, loading, reload } = useScreenData(listSkills, []);
-  const [params, setParams] = useSearchParams();
-  const q = params.get("q") ?? "";
+  const [params] = useSearchParams();
+  const fromLink = Boolean(params.get("q"));
+  const [selected, setSelected] = useState("all");
+  const [search, setSearch] = useState(() => params.get("q") ?? "");
+  const [status, setStatus] = useState<SkillStatus>(fromLink ? "all" : "on");
+  const [searchAll, setSearchAll] = useState("");
+  /** A view is open on its own (phones show the rail or the view). */
+  const [open, setOpen] = useState(fromLink);
   const [notice, setNotice] = useState<string | null>(null);
-  const [newLabel, setNewLabel] = useState("");
   const [adding, setAdding] = useState(false);
-  const [addError, setAddError] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const skills = data ?? [];
   const editing = skills.find((s) => s.id === editId) ?? null;
 
-  const needle = q.trim().toLowerCase();
-  const rows = skills.filter((s) => !needle || s.label.toLowerCase().includes(needle) || s.aliases.some((a) => a.includes(needle)));
-  const activeCount = skills.filter((s) => s.active).length;
+  function pick(id: string, query = "") {
+    setSelected(id);
+    setSearch(query);
+    setStatus(query ? "all" : "on");
+    setSearchAll("");
+    setOpen(true);
+  }
 
-  const add = async (e: FormEvent) => {
-    e.preventDefault();
-    const label = cleanLabel(newLabel);
-    if (!label || adding) return;
-    if (label.length > 60) { setAddError("Keep skill names to 60 characters or fewer."); return; }
-    const clash = skills.find((s) => s.label.toLowerCase() === label.toLowerCase());
-    if (clash) { setAddError(`There’s already a skill called ${clash.label}${clash.active ? "" : " (turned off). Turn it back on instead"}.`); return; }
-    setAdding(true);
-    setAddError(null);
-    try {
-      must(await db().from("skills").insert({ label }));
-      setNewLabel("");
-      setNotice(`${label} added. It now appears wherever a skill is chosen.`);
-      await reload();
-    } catch (err) {
-      setAddError(skillError(err, skills, label));
-    } finally {
-      setAdding(false);
-    }
-  };
+  const view = SKILL_VIEWS.find((v) => v.id === selected) ?? SKILL_VIEWS[0];
+  const term = search.trim().toLowerCase();
+  const allTerm = searchAll.trim().toLowerCase();
+  const matches = (s: Skill, t: string) => matchesSearch(t, s.label, ...s.aliases);
+  // Turned off is a status of its own, so it has no status filter.
+  const shownStatus = view.id === "off" ? "all" : status;
+  const inView = skills.filter(view.test);
+  const shown = inView.filter((s) => (shownStatus === "all" || (shownStatus === "on") === s.active) && matches(s, term));
+  const activeCount = skills.filter((s) => s.active).length;
+  const addButton = (
+    <button type="button" className="k-btn k-btn-primary" onClick={() => setAdding(true)}><Plus size={18} aria-hidden="true" />Add skill</button>
+  );
 
   return (
     <div className="settings-shell">
       <SettingsHeader />
-      <div className="k-stack" style={{ marginBottom: 20 }}>
-        <p className="k-helper" style={{ margin: 0 }}>The skills workers can have, and the words the message parser recognizes for each.</p>
-        {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
-        {error && <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reload()}>Try again</button>}>{data ? `Couldn’t refresh. Showing older data. ${error}` : error}</Notice>}
-      </div>
-
-      <div className="k-stack" style={{ gap: 24 }}>
-        <Panel icon={Plus} title="Add a skill">
-          <form className="k-stack" onSubmit={(e) => void add(e)} noValidate>
-            <div className="k-toolbar-row" style={{ alignItems: "flex-end" }}>
-              <div className="k-field" style={{ flex: "1 1 260px", maxWidth: 420 }}>
-                <label className="k-label" htmlFor="sk-new">Skill name</label>
-                <input id="sk-new" className="k-input" value={newLabel} maxLength={60} placeholder="e.g. Glazier"
-                  aria-invalid={Boolean(addError)} aria-describedby={addError ? "sk-new-error" : undefined}
-                  onChange={(e) => { setNewLabel(e.target.value); setAddError(null); }} />
+      {(notice || error) && (
+        <div className="k-stack" style={{ marginBottom: 18 }}>
+          {notice && <Notice tone="success" onDismiss={() => setNotice(null)}>{notice}</Notice>}
+          {error && <Notice tone="error" action={<button type="button" className="k-btn k-btn-outline" onClick={() => void reload()}>Try again</button>}>{data ? `Couldn’t refresh. Showing older data. ${error}` : error}</Notice>}
+        </div>
+      )}
+      <ListLayout label="Skills" selected={selected} onSelect={(id) => pick(id)} search={searchAll} onSearch={setSearchAll}
+        open={open || Boolean(allTerm)}
+        items={SKILL_VIEWS.map((v) => {
+          // A view counts skills in use; Turned off counts those turned off.
+          const count = skills.filter((s) => (v.id === "off" || s.active) && v.test(s)).length;
+          return { id: v.id, section: v.section, label: v.label, count, warn: Boolean(v.warn) && count > 0 };
+        })}>
+        {allTerm ? (
+          <SearchResults term={searchAll.trim()} onBack={() => { setSearchAll(""); setOpen(false); }}
+            hits={skills.filter((s) => matches(s, allTerm)).map((s) => ({
+              key: s.id, title: s.label, detail: s.active ? `${s.workers} worker${s.workers === 1 ? "" : "s"}` : "Turned off",
+              open: () => pick("all", s.label),
+            }))} />
+        ) : (
+          <>
+            <PaneHead title={view.label} about={view.about} onBack={() => setOpen(false)} action={view.id === "all" ? addButton : undefined} />
+            {skills.length > 0 && (
+              <PaneTools search={search} onSearch={setSearch} searchLabel="Search skills and words"
+                status={view.id === "off" ? undefined : status} onStatus={setStatus} statuses={SKILL_STATUSES} />
+            )}
+            {!data && loading && <p className="k-helper" role="status" style={{ padding: 24, margin: 0 }}>Loading…</p>}
+            {data && (!inView.length ? (
+              <EmptyState icon={Tags} title={view.empty} action={view.id === "all" ? addButton : undefined}>
+                {view.id === "all" ? "Add the skills workers can have." : "All clear."}
+              </EmptyState>
+            ) : !shown.length ? (
+              <EmptyState icon={SearchX} title="Nothing matches"
+                action={<button type="button" className="k-btn k-btn-outline" onClick={() => { setSearch(""); setStatus("all"); }}>Clear filters</button>}>
+                No skills here match this search and status.
+              </EmptyState>
+            ) : (
+              <div className="k-table-wrap">
+                <table className="k-table k-table-compact">
+                  <thead><tr><th scope="col">Skill</th><th scope="col">Workers</th><th scope="col">Parser words</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+                  <tbody>
+                    {shown.map((s) => (
+                      <tr key={s.id}>
+                        <td data-label="Skill"><strong>{s.label}</strong></td>
+                        <td data-label="Workers">{s.workers}</td>
+                        <td data-label="Parser words">
+                          {s.aliases.length
+                            ? <span className="k-settings-tags">{s.aliases.map((a) => <span key={a} className="k-settings-tag">{a}</span>)}</span>
+                            : <span className="k-helper">None yet</span>}
+                        </td>
+                        <td data-label="Status"><StatusPill status={s.active ? "In use" : "Turned off"} tone={s.active ? "active" : "neutral"} /></td>
+                        <td data-label="Actions" style={{ textAlign: "right" }}>
+                          <button type="button" className="k-btn k-btn-outline" aria-label={`Edit ${s.label}`} onClick={() => setEditId(s.id)}>Edit</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <button type="submit" className="k-btn k-btn-primary" disabled={!cleanLabel(newLabel) || adding}>
-                {adding ? "Adding…" : "Add skill"}
-              </button>
-            </div>
-            {addError && <p id="sk-new-error" className="k-field-error" role="alert" style={{ margin: 0 }}>{addError}</p>}
-            <p className="k-helper" style={{ margin: 0 }}>After adding, open the skill to add the words people use for it in messages (English or Filipino), so the parser can pick it up.</p>
-          </form>
-        </Panel>
+            ))}
+            {skills.length > 0 && (
+              <div className="k-panel-footer k-settings-foot">
+                <span>{activeCount} in use · {skills.length - activeCount} turned off</span>
+                <span>Skills are never deleted. Turn one off to stop it being chosen.</span>
+              </div>
+            )}
+          </>
+        )}
+      </ListLayout>
 
-        <Panel icon={Tags} title="Skills" count={data ? activeCount : undefined} padded={false}>
-          <div className="k-filters">
-            <div className="k-field">
-              <label className="k-label" htmlFor="sk-q">Skill or word</label>
-              <input id="sk-q" className="k-input" type="search" value={q}
-                onChange={(e) => setParams(e.target.value ? { q: e.target.value } : {}, { replace: true })} />
-            </div>
-          </div>
-          {!data && loading && <p className="k-helper" role="status" style={{ padding: 25 }}>Loading…</p>}
-          {data && rows.length === 0 && <EmptyState icon={Tags} title="No skills match">Try another name or word.</EmptyState>}
-          {rows.length > 0 && (
-            <div className="k-table-wrap">
-              <table className="k-table">
-                <thead><tr><th scope="col">Skill</th><th scope="col">Workers</th><th scope="col">Words the parser recognizes</th><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-                <tbody>
-                  {rows.map((s) => (
-                    <tr key={s.id}>
-                      <td data-label="Skill"><strong>{s.label}</strong></td>
-                      <td data-label="Workers">{s.workers}</td>
-                      <td data-label="Words the parser recognizes">
-                        {s.aliases.length
-                          ? <span className="k-skills">{s.aliases.map((a) => <span key={a} className="k-badge">{a}</span>)}</span>
-                          : <span className="k-helper">None yet</span>}
-                      </td>
-                      <td data-label="Status"><StatusPill status={s.active ? "In use" : "Turned off"} tone={s.active ? "active" : "neutral"} /></td>
-                      <td data-label="Actions">
-                        <button type="button" className="k-btn k-btn-outline" aria-label={`Edit ${s.label}`} onClick={() => setEditId(s.id)}>Edit</button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Panel>
-      </div>
-
+      <AddSkillDialog open={adding} skills={skills} onClose={() => setAdding(false)}
+        onAdded={async (label) => { setNotice(`${label} added. It now appears wherever a skill is chosen.`); await reload(); }} />
       {editing && (
         <EditSkillDialog key={editing.id} skill={editing} skills={skills} onClose={() => setEditId(null)}
           onChanged={async (message) => { setNotice(message); await reload(); }} />
       )}
     </div>
+  );
+}
+
+function AddSkillDialog({ open, skills, onClose, onAdded }: {
+  open: boolean; skills: Skill[]; onClose: () => void; onAdded: (label: string) => Promise<void>;
+}) {
+  const [newLabel, setNewLabel] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const close = () => { if (!busy) { onClose(); setNewLabel(""); setError(null); } };
+
+  const add = async (e: FormEvent) => {
+    e.preventDefault();
+    const label = cleanLabel(newLabel);
+    if (!label || busy) return;
+    if (label.length > 60) { setError("Keep skill names to 60 characters or fewer."); return; }
+    const clash = skills.find((s) => s.label.toLowerCase() === label.toLowerCase());
+    if (clash) { setError(`There’s already a skill called ${clash.label}${clash.active ? "" : " (turned off). Turn it back on instead"}.`); return; }
+    setBusy(true);
+    setError(null);
+    try {
+      must(await db().from("skills").insert({ label }));
+      setBusy(false);
+      setNewLabel("");
+      onClose();
+      await onAdded(label);
+    } catch (err) {
+      setError(skillError(err, skills, label));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <InfoDialog open={open} onOpenChange={(o) => { if (!o) close(); }} title="Add a skill"
+      description="After adding, open the skill to add the words people use for it in messages (English or Filipino), so the parser can pick it up.">
+      <form className="k-stack" onSubmit={(e) => void add(e)} noValidate>
+        <div className="k-field">
+          <label className="k-label" htmlFor="sk-new">Skill name</label>
+          <input id="sk-new" className="k-input" value={newLabel} maxLength={60} placeholder="e.g. Glazier"
+            aria-invalid={Boolean(error)} aria-describedby={error ? "sk-new-error" : undefined}
+            onChange={(e) => { setNewLabel(e.target.value); setError(null); }} />
+          {error && <p id="sk-new-error" className="k-field-error" role="alert" style={{ margin: 0 }}>{error}</p>}
+        </div>
+        <div className="k-form-actions" style={{ marginTop: 0 }}>
+          <button type="button" className="k-btn k-btn-outline" disabled={busy} onClick={close}>Cancel</button>
+          <button type="submit" className="k-btn k-btn-primary" disabled={!cleanLabel(newLabel) || busy}>{busy ? "Adding…" : "Add skill"}</button>
+        </div>
+      </form>
+    </InfoDialog>
   );
 }
 

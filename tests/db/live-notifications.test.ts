@@ -24,10 +24,18 @@ async function listen(who: TestUser, recipientId: string) {
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${recipientId}` },
       (p) => got.push(p.new));
   channels.push([who, channel]);
+  // SUBSCRIBED only means the channel joined. Realtime starts streaming table changes a moment
+  // later and says so with a system message; until then an insert can be missed (a CI flake).
   await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Realtime never confirmed the postgres_changes subscription")), 20_000);
+    channel.on("system", {}, (payload: { extension?: string; status?: string; message?: string }) => {
+      if (payload.extension !== "postgres_changes") return;
+      clearTimeout(timer);
+      if (payload.status === "ok") resolve();
+      else reject(new Error(payload.message ?? "postgres_changes subscription failed"));
+    });
     channel.subscribe((status, err) => {
-      if (status === "SUBSCRIBED") resolve();
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(err ?? new Error(status));
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") { clearTimeout(timer); reject(err ?? new Error(status)); }
     });
   });
   return got;
@@ -42,8 +50,6 @@ describe("live notifications", () => {
   it("pushes a new notification to its recipient only", async () => {
     const own = await listen(viewer, viewer.id);
     const spied = await listen(snoop, viewer.id); // asks for someone else's rows
-    // Realtime needs a moment after SUBSCRIBED before it starts streaming changes.
-    await new Promise((r) => setTimeout(r, 1500));
 
     const { data: skill } = await admin.client.from("skills").insert({ label: uniq("Live skill") }).select("id").single();
     const { data: w } = await saveWorker(admin.client, { full_name: uniq("Live Worker") }, [skill!.id]);
@@ -57,5 +63,5 @@ describe("live notifications", () => {
 
     await new Promise((r) => setTimeout(r, 1500));
     expect(spied).toHaveLength(0); // RLS keeps other people's rows away
-  });
+  }, 60_000);
 });

@@ -18,6 +18,9 @@ test("a Contributor plans a worker's week with one tap per day, copies it, and F
   await signIn(page, contributor, "/workers/availability");
   await page.getByRole("tab", { name: "Week plan" }).click();
   await expect(page).toHaveURL(/view=week/);
+  // The address changes before the tab renders (React Router's transition). Both tabs have a
+  // Name box, and typing into the old one's would switch back, so wait for the week plan itself.
+  await expect(page.getByRole("list", { name: "What the colours mean" })).toBeVisible();
   await page.getByLabel("Name").fill(name);
 
   // One tap each: not set → Free → Busy. Each tap saves; no Save button.
