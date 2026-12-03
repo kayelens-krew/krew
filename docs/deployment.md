@@ -77,7 +77,8 @@ They live in `supabase/config.toml`, under `[remotes.testing]` for the cloud. Pu
 | `vite.config.ts` | `@` alias to `src/`, Tailwind plugin, vendor chunk split (`react`, `supabase`, `radix`, `icons`, `vendor`) |
 | `supabase/config.toml` | Local stack ports, Storage on, Edge Functions (`verify_jwt = false`, checked in code), cloud auth under `[remotes.testing]` |
 | `.github/workflows/keep-alive.yml` | Daily ping so the free project doesn't pause |
-| `.github/workflows/checks.yml` | Lint, typecheck, unit tests, build and docs check on pull requests |
+| `.github/workflows/checks.yml` | Lint, typecheck, unit tests, build and docs check, plus the DB suite, on pull requests and `master`; e2e on `master` and by hand ([testing.md](./testing.md)). Skips docs-only changes |
+| `scripts/ci-local-stack.sh` | CI only: starts the local Supabase stack, serves the Edge Functions and writes `.env.local` |
 
 ## Deploying the site
 

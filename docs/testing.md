@@ -12,7 +12,15 @@
 | `npm run check:live` | Read-only tour of the live site per role, using throwaway accounts it deletes afterwards | `KREW_SECRET_KEY` for that run only. The owner runs it |
 | `npm run deploy` | Not a test: the fallback Netlify deploy from a PC (the usual way is pushing `master` to `release`). Refuses anything but a clean, pushed master; the build runs `scripts/check-bundle.mjs` ([deployment.md](./deployment.md#deploying-the-site)) | Netlify login and link; 15 credits, so ask first |
 
-CI (`.github/workflows/checks.yml`) runs lint, typecheck, unit tests, build and the docs check on every pull request and push to `master`. The DB and e2e suites need Docker and a local Supabase, so they run on a developer machine before merging.
+CI (`.github/workflows/checks.yml`, the same layout as KOVA's) has three jobs:
+
+| Job | Runs | When |
+| --- | --- | --- |
+| `checks` | Docs check, lint, typecheck, unit tests, build | Every pull request and push to `master` |
+| `database` | `npm run test:db` | Every pull request and push to `master` |
+| `e2e` | `npm run test:e2e` (Chromium) | Pushes to `master`, and by hand: **Actions → Checks → Run workflow** |
+
+`database` and `e2e` start a throwaway local Supabase with `scripts/ci-local-stack.sh`: Supabase CLI 2.117.0, every migration and `seed.sql`, the Edge Functions served with email going to the stack's Mailpit, and `.env.local` written from `supabase status`. No secrets and no cloud access. Docs-only changes (`docs/**`, `*.md`) skip the workflow, and a newer push cancels the older run. GitHub's free plan has 2,000 Actions minutes a month, and KOVA once ran out. Run e2e locally or by hand before merging a PR that changes screens.
 
 ## Local stack
 

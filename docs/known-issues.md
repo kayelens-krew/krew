@@ -34,7 +34,7 @@ No open functional bugs are known. The 2026-11-26 audit ran lint, typecheck, the
 
 | # | Issue | Where | Priority | Recommended action | Verified |
 | --- | --- | --- | --- | --- | --- |
-| T1 | DB and e2e suites need Docker and a local Supabase, so CI doesn't run them | `.github/workflows/checks.yml` | Medium | Run them locally before every merge; consider a CI job with `supabase start` later | Verified |
+| T1 | DB and e2e suites need Docker and a local Supabase. CI now runs them on a throwaway stack (added 2026-12-03, not yet seen green on GitHub); e2e runs only on `master` and by hand, to save Actions minutes | `.github/workflows/checks.yml` | Medium | Run e2e locally, or by hand in Actions, before merging a PR that changes screens. Move this to Resolved once both jobs have passed on GitHub | Not yet run in CI |
 | T2 | Edge Functions (Deno) aren't linted or type-checked by `npm run lint` / `typecheck` | `eslint.config.js` ignores `supabase/functions` | Low | Add `deno check` / `deno lint` if Deno is available | Verified |
 | T3 | Local test runs leave data behind | Local DB | Low | `npm run db:reset` | Verified |
 | T4 | Vitest needs an uppercase drive path on Windows and the `vmThreads` pool on Node 26 | `vitest.config.ts` | Low | See [troubleshooting.md](./troubleshooting.md) | Verified |
