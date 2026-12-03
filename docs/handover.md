@@ -44,22 +44,24 @@ These are held by the project owner and aren't in the repository. Get each one t
 - [ ] Sign in as each of the five seeded roles and walk through [user-guide.md](./user-guide.md)
 - [ ] Run `supabase migration list --linked` and confirm it matches [database.md](./database.md#migrations)
 - [ ] Read [known-issues.md](./known-issues.md), especially S2 and O4, and agree with the owner when they'll be done
-- [ ] Do one small change end to end: branch → code, test and docs → PR (CI green) → merge → `npm run deploy` (only if it's worth 15 credits) → progress.md
+- [ ] Do one small change end to end: branch → code, test and docs → PR (CI green) → merge → push `master` to `release` (only if it's worth 15 credits) → progress.md
 
 ## Copying the code to the company
 
 The owner's GitHub repository stays theirs. The company gets a full copy (every branch, tag and the history) in a repository it owns, and its computers clone from that.
 
 1. The company makes a free GitHub account, creates an **empty private** repository (no README, licence or .gitignore), for example `kayelens-workforce`, and adds the owner as a collaborator.
-2. The owner copies everything into it, from any folder outside this repository:
+2. The owner copies everything into it, from any folder outside this repository (`push --all` and `--tags`, because GitHub refuses `push --mirror` of its hidden pull-request refs), then creates the `release` branch that Netlify deploys:
    ```
    git clone --mirror https://github.com/zylestial/kayelens-workforce.git krew-mirror.git
    cd krew-mirror.git
-   git push --mirror https://github.com/<company>/kayelens-workforce.git
+   git push --all https://github.com/<company>/kayelens-workforce.git
+   git push --tags https://github.com/<company>/kayelens-workforce.git
+   git push https://github.com/<company>/kayelens-workforce.git master:refs/heads/release
    ```
    Check that the branch and tag counts match on both sides, then delete `krew-mirror.git`.
 3. On the company's computer: install the [prerequisites](../README.md#prerequisites), then `git clone https://github.com/<company>/kayelens-workforce.git` and follow [README → Run it locally](../README.md#run-it-locally).
-4. Things that aren't in Git and have to be set up on that computer: `.env.local` (from `.env.example`), `supabase login` and `supabase link --project-ref wuzutyxmpxkjurkxtreo`, `npx netlify-cli login` and `npx netlify-cli link`. Secrets are never copied as files; each person signs in with their own access.
+4. Things that aren't in Git and have to be set up on that computer: `.env.local` (from `.env.example`), `supabase login` and `supabase link --project-ref wuzutyxmpxkjurkxtreo`. Netlify needs nothing there: it deploys from GitHub. Secrets are never copied as files; each person signs in with their own access.
 5. GitHub Actions on the company copy: **Keep database awake** needs no secrets, but check it's enabled under **Actions** (GitHub turns scheduled workflows off on copies until someone enables them).
 6. Once the company copy is the one in use, point the old remote at it on the owner's machine (`git remote set-url origin …`) or keep both, and decide which one PRs go to.
 

@@ -102,7 +102,7 @@ Told that Vercel Hobby is limited to non-commercial personal use and that this i
 
 ## Netlify hosting — 2026-12-03
 
-The owner moved KREW from Vercel Hobby (non-commercial only) to Netlify's Free plan, with the same credit rules as KOVA so the 300 monthly credits aren't wasted. Decisions: a **separate** free Netlify account for KREW, not KOVA's, because Free stops every site on an account when credits run out and KOVA alone uses most of its 300; the address `kc-krew.netlify.app`; Netlify isn't connected to GitHub, and deploys are manual (`npm run deploy`, 15 credits each), batched, and only for changes people need, never for docs. The repository is mirrored to a company-owned GitHub repo (the owner's copy stays), so the company's PC clones from there. This supersedes the 2026-10-06 testing hosting decision below.
+The owner moved KREW from Vercel Hobby (non-commercial only) to Netlify's Free plan, with the same credit rules as KOVA so the 300 monthly credits aren't wasted. Decisions: a **separate** free Netlify account for KREW, not KOVA's, because Free stops every site on an account when credits run out and KOVA alone uses most of its 300; the address `kc-krew.netlify.app`; Netlify deploys only the `release` branch of the company's GitHub copy (branch deploys and previews off), so a deploy means pushing `master` to `release` (15 credits each), batched, and only for changes people need, never for docs. The repository is mirrored to a company-owned GitHub repo (the owner's copy stays), so the company's PC clones from there. This supersedes the 2026-10-06 testing hosting decision below.
 
 ## KOVA look — 2026-10-06
 
