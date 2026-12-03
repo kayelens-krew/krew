@@ -1,13 +1,19 @@
-# Checks that need no database or secrets: lint, types, unit tests, build and the
-# documentation check. The DB (RLS) and end-to-end suites need Docker and a local
-# Supabase stack, so they're run on a developer machine before merging (docs/testing.md).
+# Lint, types, unit tests, build and the documentation check; then the database (RLS)
+# suite and the browser suite against a throwaway local Supabase stack with the Edge
+# Functions served and email going to its Mailpit. No secrets, no cloud access.
 # This workflow doesn't deploy anything; deploys stay manual (docs/deployment.md).
+#
+# Actions minutes are limited (2,000 a month on the free plan; KOVA ran out once), so
+# docs-only changes skip it, a newer push cancels the older run, and the browser tests
+# run on master and by hand (Actions → Checks → Run workflow), not on every PR push.
 name: Checks
 
 on:
   pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
   push:
     branches: [master]
+    paths-ignore: ["docs/**", "**/*.md"]
   workflow_dispatch: {}
 
 permissions:
@@ -38,3 +44,46 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+      - run: npm ci
+      - name: Local Supabase and Edge Functions
+        run: bash scripts/ci-local-stack.sh
+      - name: Database tests
+        run: npm run test:db
+
+  e2e:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Local Supabase and Edge Functions
+        run: bash scripts/ci-local-stack.sh
+      - name: Browser tests
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results
