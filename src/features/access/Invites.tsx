@@ -1,6 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { MailPlus } from "lucide-react";
-import { Panel } from "@/components/kova/Panel";
 import { Notice } from "@/components/kova/Notice";
 import { StatusPill } from "@/components/kova/StatusPill";
 import { ConfirmDialog, InfoDialog } from "@/components/kova/Dialogs";
@@ -138,14 +136,14 @@ export function InviteDialog({ open, onOpenChange, onSent }: {
   );
 }
 
-/** Invites nobody has used yet, with Resend (a new link) and Cancel. */
-export function PendingInvites({ invites, onChanged }: {
+export const inviteExpired = (i: Invite, now = Date.now()) => new Date(i.expires_at).getTime() <= now;
+
+/** Invites nobody has used yet, with Resend (a new link) and Cancel. Settings → User access → Pending invites. */
+export function InviteTable({ invites, onChanged }: {
   invites: Invite[]; onChanged: (tone: "success" | "error", message: string) => Promise<void>;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [cancel, setCancel] = useState<Invite | null>(null);
-  if (!invites.length) return null;
-  const now = Date.now();
 
   const resend = async (i: Invite) => {
     setBusy(i.id);
@@ -160,41 +158,39 @@ export function PendingInvites({ invites, onChanged }: {
   };
 
   return (
-    <div style={{ marginBottom: 20 }}>
-      <Panel icon={MailPlus} title="Waiting to join" count={invites.length} padded={false}>
-        <div className="k-table-wrap">
-          <table className="k-table">
-            <thead><tr><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Invite</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {invites.map((i) => {
-                const expired = new Date(i.expires_at).getTime() <= now;
-                return (
-                  <tr key={i.id}>
-                    <td data-label="Email"><strong style={{ overflowWrap: "anywhere" }}>{i.email}</strong></td>
-                    <td data-label="Role">
-                      <span>{roleLabel[i.role]}{canTakeContribute(i.role) && i.can_contribute && <span className="k-cell-sub">Can also edit workers</span>}</span>
-                    </td>
-                    <td data-label="Invite">
-                      <span style={{ display: "grid", gap: 4, justifyItems: "start" }}>
-                        <StatusPill status={expired ? "Link expired" : "Sent"} tone={expired ? "warning" : "info"} />
-                        <span className="k-cell-sub">{formatDateTime(i.sent_at)}</span>
-                      </span>
-                    </td>
-                    <td data-label="Actions">
-                      <span className="k-toolbar-row" style={{ justifyContent: "flex-end" }}>
-                        <button type="button" className="k-btn k-btn-outline" disabled={busy === i.id}
-                          aria-label={`Resend invite to ${i.email}`} onClick={() => void resend(i)}>{busy === i.id ? "Sending…" : "Resend"}</button>
-                        <button type="button" className="k-btn k-btn-danger-outline" disabled={busy === i.id}
-                          aria-label={`Cancel invite to ${i.email}`} onClick={() => setCancel(i)}>Cancel invite</button>
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </Panel>
+    <>
+      <div className="k-table-wrap">
+        <table className="k-table">
+          <thead><tr><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Invite</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            {invites.map((i) => {
+              const expired = inviteExpired(i);
+              return (
+                <tr key={i.id}>
+                  <td data-label="Email"><strong style={{ overflowWrap: "anywhere" }}>{i.email}</strong></td>
+                  <td data-label="Role">
+                    <span>{roleLabel[i.role]}{canTakeContribute(i.role) && i.can_contribute && <span className="k-cell-sub">Can also edit workers</span>}</span>
+                  </td>
+                  <td data-label="Invite">
+                    <span style={{ display: "grid", gap: 4, justifyItems: "start" }}>
+                      <StatusPill status={expired ? "Link expired" : "Sent"} tone={expired ? "warning" : "info"} />
+                      <span className="k-cell-sub">{formatDateTime(i.sent_at)}</span>
+                    </span>
+                  </td>
+                  <td data-label="Actions">
+                    <span className="k-toolbar-row" style={{ justifyContent: "flex-end" }}>
+                      <button type="button" className="k-btn k-btn-outline" disabled={busy === i.id}
+                        aria-label={`Resend invite to ${i.email}`} onClick={() => void resend(i)}>{busy === i.id ? "Sending…" : "Resend"}</button>
+                      <button type="button" className="k-btn k-btn-danger-outline" disabled={busy === i.id}
+                        aria-label={`Cancel invite to ${i.email}`} onClick={() => setCancel(i)}>Cancel invite</button>
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
       <ConfirmDialog open={Boolean(cancel)} onOpenChange={(o) => !o && setCancel(null)}
         title={`Cancel the invite to ${cancel?.email ?? ""}?`} cancelLabel="Keep invite" confirmLabel="Cancel invite"
         busyLabel="Cancelling…" danger
@@ -205,6 +201,6 @@ export function PendingInvites({ invites, onChanged }: {
         }}>
         The link in their email stops working. You can invite them again later.
       </ConfirmDialog>
-    </div>
+    </>
   );
 }

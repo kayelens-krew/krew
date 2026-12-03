@@ -39,7 +39,9 @@ test("User access: give access, change role, suspend; never your own account", a
   await expect(own.getByLabel("Access")).toBeDisabled();
   await expect(own.getByRole("button", { name: "Set password" })).toHaveCount(0);
   await own.getByRole("button", { name: "Go back" }).click();
-  await page.getByLabel("Name or username").fill(pending.username);
+  // All accounts shows those with access unless the status filter says otherwise.
+  await page.getByLabel("Status filter").selectOption("all");
+  await page.getByLabel("Search names, usernames, emails").fill(pending.username);
   const row = page.getByRole("row", { name: new RegExp(pending.name) });
   await expect(row).toContainText("No access");
   const edit = page.getByRole("dialog", { name: `Edit ${pending.name}` });

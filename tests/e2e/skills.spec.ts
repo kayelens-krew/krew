@@ -11,15 +11,24 @@ test("Admin adds a skill and its words, renames it and turns it off", async ({ p
   await expect(page).toHaveURL(/\/skills$/);
 
   const label = uniqName("Glazier");
-  await page.getByLabel("Skill name").fill(label);
-  await page.getByRole("button", { name: "Add skill" }).click();
+  const pane = page.getByRole("region", { name: "Skills" });
+  await pane.getByRole("button", { name: "Add skill" }).click();
+  const add = page.getByRole("dialog", { name: "Add a skill" });
+  await add.getByLabel("Skill name").fill(label);
+  await add.getByRole("button", { name: "Add skill" }).click();
   await expect(status(page, `${label} added.`)).toBeVisible();
+  await expect(add).toHaveCount(0);
   // Same name in another case is refused before saving.
-  await page.getByLabel("Skill name").fill(label.toUpperCase());
-  await page.getByRole("button", { name: "Add skill" }).click();
-  await expect(page.getByRole("alert")).toContainText("There’s already a skill called");
+  await pane.getByRole("button", { name: "Add skill" }).click();
+  await add.getByLabel("Skill name").fill(label.toUpperCase());
+  await add.getByRole("button", { name: "Add skill" }).click();
+  await expect(add.getByRole("alert")).toContainText("There’s already a skill called");
+  await add.getByRole("button", { name: "Cancel" }).click();
 
-  await page.getByLabel("Skill or word").fill(label);
+  // A new skill has no words yet, so it's under Needs attention.
+  await page.getByRole("navigation", { name: "Skills lists" }).getByRole("button", { name: /^No parser words/ }).click();
+  await expect(pane.getByRole("row", { name: new RegExp(label) })).toBeVisible();
+  await pane.getByLabel("Search skills and words").fill(label);
   await page.getByRole("button", { name: `Edit ${label}` }).click();
   const dialog = page.getByRole("dialog");
   const word = `salamin-${label.slice(-5)}`;
@@ -40,8 +49,9 @@ test("Admin adds a skill and its words, renames it and turns it off", async ({ p
   await page.getByRole("alertdialog").getByRole("button", { name: "Turn off skill" }).click();
   await expect(page.getByRole("dialog", { name: `Edit ${renamed}` }).getByRole("button", { name: "Turn skill back on" })).toBeVisible();
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByLabel("Skill or word").fill(renamed);
-  await expect(page.getByRole("row", { name: new RegExp(renamed) })).toContainText("Turned off");
+  await page.getByRole("navigation", { name: "Skills lists" }).getByRole("button", { name: /^Turned off/ }).click();
+  await pane.getByLabel("Search skills and words").fill(renamed);
+  await expect(pane.getByRole("row", { name: new RegExp(renamed) })).toContainText("Turned off");
 
   // Turned-off skills drop out of the pickers.
   await page.goto("/workers");
