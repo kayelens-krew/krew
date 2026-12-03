@@ -22,6 +22,7 @@ Problems that have actually come up, with what fixed them. Add new ones here whe
 | Symptom | Cause and fix |
 | --- | --- |
 | A merged change isn't on the live site | Netlify deploys only the `release` branch. Push `master` to `release` (15 credits; ask first) ([deployment.md](./deployment.md#deploying-the-site)) |
+| The site answers 401 or sends visitors to a Netlify login page | The project's visitor access is team-only (Netlify set this on a project created from the CLI). Open the project → **Project configuration → Access & security → Project visibility** and set Production visibility to Public. The team's "Default project visibility" only affects new projects |
 | Live site can't load any data; Keep database awake fails | The free Supabase project paused. Restore it in the dashboard |
 | Every request says "offline" although the network is fine | An env value has a byte-order mark or whitespace (PowerShell piping added U+FEFF once). Set Netlify env values from Git Bash or the dashboard; the app also trims them now |
 | Invite people / Forgot password says email isn't set up | `SMTP_HOST` or `APP_URL` secret missing on the project |
