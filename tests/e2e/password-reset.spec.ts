@@ -26,7 +26,7 @@ test("an Admin adds an email; the person resets a forgotten password from the si
   const email = `pia-${randomUUID().slice(0, 6)}@gmail.com`;
 
   await signIn(page, admin, "/settings/access");
-  await page.getByLabel("Name or username").fill(person.username);
+  await page.getByLabel("Search names, usernames, emails").fill(person.username);
   await page.getByRole("button", { name: `Edit ${person.name}` }).click();
   const dialog = page.getByRole("dialog", { name: `Edit ${person.name}` });
   await dialog.getByLabel("Email").fill(email);

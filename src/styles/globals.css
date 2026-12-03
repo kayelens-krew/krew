@@ -319,6 +319,68 @@ a.k-tab { display: inline-flex; align-items: center; gap: 8px; text-decoration: 
 .k-menu-hint { display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--muted-foreground); }
 .k-settings-tabbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 23px; }
 
+/* ---------- Settings lists (KOVA's Settings: a rail of views, the open one beside it) ---------- */
+.k-settings-lists { display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.k-settings-rail, .k-settings-pane { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-xs); min-width: 0; }
+/* Sticks below the 64px top bar. */
+.k-settings-rail { padding: 12px; position: sticky; top: 80px; display: grid; gap: 4px; }
+.k-settings-rail > .k-input { height: 40px; margin-bottom: 6px; }
+.k-settings-rail-section { display: grid; gap: 2px; }
+.k-settings-rail h2 { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted-foreground); font-weight: 700; margin: 12px 10px 4px; }
+.k-settings-rail-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; padding: 8px 10px;
+  border: 0; border-radius: var(--r-sm); background: none; text-align: left; font: inherit; font-size: 14px; color: var(--foreground); cursor: pointer;
+}
+.k-settings-rail-item:hover { background: var(--row-hover); }
+.k-settings-rail-item[aria-current="true"] { background: var(--accent); color: var(--primary); font-weight: 600; }
+.k-settings-rail-item small { display: block; font-size: 11px; color: var(--muted-foreground); font-weight: 400; }
+.k-settings-count {
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: none; min-width: 24px; padding: 2px 7px;
+  border: 1px solid transparent; border-radius: 999px; background: var(--secondary); color: var(--muted-foreground);
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.k-settings-count.warn { color: var(--warning-fg); background: var(--warning-bg); border-color: var(--warning-border); }
+.k-settings-pane { overflow: hidden; }
+.k-settings-pane-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 22px 24px; border-bottom: 1px solid var(--border); }
+.k-settings-pane-head > div:first-child { flex: 1 1 300px; min-width: 0; }
+.k-settings-pane-head h3 { font-size: 20px; font-weight: 650; margin: 0; }
+.k-settings-pane-head p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-body); max-width: 62ch; }
+.k-settings-back {
+  display: none; align-items: center; gap: 2px; min-height: 44px; margin: -10px 0 0 -4px; padding: 0;
+  border: 0; background: none; color: var(--primary); font: inherit; font-size: 14px; cursor: pointer;
+}
+.k-settings-tools { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--table-head); }
+.k-settings-tools .k-input { flex: 1 1 220px; width: auto; height: 40px; }
+.k-settings-tools .k-select { width: 150px; height: 40px; }
+/* KREW's sidebar leaves the pane narrower than KOVA's, so its tables sit tighter and names keep their width. */
+.k-settings-pane .k-table th, .k-settings-pane .k-table td { padding-left: 14px; padding-right: 14px; }
+.k-settings-pane .k-table th:first-child, .k-settings-pane .k-table td:first-child { padding-left: 24px; min-width: 170px; }
+.k-settings-pane .k-table th:last-child, .k-settings-pane .k-table td:last-child { padding-right: 24px; width: 1%; white-space: nowrap; }
+.k-settings-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-settings-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border); background: var(--table-head); color: var(--text-body); }
+.k-settings-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; }
+.k-settings-setup { margin-bottom: 18px; }
+.k-settings-hits { padding: 6px 24px 14px; }
+.k-settings-hits button {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 12px 0;
+  border: 0; border-top: 1px solid var(--border); background: none; text-align: left; font: inherit; font-size: 15px; color: var(--foreground); cursor: pointer;
+}
+.k-settings-hits button:first-child { border-top: 0; }
+.k-settings-hits button:hover > span { color: var(--primary); }
+.k-settings-hits small { color: var(--muted-foreground); font-size: 13px; }
+/* Phones and narrow tablets: the rail is the first screen; a view opens on its own. */
+@media (max-width: 850px) {
+  .k-settings-lists { grid-template-columns: minmax(0, 1fr); }
+  .k-settings-rail { position: static; }
+  .k-settings-lists.open .k-settings-rail, .k-settings-lists:not(.open) .k-settings-pane { display: none; }
+  .k-settings-back { display: inline-flex; }
+  .k-settings-pane-head, .k-settings-tools, .k-settings-hits { padding-left: 16px; padding-right: 16px; }
+}
+@media (max-width: 700px) {
+  /* Rows are cards here (Tables, below); keep the card padding. */
+  .k-settings-pane .k-table td, .k-settings-pane .k-table td:first-child, .k-settings-pane .k-table td:last-child { padding: 8px 0; min-width: 0; width: 100%; white-space: normal; }
+}
+
 /* ---------- Forms ---------- */
 .k-form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-form); padding: 25px; }
 .k-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }

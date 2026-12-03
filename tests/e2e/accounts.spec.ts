@@ -37,7 +37,9 @@ test("Admin invites by email; the person sets up their own account; Admin can st
   // The Edge Function can take several seconds on its first call after a cold start.
   await expect(page.getByRole("status").filter({ hasText: `Sent 2 invites: ${email}, ${cancelled}.` })).toBeVisible({ timeout: 30_000 });
 
-  const waiting = page.getByRole("region", { name: "Waiting to join" });
+  // Sending opens Pending invites.
+  const waiting = page.getByRole("region", { name: "User access" });
+  await expect(waiting.getByRole("heading", { name: "Pending invites" })).toBeVisible();
   await expect(waiting.getByRole("row", { name: new RegExp(email) })).toContainText("Deployer");
   await expect(waiting.getByRole("row", { name: new RegExp(email) })).toContainText("Can also edit workers");
 
@@ -74,7 +76,7 @@ test("Admin invites by email; the person sets up their own account; Admin can st
 
   // The Admin sees her account (with her email) and can still set a new password.
   await signIn(page, admin, "/settings/access");
-  await page.getByLabel("Name or username").fill(username);
+  await page.getByLabel("Search names, usernames, emails").fill(username);
   const row = page.getByRole("row", { name: new RegExp(username) });
   await expect(row).toContainText("Active");
   await expect(row).toContainText(email);
