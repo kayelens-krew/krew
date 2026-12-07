@@ -103,7 +103,7 @@ The full checklist, with who does what, is in the owner's handover doc; the repo
 
 1. Copy the repository to the company's GitHub ([handover.md](./handover.md#copying-the-code-to-the-company)).
 2. Make a free Netlify account for KREW (signed up with the company GitHub, not KOVA's account). **Import an existing project** from the company repo, branch `master`, with `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` set on the import screen. Never pipe env values in from PowerShell, which adds a byte-order mark.
-3. Rename the project to `kc-krew`. Under **Build & deploy → Continuous deployment → Branches and deploy contexts**: production branch `master`, branch deploys **only the production branch**, Deploy Previews **off**.
+3. Rename the project to `kc-krew`. Under **Project configuration → Versions and previews** (older layout: **Build & deploy → Continuous deployment → Branches and deploy contexts**): production branch `master`, branch previews **No other branches**, pull request previews **off**.
 4. The import's first build is the first deploy. Open https://kc-krew.netlify.app and a deep link such as `/workers`.
 5. With the owner's okay, run `supabase config diff`, then `supabase config push`, so Auth allows the new address. Then run `supabase secrets set --project-ref wuzutyxmpxkjurkxtreo APP_URL=https://kc-krew.netlify.app` so email links point at it.
 6. `KREW_SITE=https://kc-krew.netlify.app npm run check:live`, then tell users the new address. They sign in again there.
