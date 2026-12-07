@@ -20,7 +20,7 @@ It's used by Kayelen’s office staff and site people in five roles: Admin, Cont
 | UI | Tailwind CSS 4, shadcn/ui (new-york) primitives in `src/components/ui`, KOVA components in `src/components/kova`, lucide-react icons, self-hosted Inter |
 | Backend | Supabase: Postgres with Row Level Security, SQL functions, Auth, Storage, Realtime, pg_cron, and Deno Edge Functions. No app server |
 | Email | Gmail over SMTP from Edge Functions |
-| Hosting | Netlify Free (static SPA, its own account), deployed from the `release` branch |
+| Hosting | Netlify Free (static SPA, its own account), deployed from `master`: merging a pull request is the deploy |
 | Tests | Vitest (unit, DB/RLS), Playwright (end to end) |
 | Constraint | Free services only ([rules.md §2](./docs/rules.md#2-cost-and-deployment)) |
 
@@ -131,4 +131,4 @@ The binding rules are in [docs/rules.md](./docs/rules.md); this is the practical
 
 ## Troubleshooting
 
-The common ones: Vitest fails on `d:\` (use `D:\`); "The app isn't connected to its database" (check `.env.local`); DB tests refuse to run (start the local stack); merged changes not live (push `master` to `release`); live site has no data (the free project paused). Full list: [docs/troubleshooting.md](./docs/troubleshooting.md).
+The common ones: Vitest fails on `d:\` (use `D:\`); "The app isn't connected to its database" (check `.env.local`); DB tests refuse to run (start the local stack); merged changes not live (check Netlify → Deploys); live site has no data (the free project paused). Full list: [docs/troubleshooting.md](./docs/troubleshooting.md).

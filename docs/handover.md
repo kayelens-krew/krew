@@ -30,7 +30,7 @@ These are held by the project owner and aren't in the repository. Get each one t
 | --- | --- |
 | GitHub repository | The owner's `zylestial/kayelens-workforce` (private) stays; the company gets its own copy (below) |
 | Supabase project `kayelens-workforce` (dashboard + CLI login) | Exists; CLI access verified 2026-11-26 (`migration list --linked`) |
-| Netlify site `kc-krew` on KREW's own free Netlify account | To create (2026-12-03); deploys are manual, 15 of 300 monthly credits each. The old Vercel project is deleted after the move |
+| Netlify site `kc-krew` on KREW's own free Netlify account | Created 2026-12-03; once linked to GitHub, a merge into `master` deploys (15 of 300 monthly credits; docs-only merges skip). The old Vercel project is deleted after the move |
 | Gmail account and App password used for SMTP | Set as Supabase secrets by the owner 2026-11-18 |
 | A KREW Admin account on the live site | First Admin exists (`npm run create:admin`); new Admins are invited |
 
@@ -44,20 +44,19 @@ These are held by the project owner and aren't in the repository. Get each one t
 - [ ] Sign in as each of the five seeded roles and walk through [user-guide.md](./user-guide.md)
 - [ ] Run `supabase migration list --linked` and confirm it matches [database.md](./database.md#migrations)
 - [ ] Read [known-issues.md](./known-issues.md), especially S2 and O4, and agree with the owner when they'll be done
-- [ ] Do one small change end to end: branch → code, test and docs → PR (CI green) → merge → push `master` to `release` (only if it's worth 15 credits) → progress.md
+- [ ] Do one small change end to end: branch → code, test and docs → PR (CI green) → merge into `master`, which deploys (only when it's worth 15 credits) → progress.md
 
 ## Copying the code to the company
 
 The owner's GitHub repository stays theirs. The company gets a full copy (every branch, tag and the history) in a repository it owns, and its computers clone from that.
 
 1. The company makes a free GitHub account, creates an **empty private** repository (no README, licence or .gitignore), for example `kayelens-workforce`, and adds the owner as a collaborator.
-2. The owner copies everything into it, from any folder outside this repository (`push --all` and `--tags`, because GitHub refuses `push --mirror` of its hidden pull-request refs), then creates the `release` branch that Netlify deploys:
+2. The owner copies everything into it, from any folder outside this repository (`push --all` and `--tags`, because GitHub refuses `push --mirror` of its hidden pull-request refs). Netlify deploys its `master`:
    ```
    git clone --mirror https://github.com/zylestial/kayelens-workforce.git krew-mirror.git
    cd krew-mirror.git
    git push --all https://github.com/<company>/kayelens-workforce.git
    git push --tags https://github.com/<company>/kayelens-workforce.git
-   git push https://github.com/<company>/kayelens-workforce.git master:refs/heads/release
    ```
    Check that the branch and tag counts match on both sides, then delete `krew-mirror.git`.
 3. On the company's computer: install the [prerequisites](../README.md#prerequisites), then `git clone https://github.com/<company>/kayelens-workforce.git` and follow [README → Run it locally](../README.md#run-it-locally).
