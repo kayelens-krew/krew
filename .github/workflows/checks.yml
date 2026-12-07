@@ -1,7 +1,7 @@
 # Lint, types, unit tests, build and the documentation check; then the database (RLS)
 # suite and the browser suite against a throwaway local Supabase stack with the Edge
 # Functions served and email going to its Mailpit. No secrets, no cloud access.
-# This workflow doesn't deploy anything; deploys stay manual (docs/deployment.md).
+# This workflow doesn't deploy anything; Netlify deploys each merge into master (docs/deployment.md).
 #
 # Actions minutes are limited (2,000 a month on the free plan; KOVA ran out once), so
 # docs-only changes skip it, a newer push cancels the older run, and the browser tests
