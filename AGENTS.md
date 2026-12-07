@@ -10,7 +10,7 @@ Instructions for anyone working in this repository, people and coding assistants
 - **Migrations** are `supabase/migrations/NNNN_name.sql` and immutable once applied to the cloud. Fix with a new migration.
 - **Don't edit** `src/components/ui/` (generated shadcn primitives).
 - **Never** commit or print secrets, service-role keys, passwords or real worker data. Never push `supabase/seed.sql` to the cloud.
-- **Ask first** before anything that touches shared systems: `supabase db push`, `supabase secrets set`, `supabase config push`, deploying Edge Functions, sending real emails. The project owner's standing instructions on shipping (commit → PR → merge; deploying (pushing `master` to `release`) costs Netlify credits, see docs/deployment.md) are recorded outside the repo; follow what they've told you.
+- **Ask first** before anything that touches shared systems: `supabase db push`, `supabase secrets set`, `supabase config push`, deploying Edge Functions, sending real emails. The project owner's standing instructions on shipping (commit → PR → merge; every merge into `master` deploys and costs Netlify credits, see docs/deployment.md) are recorded outside the repo; follow what they've told you.
 - **Uncommitted work belongs to someone.** Inspect it; don't overwrite, revert or discard it.
 
 ## Commands
