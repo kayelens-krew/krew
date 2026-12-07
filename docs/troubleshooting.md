@@ -23,7 +23,7 @@ Problems that have actually come up, with what fixed them. Add new ones here whe
 
 | Symptom | Cause and fix |
 | --- | --- |
-| A merged change isn't on the live site | Netlify deploys only the `release` branch. Push `master` to `release` (15 credits; ask first) ([deployment.md](./deployment.md#deploying-the-site)) |
+| A merged change isn't on the live site | Netlify deploys each merge into `master`. Check **Deploys**: a canceled "no content change" build means the merge was docs-only; a failed one shows why in its log. To deploy again, **Trigger deploy** (15 credits; ask first) ([deployment.md](./deployment.md#deploying-the-site)) |
 | "That username and password don't match" for the only Admin | The password is wrong; nothing else gives this message. Use **Forgot your password?** if the account has an email, otherwise `npm run reset:admin-password` ([deployment.md → Accounts](./deployment.md#accounts)) |
 | The site answers 401 or sends visitors to a Netlify login page | The project's visitor access is team-only (Netlify set this on a project created from the CLI). Open the project → **Project configuration → Access & security → Project visibility** and set Production visibility to Public. The team's "Default project visibility" only affects new projects |
 | Live site can't load any data; Keep database awake fails | The free Supabase project paused. Restore it in the dashboard |
